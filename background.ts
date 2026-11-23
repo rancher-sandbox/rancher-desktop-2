@@ -24,6 +24,7 @@ import getWSLVersion from '@pkg/utils/wslVersion';
 import * as window from '@pkg/window';
 import { openDashboard } from '@pkg/window/dashboard';
 import { closePreferences, openPreferences } from '@pkg/window/preferences';
+import { hideSplash, openSplash } from '@pkg/window/splash';
 
 markStartup('main-body');
 
@@ -77,7 +78,7 @@ Electron.app.on('second-instance', async() => {
   switch (lifetimeState) {
   case LifetimeState.FirstRun:
     console.warn('A second instance was started during first-run');
-    window.restoreWindow(window.getWindow('FirstRun'));
+    window.focusFirstRunDialog();
     break;
   case LifetimeState.Running:
     console.warn('A second instance was started while running');
@@ -103,6 +104,7 @@ Electron.protocol.registerSchemesAsPrivileged([{ scheme: 'app' }, {
 
 Electron.app.whenReady().then(async() => {
   markStartup('app-ready');
+  openSplash();
   try {
     initializeTransientPreferences();
 
@@ -292,11 +294,7 @@ Electron.app.on('activate', async() => {
     // It's too late to do anything.
     break;
   case LifetimeState.FirstRun: {
-    // Find the first run window.
-    const firstRunWindow = window.getWindow('FirstRun');
-    if (firstRunWindow) {
-      console.log('Still processing first-run dialog; focusing');
-      window.restoreWindow(firstRunWindow);
+    if (window.focusFirstRunDialog()) {
       return;
     }
     // Fall through if the first-run window is missing.
@@ -442,6 +440,7 @@ function showErrorDialog(title: string, message: string, fatal?: boolean) {
   if (noModalDialogs) {
     console.log(`Fatal Error:\n${ title }\n\n${ message }`);
   } else {
+    hideSplash();
     Electron.dialog.showErrorBox(title, message);
   }
   if (fatal) {

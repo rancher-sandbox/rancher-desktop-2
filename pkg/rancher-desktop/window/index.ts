@@ -18,6 +18,7 @@ import { CommandOrControl, Shortcuts } from '@pkg/utils/shortcuts';
 import { markStartup, reportStartup } from '@pkg/utils/startupTiming';
 import { mainRoutes } from '@pkg/window/constants';
 import { openPreferences } from '@pkg/window/preferences';
+import { closeSplash, raiseSplash, themeBackgroundColor } from '@pkg/window/splash';
 
 const console = Logging[`window_${ process.type || 'unknown' }`];
 
@@ -28,6 +29,13 @@ const console = Logging[`window_${ process.type || 'unknown' }`];
 export const windowMapping: Record<string, number> = {};
 
 let firstWindowCreated = false;
+
+/**
+ * Windows that have shown at least once.  On macOS, `isVisible()` is false
+ * for a minimized window, so it can't tell a window that never showed from a
+ * minimized one.
+ */
+const shownWindows = new WeakSet<Electron.BrowserWindow>();
 
 export const webRoot = `app://${ isDevBuild ? '' : '.' }`;
 
@@ -63,6 +71,16 @@ function isInternalURL(url: string) {
 }
 
 /**
+ * Once the first app window is on screen, or has closed, log the startup timing
+ * and close the splash.
+ */
+function finishStartup(mark: string) {
+  markStartup(mark);
+  reportStartup(Logging.background);
+  closeSplash();
+}
+
+/**
  * Open a given window; if it is already open, focus it.
  * @param name The window identifier; this controls window re-use.
  * @param url The URL to load into the window.
@@ -75,24 +93,55 @@ export function createWindow(name: string, url: string, options: Electron.Browse
     return window;
   }
 
-  window = new BrowserWindow(options);
+  const newWindow = new BrowserWindow(options);
+
+  window = newWindow;
+  window.once('show', () => shownWindows.add(newWindow));
   if (!firstWindowCreated) {
     firstWindowCreated = true;
     markStartup('first-window-created');
-    // A window created hidden, such as a dialog, shows itself once its page
-    // has rendered, so its 'show' event is when the user first sees it.  The
-    // main window starts visible, so its first page load is the closest event.
+    // A window created hidden, such as a dialog, shows itself when its page
+    // reports that it is ready, so its 'show' event is when the user first
+    // sees it.  The first-run dialog reports ready once its preferences load,
+    // so for that dialog this event includes the wait for rdd and the App
+    // object.  A page can keep retrying or hang without ever reporting ready,
+    // so the window also shows after 30 seconds.  A crashed page can never
+    // report ready, so the window shows at once in that case.
+    //
+    // The main window starts visible, so its first page load is the closest
+    // event.  A failed load or a crashed page still leaves the main window on
+    // screen, so those end startup too.
     if (options.show === false) {
+      const hiddenWindow = window;
+      const { webContents } = window;
+      const showTimer = setTimeout(() => hiddenWindow.show(), 30_000);
+      const showAfterCrash = () => {
+        markStartup('first-window-crashed');
+        hiddenWindow.show();
+      };
+      // After the window has shown, a renderer crash would show it again and
+      // take focus, so stop listening for one along with the timer.
+      const cancelShow = () => {
+        clearTimeout(showTimer);
+        webContents.off('render-process-gone', showAfterCrash);
+      };
+
       window.once('show', () => {
-        markStartup('first-window-shown');
-        reportStartup(Logging.background);
+        cancelShow();
+        finishStartup('first-window-shown');
       });
+      window.once('closed', cancelShow);
+      webContents.once('render-process-gone', showAfterCrash);
     } else {
-      window.webContents.once('did-finish-load', () => {
-        markStartup('first-window-loaded');
-        reportStartup(Logging.background);
+      window.webContents.once('did-finish-load', () => finishStartup('first-window-loaded'));
+      window.webContents.on('did-fail-load', (_event, _errorCode, _errorDescription, _url, isMainFrame) => {
+        if (isMainFrame) {
+          finishStartup('first-window-failed');
+        }
       });
+      window.webContents.once('render-process-gone', () => finishStartup('first-window-crashed'));
     }
+    window.once('closed', () => finishStartup('first-window-closed'));
   }
   window.webContents.on('console-message', (event) => {
     const { level, sourceId, lineNumber, message } = event;
@@ -128,6 +177,10 @@ export function createWindow(name: string, url: string, options: Electron.Browse
 
 const mainUrl = process.env.RD_ENV_PLUGINS_DEV ? 'https://localhost:8888' : `${ webRoot }/index.html`;
 
+function updateMainBackground() {
+  getWindow('main')?.setBackgroundColor(themeBackgroundColor());
+}
+
 /**
  * Open the main window; if it is already open, focus it.
  */
@@ -143,16 +196,19 @@ export function openMain() {
     'main',
     mainUrl,
     {
-      width:          defaultWidth,
-      height:         defaultHeight,
-      resizable:      !process.env.RD_MOCK_FOR_SCREENSHOTS, // remove window's shadows while taking screenshots
-      icon:           path.join(paths.resources, 'icons', 'logo-square-512.png'),
-      webPreferences: {
+      width:           defaultWidth,
+      height:          defaultHeight,
+      resizable:       !process.env.RD_MOCK_FOR_SCREENSHOTS, // remove window's shadows while taking screenshots
+      icon:            path.join(paths.resources, 'icons', 'logo-square-512.png'),
+      backgroundColor: themeBackgroundColor(),
+      webPreferences:  {
         devTools:         !app.isPackaged,
         nodeIntegration:  true,
         contextIsolation: false,
       },
     });
+  nativeTheme.off('updated', updateMainBackground);
+  nativeTheme.on('updated', updateMainBackground);
 
   if (!Shortcuts.isRegistered(window)) {
     Shortcuts.register(
@@ -571,7 +627,10 @@ export function openDialog(id: string, opts?: Electron.BrowserWindowConstructorO
   window.menuBarVisible = false;
 
   window.webContents.on('ipc-message', (_event, channel) => {
-    if (channel === 'dialog/ready') {
+    // The startup timeout in `createWindow()` may already have shown the
+    // window.  Showing it again would take focus from whatever app the user
+    // switched to, and on macOS it would also restore a minimized window.
+    if (channel === 'dialog/ready' && !shownWindows.has(window)) {
       window.show();
     }
   });
@@ -637,15 +696,31 @@ export async function openFirstRunDialog() {
   const sizes = process.env.PLAYWRIGHT_TEST ? { width: 450, height: 750 } : {};
   const window = openDialog('FirstRun', { ...sizes, center: true, frame: true });
 
-  window.webContents.on('ipc-message', (_event, channel) => {
-    if (channel === 'dialog/load') {
-      window.webContents.send('dialog/populate');
-    }
-  });
-
   await (new Promise<void>((resolve) => {
     window.on('closed', resolve);
   }));
+}
+
+/**
+ * Bring the first-run dialog to the front, or the launch splash if the dialog
+ * has not shown yet.
+ * @returns Whether the first-run dialog exists.
+ */
+export function focusFirstRunDialog(): boolean {
+  const window = getWindow('FirstRun');
+
+  if (!window) {
+    return false;
+  }
+  if (shownWindows.has(window)) {
+    Logging.background.log('Still processing first-run dialog; focusing');
+    restoreWindow(window);
+  } else {
+    Logging.background.log('First-run dialog has not shown yet; raising the splash');
+    raiseSplash();
+  }
+
+  return true;
 }
 
 /**
