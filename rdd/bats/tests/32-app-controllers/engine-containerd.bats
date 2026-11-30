@@ -40,6 +40,27 @@ guest_path() { # <host-path>
     fi
 }
 
+# buildctl runs as root in the guest and sets the owner of each exported file.
+# The 9p and reverse-sshfs mounts of the home directory refuse that lchown
+# (#1129), and so does virtiofs under QEMU, where Lima runs virtiofsd as the
+# user.
+skip_if_home_mount_refuses_lchown() {
+    local vm_type
+    local mount_type
+    run -0 rdd ctl get app app -o jsonpath='{.status.virtualMachine.vmType}'
+    vm_type=${output}
+    run -0 rdd ctl get app app -o jsonpath='{.status.virtualMachine.mountType}'
+    assert_output
+    mount_type=${output}
+
+    if [[ ${mount_type} == 9p || ${mount_type} == reverse-sshfs ]]; then
+        skip "the guest's ${mount_type} home mount refuses lchown from buildctl (#1129)"
+    fi
+    if [[ ${vm_type} == qemu && ${mount_type} == virtiofs ]]; then
+        skip "the guest's virtiofs home mount under QEMU refuses lchown from buildctl (#1129)"
+    fi
+}
+
 @test "containerd engine reports ContainerEngineReady with reason Connected" {
     rdd ctl wait --for=condition=ContainerEngineReady app/app --timeout=60s
     run -0 rdd ctl get app app \
@@ -710,16 +731,8 @@ EOF
     nerdctl rmi rdd-bats-build-iid
 }
 
-# On Linux the guest's mount of the home directory refuses the lchown that
-# buildctl, running as root, makes on every file it exports (#1129).
-skip_local_export_on_linux() {
-    if is_linux; then
-        skip "the guest's home mount refuses lchown from buildctl (#1129)"
-    fi
-}
-
 @test "nerdctl build exports a local output to the host" {
-    skip_local_export_on_linux
+    skip_if_home_mount_refuses_lchown
     create_host_fixture
     create_file "${HOST_TMPDIR}/Dockerfile" <<'EOF'
 FROM scratch
@@ -732,7 +745,7 @@ EOF
 
 @test "nerdctl build exports to a host directory given without a type" {
     # nerdctl wraps a bare --output value as type=local,dest=<value>.
-    skip_local_export_on_linux
+    skip_if_home_mount_refuses_lchown
     create_host_fixture
     create_file "${HOST_TMPDIR}/Dockerfile" <<'EOF'
 FROM scratch
