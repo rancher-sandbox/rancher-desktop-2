@@ -85,7 +85,9 @@ NERDCTL_BINARIES := $(addprefix $(NERDCTL_DIR)/bin/,buildctl buildkitd nerdctl)
 # overlay/root and the paths the distro's Dockerfile installed them at.
 GUEST_BIN := $(OVERLAY_BUILD)/guest
 GUEST_BINARIES := $(addprefix $(GUEST_BIN)/, \
-	rancher-desktop-guest-agent network-setup vm-switch wsl-proxy rd-init rdd-guest)
+	$(if $(filter windows,$(TARGET_OS)), \
+		rancher-desktop-guest-agent network-setup rdd-guest vm-switch wsl-proxy, \
+		rd-init))
 PORTS_SRC := $(shell find src/ports -name '*.go') src/ports/go.mod
 WSL_GUESTAGENT_SRC := $(shell find src/wsl-guestagent -name '*.go') src/wsl-guestagent/go.mod src/wsl-guestagent/go.sum $(PORTS_SRC)
 NETWORKING_SRC := $(shell find src/networking -name '*.go') src/networking/go.mod src/networking/go.sum $(PORTS_SRC)
