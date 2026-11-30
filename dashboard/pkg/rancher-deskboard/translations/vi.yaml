@@ -17,6 +17,7 @@ generic:
   ascending: tăng dần
   and: ' và '
   back: Quay lại
+  byteLimitExceeded: '{name} vượt quá giới hạn kích thước tệp {byteLimit} byte'
   cancel: Hủy
   confirm: Xác nhận
   colorPicker: Bộ chọn màu
@@ -30,6 +31,7 @@ generic:
   copyValueToClipboard: Sao chép {value} vào bộ nhớ tạm
   copiedToClipboard: Đã sao chép văn bản vào bộ nhớ tạm
   create: Tạo
+  createNew: Tạo mới…
   created: Ngày tạo
   custom: Tùy chỉnh
   customize: Tùy chỉnh
@@ -41,6 +43,7 @@ generic:
   download: Tải xuống
   enabled: Đã bật
   error: Lỗi
+  errorReadingFile: Lỗi khi đọc tệp
   here: tại đây
   id: ID
   ignored: Đã bỏ qua
@@ -100,6 +103,7 @@ generic:
   type: Loại
   unknown: Không xác định
   upload: Tải lên
+  warning: Cảnh báo
   provisioning: —
   key: Khóa
   value: Giá trị
@@ -120,7 +124,6 @@ generic:
       1d: 1d
       7d: 7d
       30d: 30d
-  tooltip: Chú giải công cụ
   completed: Đã hoàn thành
   enable: Bật
   disable: Tắt
@@ -137,6 +140,7 @@ generic:
   tag: Tag
   placeholder: 'Ví dụ: {text}'
   moreInfo: Thông tin thêm
+  hintFor: Gợi ý cho {label}
   selectors:
     label: Bộ chọn
     matchingResources:
@@ -152,7 +156,9 @@ generic:
     key: Khóa của hàng {index}
     value: Giá trị của hàng {index}
     remove: xóa hàng {index}
+    keyValueRemove: Xóa cặp khóa-giá trị ở hàng {index}
     addKeyValue: Thêm hàng khóa-giá trị mới
+    addBtnAriaLabel: '{label} trong ô nhập khóa-giá trị'
     readKeyValue: đọc khóa-giá trị từ tệp
     genericAddRow: Thêm hàng mới
     arrayList: Ô nhập danh sách mảng
@@ -174,35 +180,44 @@ graph:
   loading: Đang tải dữ liệu biểu đồ...
   rendering: Đang kết xuất biểu đồ...
 locale:
-  menu: Menu chọn ngôn ngữ
+  menu: Bộ chọn ngôn ngữ
   en-us: Tiếng Anh
   zh-hans: 简体中文
   none: (Không có)
 nav:
   skipToContent: Chuyển đến nội dung chính
+  jumpTo:
+    placeholder: Chuyển đến...
+    tooltip: Bắt đầu nhập để nhanh chóng tìm và chuyển đến một mục cụ thể ({shortcut})
+    ariaLabel: Chuyển đến một mục điều hướng
+    noResults: Không có mục phù hợp
+    popularHeading: Mục phổ biến
+    recentHeading: Dùng gần đây
   ariaLabel:
-    clusterIconKeyCombo: Biểu tượng tổ hợp phím tắt của cụm
     localClusterIcon: Biểu tượng cụm cục bộ
     clusterProvIcon: Biểu tượng nhà cung cấp của cụm {cluster}
     topLevelMenu: Menu chính
     sideNav: Menu phụ
     homePage: Menu điều hướng trang chủ
     cluster: Mục menu cụm
-    harvesterCluster: Mục menu cụm Harvester
-    seeAll: Mục menu xem tất cả các cụm
+    harvesterCluster: Mục menu cụm [[Harvester]]
     multiClusterApps: Mục menu ứng dụng đa cụm trong menu chính
     configurationApps: Mục menu ứng dụng cấu hình trong menu chính
     support: Liên kết trang hỗ trợ
     about: Liên kết trang giới thiệu
     pinCluster: Ghim/Bỏ ghim cụm {cluster}
     collapseExpand: Thu gọn/Mở rộng nhóm menu
+    expand: Mở rộng nhóm menu {group}
+    collapse: Thu gọn nhóm menu {group}
+    collapseAllSections: Thu gọn tất cả các mục
     productAboutPage: Liên kết trang giới thiệu sản phẩm
   alt:
     mainMenuIcon: Biểu tượng menu chính
     mainMenuRancherLogo: Logo Rancher trong menu chính
     userAvatar: Ảnh đại diện người dùng
-  expandCollapseAppBar: Mở rộng/Thu gọn thanh ứng dụng
-  harvesterDashboard: Bảng điều khiển Harvester
+  expandAppBar: Mở rộng thanh ứng dụng
+  collapseAppBar: Thu gọn thanh ứng dụng
+  harvesterDashboard: Bảng điều khiển [[Harvester]]
   backToRancher: Trình quản lý cụm
   tools: Công cụ
   clusterTools: Công cụ cụm
@@ -223,8 +238,6 @@ nav:
   rotateCertificates: Xoay vòng chứng chỉ
   rotateEncryptionKeys: Xoay vòng khóa mã hóa
   takeSnapshot: Tạo ảnh chụp nhanh
-  seeAllClusters: Xem tất cả các cụm
-  seeAllClustersCollapsed: Xem tất cả
   keyComboTooltip: Chuyển cụm và giữ nguyên vị trí
   group:
     cluster: Cụm
@@ -270,9 +283,7 @@ nav:
     Storagemigration: Di chuyển lưu trữ
   ns:
     all: Tất cả namespace
-    clusterLevel: Chỉ tài nguyên cấp cụm
     namespace: '{name}'
-    namespaced: Chỉ tài nguyên thuộc namespace
     orphan: Không thuộc dự án nào
     project: 'Dự án: {name}'
     system: Chỉ namespace hệ thống
@@ -284,31 +295,60 @@ nav:
     legacy: Ứng dụng cũ
     configuration: Cấu hình
     hci: HCI
+  pinClusterError: Không thể lưu các cụm đã ghim của bạn
+  pinnedCluster:
+    explore: Khám phá {name} hoặc kéo để thay đổi thứ tự các cụm đã ghim của bạn
+    exploreOnlyPinned: Khám phá {name}
+    blocked: Bạn không thể khám phá {name} ({reason}), nhưng có thể kéo để thay đổi thứ tự các cụm đã ghim của bạn
+    blockedOnlyPinned: Bạn không thể khám phá {name} ({reason})
   search:
-    placeholder: Lọc cụm theo...
-    noResults: Không có cụm phù hợp
-    clusters: cụm
-    ariaLabel: Lọc cụm trong menu chính
-  resourceSearch:
-    label: Tìm kiếm loại tài nguyên
-    prompt: Tìm kiếm loại tài nguyên hoặc tài nguyên tùy chỉnh Kubernetes
-    toolTip: Tìm kiếm loại tài nguyên {key}
-    placeholder: Nhập để tìm kiếm loại tài nguyên...
-    filteringDescription: Nhập vào ô này sẽ lọc ngay kết quả trong danh sách bên dưới
+    clusters: |-
+      {count, plural,
+        other {cụm}
+      }
+  switcher:
+    ariaLabel: Bộ chuyển cụm
+    clusterSwitch: Chuyển cụm
+    shortcutTooltip: Chuyển cụm ({shortcut})
+    jumpTo: Chuyển đến...
+    pinned: Cụm đã ghim
+    recent: Dùng gần đây
+    allClusters: Tất cả các cụm
+    matches: Kết quả phù hợp
+    managementCluster: Cụm quản lý
+    noMatch: Không có cụm phù hợp
+    noClusters: Không có cụm nào để hiển thị.
+    loadError: Không thể tải các cụm của bạn. Hãy đóng và thử lại.
+    aria:
+      search: Chuyển đến một cụm (tìm kiếm trong tất cả các cụm)
+      clusterList: Danh sách cụm
+      searching: Đang tìm kiếm cụm
+      results: |-
+        {count, plural,
+          other {# cụm}
+        }
+      noResults: Không có cụm phù hợp
+      notReady: chưa sẵn sàng
+      pinned: đã ghim
+      pinnedCluster: Đã ghim {cluster}
+      unpinnedCluster: Đã bỏ ghim {cluster}
   header:
     setLoginPage: Đặt làm trang đăng nhập
     showHideBanner: Hiển thị/Ẩn biểu ngữ
+    pinCluster: Ghim cụm ({shortcut})
+    unpinCluster: Bỏ ghim cụm ({shortcut})
   userMenu:
     preferences: Tùy chọn
     accountAndKeys: Tài khoản & khóa API
+    whatsNew: Có gì mới
     logOut: Đăng xuất
     label: Menu người dùng
     button:
       label: Mở menu người dùng
   actionMenu:
-    label: Menu hành động của trang
+    label: Hành động của trang
     button:
-      label: Mở menu hành động của trang
+      label: Mở hành động của trang
   notifications:
     label: Trung tâm thông báo
     button:
@@ -321,6 +361,7 @@ nav:
     resourceListNotListable: Không thể liệt kê loại tài nguyên { resource }
     resourceListNotFound: Không tìm thấy loại tài nguyên { resource }, không thể hiển thị danh sách
     resourceIdNotFound: Không tìm thấy tài nguyên { resource } có ID { fqid }, không thể hiển thị chi tiết tài nguyên
+    didYouMean: Ý bạn là <a href="{url}">{resource}</a>?
     reload: Tải lại
     separator: hoặc
 product:
@@ -384,24 +425,26 @@ about:
   title: Giới thiệu
   versions:
     downloadImages: Tải xuống danh sách image {listName}
-    downloadCli: Tải xuống CLI cho {os}
     githubRepo: Mở kho lưu trữ GitHub của thành phần {name}
     title: Phiên bản
     component: Thành phần
     version: Phiên bản
-    cli: CLI
+    cli: Rancher CLI
     helm: Helm
     machine: Machine
     rancher: Rancher
     releaseNotes: Xem ghi chú phát hành
-  os:
-    mac: macOS
-    windows: Windows
-    linux: Linux
   downloadImageList:
     title: Danh sách image
-  downloadCLI:
-    title: Tải xuống CLI
+  cli:
+    title: Rancher CLI (cũ)
+    description: Phiên bản Rancher CLI này sẽ bị đánh dấu lỗi thời trong một bản phát hành tương lai và sẽ không còn nhận tính năng mới. Hiện tại nó vẫn được hỗ trợ đầy đủ, nên các script và quy trình tự động hóa hiện có vẫn tiếp tục hoạt động, nhưng chúng tôi khuyên bạn nên bắt đầu với Rancher CLI mới bên dưới.
+    docsLink: Xem tài liệu Rancher CLI
+    new:
+      title: Rancher CLI mới (phiên bản AI & tác nhân)
+      badge: Mới
+      description: CLI thông minh được xây dựng cho AI, tác nhân AI và Kubernetes tự trị.
+      githubLink: Xem trên GitHub (rancher/rancher-cli)
   diagnostic:
     title: Chẩn đoán
     checkboxTooltip: Bổ sung vào dữ liệu chẩn đoán thời gian phản hồi của 10 tài nguyên hàng đầu. Việc này có thể mất một lúc
@@ -427,6 +470,24 @@ about:
     modal:
       title: Thời gian phản hồi chưa được tạo.
       body: Tạo thời gian phản hồi để cung cấp thông tin cụ thể hơn.
+  licenses:
+    title: Giấy phép mã nguồn mở
+    description: Bảng điều khiển này được xây dựng dựa trên các phần mềm mã nguồn mở khác. Nhấp vào bên dưới để xem danh sách đầy đủ các gói bên thứ ba và giấy phép của chúng.
+    viewLicenses: Xem giấy phép
+    page:
+      title: Giấy phép mã nguồn mở
+      hint: Nhấp vào một giấy phép để xem toàn văn.
+      error: Không thể tải giấy phép ({error}). Vui lòng thử lại sau.
+    table:
+      package: Gói
+      license: Giấy phép
+      viewFor: Xem văn bản giấy phép {license} của {name}
+    panel:
+      none: Không có nội dung giấy phép cho gói này.
+      declaredAs: 'Giấy phép đã khai báo: {license}'
+      rawLicense: 'Biểu thức gốc: {expression}'
+      author: 'Tác giả: {author}'
+      textLabel: Văn bản giấy phép
 accountAndKeys:
   title: Tài khoản và khóa API
   account:
@@ -479,6 +540,102 @@ addonConfigConfirmation:
 addProjectMemberDialog:
   title: Thêm thành viên dự án
 authConfig:
+  enableLimitReached: Một nhà cung cấp bên ngoài khác đã được bật. Rancher Community chỉ cho phép cấu hình một nhà cung cấp xác thực bên ngoài tại một thời điểm. Hãy tắt nhà cung cấp đang hoạt động để thêm một nhà cung cấp khác, hoặc dùng Rancher Prime để chạy nhiều nhà cung cấp cùng lúc.
+  enableLimitReachedPrime: Một nhà cung cấp bên ngoài khác đã được bật. Cờ tính năng multiple-auth-providers đang tắt, nên chỉ có thể bật một nhà cung cấp xác thực bên ngoài tại một thời điểm. Hãy tắt nhà cung cấp đang hoạt động để thêm một nhà cung cấp khác, hoặc bật cờ này trong Cài đặt toàn cục > Cờ tính năng để chạy nhiều nhà cung cấp cùng lúc.
+  list:
+    title: Nhà cung cấp xác thực
+    description: Cấu hình các nhà cung cấp danh tính mà mọi người có thể dùng để đăng nhập vào Rancher.
+    create: Thêm nhà cung cấp
+    external: Nhà cung cấp bên ngoài
+    local: Xác thực cục bộ
+    customiseLogin: Tùy chỉnh màn hình đăng nhập
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    empty:
+      title: Chưa cấu hình nhà cung cấp bên ngoài nào
+      description: Mọi người đều đăng nhập bằng tài khoản Rancher cục bộ. Hãy kết nối một nhà cung cấp danh tính để mọi người có thể dùng thông tin xác thực công ty hiện có của họ.
+      create: Thêm một nhà cung cấp
+      learnMore: Cách hoạt động của xác thực bên ngoài
+    prime:
+      title: Chạy nhiều nhà cung cấp xác thực cùng lúc với SUSE Rancher Prime
+      description: Rancher Community hỗ trợ một nhà cung cấp xác thực bên ngoài tại một thời điểm, nên hãy tắt nhà cung cấp đang hoạt động để chuyển đổi. Với <primeUrl>SUSE Rancher Prime</primeUrl>, nhân viên, nhà thầu và đối tác đều có thể đăng nhập qua nhà cung cấp mà họ đang dùng, tất cả cùng hoạt động đồng thời.
+      action: Tìm hiểu về SUSE Rancher Prime
+    primeFlagOff:
+      title: Chạy nhiều nhà cung cấp xác thực cùng lúc với cờ tính năng multiple-auth-providers
+      description: Cờ tính năng multiple-auth-providers đang tắt, nên chỉ một nhà cung cấp xác thực bên ngoài có thể hoạt động tại một thời điểm. Hãy tắt nhà cung cấp đang hoạt động để chuyển đổi, hoặc bật cờ này để nhân viên, nhà thầu và đối tác đều có thể đăng nhập qua nhà cung cấp mà họ đang dùng, tất cả cùng hoạt động đồng thời.
+      action: Đi đến cờ tính năng
+    disableLocal:
+      label: Tắt đăng nhập bằng người dùng cục bộ
+      description: Người dùng chỉ đăng nhập qua nhà cung cấp bên ngoài. Tài khoản cục bộ vẫn còn, nhưng không thể dùng để đăng nhập.
+      risk: Đăng nhập cục bộ đang tắt. Nếu mọi nhà cung cấp bên ngoài đều không thể truy cập được, sẽ không ai có thể đăng nhập và việc khôi phục cần quyền truy cập dòng lệnh vào cụm.
+    localRow:
+      title: Xác thực cục bộ
+      chip: Tích hợp sẵn
+      description: Tài khoản dành cho quản trị viên. Chỉ dùng khi nhà cung cấp không khả dụng.
+      descriptionDisabled: Tài khoản vẫn tồn tại và giữ nguyên quyền, nhưng không thể dùng để đăng nhập.
+      meta: Tài khoản do Rancher quản lý
+      active: Đang hoạt động
+      disabled: Đã tắt
+      manageUsers: Quản lý người dùng cục bộ
+  access:
+    title: '{provider} - Quyền truy cập'
+    type: Loại
+  create:
+    back: Nhà cung cấp xác thực
+    unknownProvider: '{provider} không phải là nhà cung cấp mà Rancher này hỗ trợ.'
+    limitReached: Một nhà cung cấp bên ngoài khác đã được bật. Rancher Community chỉ cho phép cấu hình một nhà cung cấp xác thực bên ngoài tại một thời điểm. Hãy tắt nhà cung cấp đang hoạt động để thêm một nhà cung cấp khác, hoặc dùng Rancher Prime để chạy nhiều nhà cung cấp cùng lúc.
+    limitReachedPrime: Một nhà cung cấp bên ngoài khác đã được bật. Cờ tính năng multiple-auth-providers đang tắt, nên chỉ có thể bật một nhà cung cấp xác thực bên ngoài tại một thời điểm. Hãy tắt nhà cung cấp đang hoạt động để thêm một nhà cung cấp khác, hoặc bật cờ này trong Cài đặt toàn cục > Cờ tính năng để chạy nhiều nhà cung cấp cùng lúc.
+    provider:
+      title: Thêm {provider}
+    clone:
+      title: Nhân bản {name}
+      notFound: '{name} không phải là nhà cung cấp xác thực có thể nhân bản từ đây.'
+    name:
+      label: Tên
+      required: Tên là bắt buộc.
+      invalid: Dùng chữ cái thường, chữ số và dấu gạch ngang, bắt đầu và kết thúc bằng chữ cái hoặc chữ số.
+      taken: '{name} đã được một nhà cung cấp khác sử dụng.'
+    descriptionField:
+      label: Mô tả
+      placeholder: 'Ví dụ: Kỹ thuật và hỗ trợ.'
+  add:
+    title: Thêm nhà cung cấp xác thực
+    subtitle: Chọn nhà cung cấp để kết nối. Rancher chỉ hỗ trợ một nhà cung cấp bên ngoài, nên đây sẽ là nhà cung cấp mà người dùng dùng để đăng nhập. Để dùng một nhà cung cấp khác sau này, bạn cần xóa nhà cung cấp này và cấu hình nhà cung cấp mới.
+    subtitleMultiple: Chọn nhà cung cấp để kết nối. Có thể bật nhiều nhà cung cấp bên ngoài cùng lúc, và người dùng chọn nhà cung cấp để đăng nhập.
+    subtitlePrimeSingle: Chọn nhà cung cấp để kết nối. Cờ tính năng multiple-auth-providers đang tắt, nên chỉ có thể bật một nhà cung cấp bên ngoài tại một thời điểm. Bật cờ này trong Cài đặt toàn cục > Cờ tính năng để chạy nhiều nhà cung cấp cùng lúc.
+    searchPlaceholder: Tìm kiếm nhà cung cấp
+    filterLabel: Giao thức
+    filterAll: Tất cả
+    noResults: Không có nhà cung cấp nào phù hợp với tìm kiếm của bạn.
+    resultCount: |-
+      {count , plural,
+        =1 { {count} nhà cung cấp phù hợp với tìm kiếm của bạn. }
+        other { {count} nhà cung cấp phù hợp với tìm kiếm của bạn. }
+      }
+  disable:
+    action: Tắt
+    title: Tắt {name}?
+    titleGeneric: Tắt nhà cung cấp xác thực này?
+    loggedOut: Mọi người dùng hiện đang đăng nhập bằng nhà cung cấp này sẽ bị đăng xuất và được chuyển hướng đến màn hình đăng nhập.
+    learnMore: Khôi phục quyền truy cập sau khi tắt một nhà cung cấp
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    irreversible: Không thể hoàn tác thao tác này. Việc tắt sẽ xóa mọi tài nguyên được lưu cho nhà cung cấp này.
+    acknowledge: Tôi hiểu rằng những người dùng và quyền này sẽ bị xóa
+    confirm: Tắt và xóa
+  disableLast:
+    title: Tắt {name}?
+    titleGeneric: Tắt nhà cung cấp xác thực này?
+    soleProvider: Đăng nhập cục bộ đang tắt và {name} là nhà cung cấp bên ngoài duy nhất của bạn. Tắt nó lúc này sẽ khiến không còn cách nào để đăng nhập vào Rancher.
+    remedy: Hãy bật lại đăng nhập cục bộ, rồi tắt nhà cung cấp. Bạn có thể tắt lại đăng nhập cục bộ khi một nhà cung cấp mới đã được cấu hình và hoạt động.
+    refusal: Rancher sẽ không tắt nhà cung cấp bên ngoài cuối cùng khi đăng nhập cục bộ đang tắt.
+    locked: Đăng nhập cục bộ bị khóa ở trạng thái tắt trên bản cài đặt này, nên không thể bật lại từ đây. Việc khôi phục quyền truy cập cần quyền truy cập dòng lệnh vào cụm.
+    confirm: Bật lại đăng nhập cục bộ
+  disableLocal:
+    title: Tắt đăng nhập bằng người dùng cục bộ?
+    effect: Từ giờ, người dùng chỉ đăng nhập qua nhà cung cấp bên ngoài. Tài khoản cục bộ không bị xóa và vẫn giữ quyền, nhưng không thể dùng để đăng nhập.
+    recovery: Bạn có thể tắt tùy chọn này bất cứ lúc nào từ danh sách nhà cung cấp — nhưng chỉ khi bạn vẫn còn đăng nhập được. Nếu mọi nhà cung cấp bên ngoài đều không thể truy cập được trong khi tùy chọn này đang bật, việc khôi phục cần quyền truy cập dòng lệnh vào cụm.
+    soleRoute: Nhà cung cấp bên ngoài trở thành cách duy nhất để đăng nhập, đối với mọi người dùng, kể cả quản trị viên.
+    acknowledge: Tôi hiểu rằng tài khoản cục bộ sẽ không thể đăng nhập nữa
+    confirm: Tắt đăng nhập cục bộ
   slo:
     sloTitle: Hành vi đăng xuất
     sloOptions:
@@ -486,7 +643,7 @@ authConfig:
       logoutAll: Đăng xuất khỏi Rancher và {name} (bao gồm tất cả các ứng dụng khác đã đăng ký với {name})
       choose: Cho phép người dùng chọn một trong các tùy chọn trên ở một bước đăng xuất bổ sung
   accessMode:
-    label: Cấu hình những ai có thể đăng nhập và sử dụng {vendor}
+    label: Cấu hình những ai có thể đăng nhập bằng nhà cung cấp này
     required: Chỉ cho phép người dùng & nhóm được ủy quyền truy cập
     restricted: Cho phép thành viên của các cụm và dự án, cùng với người dùng & nhóm được ủy quyền
     unrestricted: Cho phép mọi người dùng hợp lệ
@@ -624,6 +781,7 @@ authConfig:
     cert: Chứng chỉ
     disabledStatusBitmask: Mặt nạ bit trạng thái vô hiệu hóa
     groupDNAttribute: Thuộc tính DN của nhóm
+    groupIDAttribute: Thuộc tính định danh nhóm
     groupMemberMappingAttribute: Thuộc tính ánh xạ thành viên nhóm
     groupMemberUserAttribute: Thuộc tính người dùng của thành viên nhóm
     groupSearchBase:
@@ -633,6 +791,10 @@ authConfig:
       label: Tên máy chủ/IP
       placeholder: 'Ví dụ: server1,server2'
       hint: Có thể chỉ định nhiều máy chủ dưới dạng danh sách phân tách bằng dấu phẩy
+    idAttribute:
+      tip: Thuộc tính có giá trị dùng để định danh người dùng hoặc nhóm trong Rancher thay cho tên phân biệt, nhờ đó việc di chuyển hoặc đổi tên mục trong thư mục vẫn giữ nguyên quyền của mục đó. Để trống để dùng tên phân biệt.
+      locked: Không thể thay đổi khi nhà cung cấp đang bật. Hãy tắt nhà cung cấp để thay đổi.
+      samlTip: Thuộc tính có giá trị khớp với giá trị mà nhà cung cấp danh tính gửi trong Trường UID đối với người dùng hoặc Trường nhóm đối với nhóm, để kết quả tìm kiếm khớp với các chủ thể đã đăng nhập. Để trống để dùng Thuộc tính đăng nhập cho người dùng và Thuộc tính DN của nhóm cho nhóm.
     loginAttribute: Thuộc tính đăng nhập
     nameAttribute: Thuộc tính tên
     nestedGroupMembership:
@@ -666,6 +828,7 @@ authConfig:
       tip: Khi bật, Rancher sẽ dùng tài khoản dịch vụ thay cho tài khoản người dùng để tìm kiếm người dùng và nhóm.
     tls: TLS
     userEnabledAttribute: Thuộc tính trạng thái bật của người dùng
+    userIDAttribute: Thuộc tính định danh người dùng
     userMemberAttribute: Thuộc tính thành viên của người dùng
     userLoginFilter: Bộ lọc đăng nhập người dùng
     userSearchBase:
@@ -696,6 +859,16 @@ authConfig:
     okta: Cấu hình tài khoản Okta
     ping: Cấu hình tài khoản Ping
     shibboleth: Cấu hình tài khoản Shibboleth
+    genericsaml: Cấu hình nhà cung cấp SAML chung
+    nameIDFormat: Định dạng NameID
+    nameIDFormatOptions:
+      unspecified: Không chỉ định
+      emailAddress: Địa chỉ email
+      transient: Tạm thời
+      persistent: Cố định
+    signatureMethod: Thuật toán chữ ký
+    allowIdpInitiated: Cho phép đăng nhập do IdP khởi tạo
+    forceAuthn: Bắt buộc xác thực lại
     showLdap: Cấu hình máy chủ OpenLDAP
     userName: Trường tên người dùng
     search:
@@ -813,9 +986,6 @@ authConfig:
     disabled: Nhà cung cấp xác thực {provider} hiện đang tắt.
     enabled: Nhà cung cấp xác thực {provider} hiện đang bật.
   testAndEnable: Kiểm tra và bật xác thực
-  noneEnabled: Xác thực cục bộ luôn được bật, nhưng bạn có thể chọn thêm một nhà cung cấp xác thực khác trong số các nhà cung cấp bên dưới.
-  localEnabled: '{vendor} được cấu hình để cho phép truy cập vào các tài khoản trong cơ sở dữ liệu cục bộ.'
-  manageLocal: Quản lý tài khoản
 authGroups:
   actions:
     refresh: Làm mới tư cách thành viên nhóm
@@ -837,6 +1007,14 @@ assignTo:
 asyncButton:
   alt:
     iconAlt: Biểu tượng nút bất đồng bộ
+  announcement:
+    waiting: Đang thực hiện
+    success: Thành công
+    error: Thất bại
+    withLabel:
+      waiting: '{label}: đang thực hiện'
+      success: '{label}: thành công'
+      error: '{label}: thất bại'
   registerApplication:
     action: Thêm ứng dụng
     success: Đã thêm
@@ -955,6 +1133,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: Đang làm mới&hellip;
+    successAnnouncement: Đã làm mới
+    errorAnnouncement: Làm mới thất bại
   manual-refresh:
     action: ''
     actionIcon: refresh
@@ -964,6 +1145,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: Đang làm mới&hellip;
+    successAnnouncement: Đã làm mới
+    errorAnnouncement: Làm mới thất bại
   remove:
     action: Xóa
     success: Đã xóa
@@ -1183,6 +1367,7 @@ catalog:
     windowsIncompatible: Chỉ Linux
     versionWindowsIncompatible: Phiên bản chỉ dành cho Linux
     header: Chart
+    cannotListApps: Bạn không có quyền liệt kê các ứng dụng đã cài đặt, đây là quyền bắt buộc để xem chart
     noCharts:
       title: Không có chart nào để hiển thị
       message: <b>Mẹo:</b> hoàn tác bộ lọc vừa áp dụng hoặc <resetAllFilters>xóa tất cả bộ lọc</resetAllFilters>, và bảo đảm bạn đã có đúng <repositoriesUrl>kho lưu trữ</repositoriesUrl>.
@@ -1278,16 +1463,6 @@ catalog:
       requiresMissing: Chart này yêu cầu một chart khác cung cấp {name}, nhưng không tìm thấy chart nào.
       insufficientCpu: Chart này yêu cầu {need, number} lõi CPU, nhưng cụm chỉ còn {have, number} lõi khả dụng.
       insufficientMemory: Chart này yêu cầu {need} bộ nhớ, nhưng cụm chỉ còn {have} khả dụng.
-      legacy:
-        label: Đây là ứng dụng {legacyType} và không thể sửa đổi tại đây
-        enableLegacy:
-          prompt: Bạn cần bật Tính năng cũ để chỉnh sửa ứng dụng này
-          goto: Đi tới cài đặt Cờ tính năng
-        navigate: Đi tới Ứng dụng cũ
-        mcmNotSupported: Không thể quản lý Ứng dụng đa cụm cũ thông qua giao diện này
-        category:
-          legacy: cũ
-          mcm: đa cụm
     header:
       install: Cài đặt {name}
       installGeneric: Cài đặt chart
@@ -1325,13 +1500,19 @@ catalog:
       chartOptions: Chỉnh sửa tùy chọn
       valuesYaml: Chỉnh sửa YAML
       diff: So sánh thay đổi
+      chartDefaults:
+        label: Giá trị chart
+        hint: Chỉnh sửa các giá trị mặc định của chart, với các giá trị ghi đè (nếu có) được phủ lên bên dưới, đúng như cách Helm sẽ phân giải. Chỉ những thay đổi của bạn, hiển thị ở bên phải, mới được lưu. Để bỏ đặt một thuộc tính, hãy đặt rõ ràng thuộc tính đó thành “null”.
+      overrides:
+        label: Giá trị của bạn
+        hint: Các giá trị này sẽ ghi đè các giá trị mặc định của chart. Chỉ các giá trị này mới được lưu.
     slideIn:
       dock: Ghim vào shell
     steps:
       basics:
         label: Siêu dữ liệu
         subtext: Đặt siêu dữ liệu ứng dụng
-        description: Quy trình này sẽ giúp {action, select, install { tạo } upgrade { nâng cấp } downgrade { nâng cấp } editVersion { cập nhật } } {existing, select, true { ứng dụng} false { chart} }. Hãy bắt đầu bằng cách đặt một số thông tin cơ bản mà {vendor} dùng để quản lý ứng dụng.
+        description: Quy trình này sẽ giúp {action, select, install { tạo } upgrade { nâng cấp } downgrade { nâng cấp } editVersion { cập nhật } other { cập nhật } } {existing, select, true { ứng dụng} false { chart} other { chart} }. Hãy bắt đầu bằng cách đặt một số thông tin cơ bản mà {vendor} dùng để quản lý ứng dụng.
         nsCreationDescription: Để cài đặt ứng dụng vào namespace mới, hãy nhập tên namespace vào trường Namespace rồi chọn nó.
         createNamespace: Namespace <code>{namespace}</code> sẽ được tạo.
         requiresImagePullSecret: Chart này yêu cầu Secret pull image để pull image thành công.
@@ -1353,6 +1534,8 @@ catalog:
         label: Giá trị
         subtext: Thay đổi cách ứng dụng hoạt động
         description: Cấu hình các giá trị được Helm sử dụng để giúp xác định ứng dụng.
+        overridesDescription:
+          upgrade: Các giá trị của bạn từ {from} được áp dụng lên trên các giá trị mặc định của {to}, giống như cách helm upgrade thực hiện.
         chartInfo:
           button: Xem thông tin chart
           label: Thông tin chart
@@ -1436,6 +1619,20 @@ catalog:
       enableLabel: Bật khoảng thời gian làm mới
     downloaded:
       label: Đã tải xuống
+    detail:
+      overview: Tổng quan
+      source: Nguồn
+      type: Loại
+      status: Trạng thái
+      authentication: Xác thực
+      caBundle: Gói chứng chỉ CA
+      exponentialBackOff: Lùi theo cấp số nhân (tối thiểu / tối đa / số lần thử lại)
+      charts:
+        label: Nội dung
+        view: Xem chart
+        none: Không có nội dung
+      extensions:
+        view: Xem tiện ích mở rộng
     error:
       refresh: Lỗi khi làm mới kho lưu trữ
   tools:
@@ -1546,6 +1743,8 @@ compliance:
   testsToSkip: Các bài kiểm tra cần bỏ qua
   alerting: Cảnh báo
   detail:
+    noReport: 'Chưa có báo cáo quét. Trạng thái quét hiện tại: {state}. Báo cáo sẽ xuất hiện ở đây khi quá trình quét hoàn tất.'
+    noReportWithMessage: 'Chưa có báo cáo quét. Trạng thái quét hiện tại: {state} - {message}. Báo cáo sẽ xuất hiện ở đây khi quá trình quét hoàn tất.'
     subRow:
       noNodes: Không có thông tin bổ sung
 cluster:
@@ -1602,7 +1801,7 @@ cluster:
       label: vSphere
       note: <b>Quan trọng:</b> Hãy cấu hình các tùy chọn Nhà cung cấp đám mây vSphere và Nhà cung cấp lưu trữ trong tab Cấu hình tiện ích bổ sung.
     harvester:
-      label: Harvester
+      label: '[[Harvester]]'
   copyConfig: Sao chép KubeConfig vào bộ nhớ tạm
   copiedConfig: Đã sao chép KubeConfig vào bộ nhớ tạm
   custom:
@@ -1763,6 +1962,11 @@ cluster:
           minimumAllocatable: Bạn nên chọn vGPU có số thiết bị có thể cấp phát lớn hơn số nút (Số lượng máy) để tránh lỗi "không thể lập lịch" sau khi cập nhật cụm.
         errors:
           notAllocatable: '[{vGpu}] Không thể cấp phát thiết bị vGPU; yêu cầu: {allocated}, có thể cấp phát: {allocatable}'
+      hostDevices:
+        warnings:
+          minimumAllocatable: Bạn nên chọn các thiết bị PCI có số thiết bị có thể cấp phát lớn hơn số nút (Số lượng máy) để tránh lỗi "không thể lập lịch" sau khi cập nhật cụm. Các thiết bị dùng chung một nhóm IOMMU phải được chọn cùng nhau.
+        errors:
+          notAllocatable: '[{hostDevice}] Không thể cấp phát thiết bị PCI; yêu cầu: {allocated}, có thể cấp phát: {allocatable}'
       volume:
         title: Volume
         volume: Volume
@@ -1770,6 +1974,50 @@ cluster:
         addVolume: Thêm volume
         addVMImage: Thêm image VM
         storageClass: Storage Class
+      storageOptions:
+        profile:
+          label: Hồ sơ hiệu năng lưu trữ
+          tip: '"Hiệu năng cao" sẽ tắt cache máy chủ, dùng AIO gốc và cấp cho đĩa một luồng I/O riêng. Chọn "Tùy chỉnh" để tự đặt từng tùy chọn.'
+          default: Mặc định
+          highPerformance: Hiệu năng cao
+          custom: Tùy chỉnh
+        highPerformanceTip: Đĩa này sẽ không dùng cache máy chủ, dùng AIO gốc và một luồng I/O riêng.
+        cache:
+          label: Chế độ cache
+          tip: Cách máy chủ lưu cache cho I/O đĩa. "Không có" phù hợp nhất với máy ảo khách có thông lượng cao trên lưu trữ khối, "WriteBack" ưu tiên hiệu năng và "WriteThrough" ưu tiên độ bền dữ liệu.
+          default: Mặc định (hypervisor)
+          none: Không có (không dùng cache máy chủ)
+          writeback: WriteBack
+          writethrough: WriteThrough
+        io:
+          label: Chế độ I/O
+          tip: Cách QEMU gửi I/O. "Gốc" (Linux AIO) có chi phí thấp nhất và cần chế độ cache "Không có". "Luồng" dùng một nhóm luồng của máy chủ.
+          default: Mặc định (hypervisor)
+          native: Gốc (AIO)
+          threads: Luồng
+          nativeTip: Chế độ I/O gốc cần tắt cache máy chủ, nên chế độ cache được đặt thành Không có.
+        dedicatedIOThread:
+          label: Luồng I/O riêng
+          tip: Cấp cho đĩa này một luồng I/O riêng thay vì dùng chung. Hữu ích cho các đĩa có I/O lớn.
+        busWarning: Đĩa này dùng bus {bus}. Luồng I/O riêng, và do đó cả hồ sơ Hiệu năng cao, cần bus virtio.
+      vmStorageOptions:
+        title: Hiệu năng lưu trữ
+        description: Các tùy chọn này áp dụng cho mọi volume của máy ảo.
+        blockMultiQueue:
+          label: Đa hàng đợi Virtio Block
+          tip: Phân bổ I/O đĩa trên một hàng đợi cho mỗi vCPU để I/O được xử lý trên nhiều CPU.
+        ioThreadsPolicy:
+          label: Chính sách luồng I/O
+          tip: '"Dùng chung" dùng một luồng I/O cho mọi đĩa. "Tự động" phân bổ các đĩa trên một nhóm luồng. "Nhóm bổ sung" dùng một số lượng luồng cố định.'
+          default: Đã tắt (mặc định)
+          shared: Dùng chung
+          auto: Tự động
+          supplementalPool: Nhóm bổ sung
+          sharedTip: Một volume yêu cầu luồng I/O riêng, nên chính sách Dùng chung sẽ được sử dụng.
+        ioThreadCount:
+          label: Số luồng I/O
+          tip: Số luồng I/O trong nhóm bổ sung.
+          invalid: Số luồng I/O phải ít nhất là 1 với chính sách "Nhóm bổ sung".
       reservedMemory: Bộ nhớ dành riêng
       sshUser: Người dùng SSH
       userData:
@@ -1781,7 +2029,7 @@ cluster:
       kubeconfigContent:
         label: Nội dung kubeconfig
       placeholder: Namespace/Tên
-      cluster: Cụm Harvester đã nhập
+      cluster: Cụm [[Harvester]] đã nhập
       enableTpm: Bật TPM
       enableCpuPinning: Bật ghim CPU
       cpuPinningTooltip: Bật ghim CPU mang lại hiệu năng tốt hơn và giảm độ trễ cho máy ảo Harvester
@@ -1789,24 +2037,24 @@ cluster:
       secureBoot: Khởi động an toàn
       enableEfi: Khởi động ở chế độ EFI
       installGuestAgent: Cài đặt tác nhân khách
-      tokenExpirationWarning: 'Cảnh báo: Thông tin xác thực đám mây Harvester dùng một token xác thực bên dưới có thể có thời hạn - vui lòng xem <a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">bài viết trong cơ sở kiến thức</a> sau để biết các tác động có thể có đối với thao tác quản lý.'
+      tokenExpirationWarning: 'Cảnh báo: Thông tin xác thực đám mây [[Harvester]] dùng một token xác thực bên dưới có thể có thời hạn - vui lòng xem <a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">bài viết trong cơ sở kiến thức</a> sau để biết các tác động có thể có đối với thao tác quản lý.'
   description:
     label: Mô tả cụm
     placeholder: Văn bản bất kỳ mô tả rõ hơn về cụm này
   harvester:
-    importNotice: Nhập cụm Harvester qua
+    importNotice: Nhập cụm [[Harvester]] qua
     warning:
-      label: Đây là cụm Harvester - hãy bật cờ tính năng Harvester để quản lý cụm này
+      label: Đây là cụm [[Harvester]] - hãy bật cờ tính năng [[Harvester]] để quản lý cụm này
       state: Cảnh báo
       cloudProvider:
-        incompatible: Bạn không thể chọn nhà cung cấp đám mây Harvester vì phiên bản Harvester hiện tại không tương thích với phiên bản Kubernetes RKE2 đã chọn, hãy nhấp vào <a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">đây</a> để xem các phiên bản Kubernetes được hỗ trợ.
+        incompatible: Bạn không thể chọn nhà cung cấp đám mây [[Harvester]] vì phiên bản [[Harvester]] hiện tại không tương thích với phiên bản Kubernetes RKE2 đã chọn, hãy nhấp vào <a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">đây</a> để xem các phiên bản Kubernetes được hỗ trợ.
     clusterWarning: |-
       Có {count, plural,
-      =1 {1 cụm Harvester không được hiển thị}
-      other {# cụm Harvester không được hiển thị}
+      =1 {1 cụm [[Harvester]] không được hiển thị}
+      other {# cụm [[Harvester]] không được hiển thị}
       }
     registration:
-      step1: 1. Truy cập trang <code>Advanced / Settings</code> trong giao diện của Harvester đích.
+      step1: 1. Truy cập trang <code>Advanced / Settings</code> trong giao diện của [[Harvester]] đích.
       step2: 2. Tìm cài đặt <code>cluster-registration-url</code> rồi nhấp nút <code><i class="icon icon-actions" ></i></code> -> <code>Edit Setting</code>.
       step3: 3. Nhập URL đăng ký sau rồi nhấp nút <code>Save</code>.
       step4: URL đăng ký
@@ -1830,7 +2078,7 @@ cluster:
         toolTip: Người dùng SSH để đăng nhập bằng image hệ điều hành đã chọn.
     kubeconfigSecret:
       nameRequired: Bắt buộc nhập tên cụm.
-      error: 'Lỗi khi tạo Secret kubeconfig Harvester: {err}'
+      error: 'Lỗi khi tạo Secret kubeconfig [[Harvester]]: {err}'
   haveOneOwner: Phải có ít nhất một thành viên có vai trò Chủ sở hữu.
   import:
     warningBanner: Bạn không nên nhập cụm đã kết nối với một thực thể Rancher khác vì việc này sẽ gây hỏng dữ liệu.
@@ -1838,9 +2086,19 @@ cluster:
     commandInstructionsInsecure: 'Nếu bạn gặp lỗi &quot;certificate signed by unknown authority&quot;, bản cài đặt {vendor} của bạn có chứng chỉ SSL tự ký hoặc không đáng tin cậy. Thay vào đó, hãy chạy lệnh bên dưới để bỏ qua việc xác minh chứng chỉ:'
     clusterRoleBindingInstructions: 'Nếu bạn gặp lỗi quyền khi tạo một số tài nguyên, người dùng của bạn có thể không có vai trò <code>cluster-admin</code>. Hãy dùng lệnh này để gán vai trò đó:'
     clusterRoleBindingCommand: kubectl create clusterrolebinding cluster-admin-binding --clusterrole cluster-admin --user <your username from your kubeconfig>
+  registration:
+    serverUrlMissing:
+      import: Cài đặt <code>server-url</code> chưa được đặt, nên {vendor} không thể đưa URL của nó vào các lệnh bên dưới. Hãy thay <code>&lt;SERVER_URL&gt;</code> bằng một URL mà cụm này có thể dùng để truy cập {vendor}, hoặc yêu cầu quản trị viên đặt <code>server-url</code> trong Cài đặt toàn cục.
+      custom: Cài đặt <code>server-url</code> chưa được đặt, nên {vendor} không thể tạo lệnh đăng ký. Hãy yêu cầu quản trị viên đặt <code>server-url</code> trong Cài đặt toàn cục.
   explore: Khám phá
   importAction: Nhập cụm hiện có
   manageAction: Quản lý
+  pinAction: Ghim
+  unpinAction: Bỏ ghim
+  kubeConfig:
+    error:
+      title: Không thể tạo KubeConfig
+      noClusters: Không thể xác định cụm nào từ lựa chọn hiện tại. Hãy làm mới trang và thử lại.
   kubernetesVersion:
     label: Phiên bản Kubernetes
     current: (hiện tại)
@@ -1849,7 +2107,6 @@ cluster:
     manual: (nâng cấp thủ công)
     deprecatedPatches: Hiển thị các phiên bản vá Kubernetes đã lỗi thời
     deprecatedPatchWarning: Chúng tôi khuyên bạn nên dùng phiên bản vá mới nhất cho mỗi phiên bản Kubernetes phụ. Các phiên bản vá đã lỗi thời có thể hữu ích cho mục đích di chuyển.
-  legacyWarning: Cờ tính năng cũ đang bật và không phải tất cả tính năng cũ đều được hỗ trợ trong Kubernetes 1.21+.
   log:
     connecting: Đang kết nối…
     noData: Không có mục nhật ký cấp phát nào.
@@ -2293,15 +2550,12 @@ cluster:
     desiredNodeGroupWarning: Có 0 nút khả dụng để chạy tác nhân cụm. Cụm sẽ không hoạt động cho đến khi có ít nhất một nút khả dụng.
     haveArgInfo: Không có thông tin cấu hình cho phiên bản Kubernetes đã chọn. Các tùy chọn khả dụng trên màn hình này sẽ bị hạn chế; bạn có thể muốn dùng trình chỉnh sửa YAML.
     cloudProviderAddConfig: Trên Kubernetes 1.27 trở lên, nhà cung cấp đám mây <b>Amazon</b> cần cấu hình bổ sung. Xem <a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/amazon" target="_blank" rel="noopener noreferrer nofollow">tài liệu</a> để biết thêm thông tin.
-    cloudProviderUnsupportedAzure: Trên Kubernetes 1.30 trở lên, nhà cung cấp đám mây <b>Azure</b> đã bị xóa. Xem <a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">tài liệu</a> để biết thêm thông tin.
-    cloudProviderMigrateAzure: Trên Kubernetes 1.30 trở lên, nhà cung cấp đám mây <b>Azure</b> đã bị xóa. Để nâng cấp Kubernetes, trước tiên cần di chuyển cụm sang nhà cung cấp bên ngoài.<br> Xem <a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">tài liệu</a> để biết thêm thông tin.
     machinePoolError: |-
       {count, plural,
         =1 { {pool_name}: Giá trị đã cung cấp cho {fields} không có trong danh sách giá trị mong đợi. Điều này có thể xảy ra với các cụm được cấp phát bên ngoài Rancher hoặc khi các tùy chọn của nhà cung cấp đã thay đổi. }
         other { {pool_name}: Các giá trị đã cung cấp cho {fields} không có trong danh sách giá trị mong đợi. Điều này có thể xảy ra với các cụm được cấp phát bên ngoài Rancher hoặc khi các tùy chọn của nhà cung cấp đã thay đổi. }
       }
     rke1DeprecationMessage: Rancher Kubernetes Engine (RKE / RKE1) đã hết vòng đời và các cụm này không còn được hỗ trợ. Chúng tôi đề xuất chuyển nền tảng các cụm RKE1 sang RKE2 để tiếp tục nhận hỗ trợ và bản cập nhật bảo mật. Tìm hiểu thêm về quá trình chuyển đổi <a href="https://www.suse.com/support/kb/doc/?id=000021518" target="_blank" rel="noopener noreferrer nofollow">tại đây</a>.
-    nginxDeprecated: Bộ điều khiển NGINX đã lỗi thời và sẽ bị xóa trong các phiên bản sắp tới
   rke1Unsupported: Cụm RKE1 không còn được hỗ trợ
   architecture:
     label:
@@ -2330,6 +2584,15 @@ cluster:
       validation:
         isAutoscalerMaxGreaterThanMin: Số lượng máy tối đa phải bằng hoặc lớn hơn số lượng máy tối thiểu.
       etcdControlPlaneWarning: Chúng tôi không đề xuất dùng bộ tự động điều chỉnh quy mô với các nhóm máy có vai trò etcd hoặc mặt phẳng điều khiển. Bạn có thể sửa đổi YAML nếu muốn ghi đè giá trị hiện tại.
+      pause:
+        pausedBanner: Tự động điều chỉnh quy mô đang tạm dừng cho nhóm này. Nhóm vẫn giữ các giá trị này và áp dụng lại khi bạn tiếp tục trên tab Nhóm máy của cụm.
+        pauseAction: Tạm dừng bộ tự động điều chỉnh quy mô
+        resumeAction: Tiếp tục bộ tự động điều chỉnh quy mô
+        rangeTooltip: Tối thiểu {min}, tối đa {max}
+        unconfiguredTooltip: Chưa cấu hình tự động điều chỉnh quy mô cho nhóm này. Hãy đặt khoảng số lượng máy trong cấu hình nhóm.
+        clusterPausedTooltip: Tự động điều chỉnh quy mô đang tạm dừng cho toàn bộ cụm.
+        lastPoolTooltip: Đây là nhóm duy nhất còn tự động điều chỉnh quy mô. Tạm dừng nhóm này sẽ gỡ cài đặt bộ tự động điều chỉnh quy mô.
+        error: Lỗi khi cập nhật tự động điều chỉnh quy mô cho nhóm máy
     name:
       label: Tên nhóm
       notNamed: (Chưa đặt tên)
@@ -2431,7 +2694,7 @@ cluster:
     googlegke: Google GKE
     gke: GKE
     googlekubernetesengine: Google GKE (Kev1 không được hỗ trợ)
-    harvester: Harvester
+    harvester: '[[Harvester]]'
     huaweicce: Huawei CCE
     import: Chung
     imported: Đã nhập
@@ -2592,6 +2855,7 @@ cluster:
         label: Sao lưu tự động
       snapshotScheduleCron:
         label: Lịch cron
+        validationError: Hãy dùng biểu thức cron hợp lệ, chẳng hạn 0 */5 * * * (mỗi 5 giờ) hoặc @daily. Năm trường lần lượt là phút, giờ, ngày trong tháng, tháng và ngày trong tuần (0-6, Chủ nhật là 0).
       snapshotRetention:
         label: Số ảnh chụp nhanh cục bộ được giữ lại
         tooltip: Mỗi bản sao lưu ghi lại 1 ảnh chụp nhanh cho mỗi nút etcd. Nếu bạn chỉ định 3 ảnh chụp nhanh và có 3 nút etcd, bạn sẽ chỉ giữ lại 1 bản sao lưu đầy đủ.
@@ -2662,7 +2926,8 @@ cluster:
     enableIngress: Cài đặt bộ điều khiển Ingress để bật định tuyến bên ngoài
     nginx:
       header: Ingress-NGINX
-      content: Chỉ chọn tùy chọn này nếu khối lượng công việc của bạn chưa sẵn sàng cho Traefik.
+      contentUnsupported: Ingress-NGINX không khả dụng với Kubernetes 1.37 trở lên. Hãy chọn Traefik.
+      content: Chỉ chọn tùy chọn này nếu khối lượng công việc của bạn chưa sẵn sàng cho Traefik. Ingress-NGINX độc lập không được hỗ trợ với Kubernetes 1.37 trở lên.
     dual:
       header: Chế độ kép
       content: Dùng tùy chọn này để kiểm thử và di chuyển lưu lượng an toàn từ Ingress-NGINX sang Traefik.
@@ -2688,11 +2953,15 @@ cluster:
     banners:
       transitioning:
         label: Rancher đang chuyển sang Traefik làm nhà cung cấp mặc định. Mặc dù Ingress-NGINX vẫn khả dụng để phục vụ việc di chuyển, chúng tôi đề xuất chuyển khối lượng công việc sang Traefik để đảm bảo khả năng tương thích và hỗ trợ lâu dài.
+      nginxUpgradeBlocked:
+        label: Kubernetes 1.37 trở lên không thể dùng Ingress-NGINX độc lập. Hãy chọn Traefik hoặc Chế độ kép. Chúng tôi đặc biệt khuyến nghị chạy ở Chế độ kép và kiểm tra các khối lượng công việc của bạn trước khi nâng cấp. Vui lòng xem <docsUrl>tài liệu di chuyển</docsUrl> của chúng tôi.
+      nginxUpgradeWarning:
+        label: Sau khi nâng cấp lên Kubernetes 1.37 trở lên, bạn không thể chuyển lại Ingress-NGINX độc lập.
       disabled:
         label: Nếu không có bộ điều khiển Ingress, các dịch vụ trong cụm này sẽ không thể truy cập được qua URL hoặc tên máy chủ bên ngoài. Bạn sẽ cần cấu hình thủ công một giải pháp định tuyến thay thế để cung cấp khối lượng công việc của mình.
       selected:
         ingress-nginx:
-          label: Ingress-NGINX hiện đã lỗi thời và sẽ bị xóa trong một bản phát hành tương lai. Để tránh gián đoạn dịch vụ, vui lòng bắt đầu di chuyển các tài nguyên Ingress của bạn sang Traefik. Vui lòng xem <docsUrl>tài liệu di chuyển</docsUrl> của chúng tôi.
+          label: Ingress-NGINX đã hết vòng đời vào tháng 3 năm 2026 và không còn nhận bản sửa lỗi. Ingress-NGINX không khả dụng với Kubernetes 1.37 trở lên. Để tránh gián đoạn dịch vụ, vui lòng bắt đầu di chuyển các tài nguyên Ingress của bạn sang Traefik. Vui lòng xem <docsUrl>tài liệu di chuyển</docsUrl> của chúng tôi.
         traefik:
           label: Trước khi chuyển sang Traefik, vui lòng xem <docsUrl>tài liệu di chuyển</docsUrl> của chúng tôi để đảm bảo các tài nguyên Ingress của bạn được cập nhật nhằm hỗ trợ các yêu cầu cấu hình của Traefik.
         dual:
@@ -2721,9 +2990,16 @@ cluster:
   rotateCertificates:
     label: Xoay vòng chứng chỉ
     modalTitle: Xoay vòng chứng chỉ cụm
+    description: Chứng chỉ mới sẽ được cấp và các dịch vụ bị ảnh hưởng sẽ khởi động lại. Cụm hiển thị trạng thái ‘Updating’ cho đến khi quá trình xoay vòng hoàn tất.
     services: Dịch vụ
-    allServices: Xoay vòng chứng chỉ của tất cả dịch vụ
-    selectService: Xoay vòng một dịch vụ riêng lẻ
+    placeholder: Chọn một hoặc nhiều dịch vụ
+    reset: Đặt lại
+    more: +{count} khác
+    deselect: Bỏ chọn {service}
+    selectionSummary: Đã chọn {count} trên {total} dịch vụ. Chỉ những dịch vụ này khởi động lại.
+    rotate: Xoay vòng chứng chỉ
+    allServices: Tất cả dịch vụ
+    selectedServices: Dịch vụ đã chọn
   toggle:
     v1: RKE1
     v2: RKE2/K3s
@@ -2736,7 +3012,9 @@ clusterIndexPage:
     pods: Pod
     ram: Bộ nhớ
     used: Đã dùng
+    usedTooltip: Lượng đang được sử dụng ngay lúc này, kể cả bởi hệ thống, trên tổng dung lượng.
     reserved: Đã đặt trước
+    reservedTooltip: Lượng mà các Pod đã yêu cầu, trên lượng khả dụng cho Pod, tức là tổng dung lượng trừ đi phần dành riêng cho hệ thống.
     allocated: Đã phân bổ
     units:
       cores: |-
@@ -2746,9 +3024,15 @@ clusterIndexPage:
   header: Bảng điều khiển cụm
   resourceGauge:
     totalResources: Tổng số tài nguyên
+  resourceStatus:
+    unhealthy:
+      title: Khối lượng công việc khác không khỏe mạnh
+      empty: Không có khối lượng công việc không khỏe mạnh nào khác
   sections:
     capacity:
       label: Dung lượng
+      countedNodes: '{counted} trên {total} nút. Các nút đã cách ly, và các nút mặt phẳng điều khiển hoặc etcd không chạy khối lượng công việc, không được tính.'
+      reportingNodes: Mục Đã dùng chỉ tính {reporting} trên {counted} nút, nên giá trị hiển thị thấp hơn thực tế. Các nút còn lại không báo cáo số liệu.
     events:
       label: Sự kiện
       resource:
@@ -2817,9 +3101,27 @@ copyToClipboard:
   error: Lỗi khi sao chép
 codeMirror:
   escapeText: Nhấn Shift+Escape để thoát khỏi trình soạn thảo
+  leaveEditor: Nhấn Escape, rồi Tab để thoát khỏi trình soạn thảo
+  foldLine: Thu gọn dòng
+  unfoldLine: Mở rộng dòng
+  search:
+    find: Tìm
+    next: Tiếp
+    previous: Trước
+    all: Chọn tất cả
+    matchCase: Phân biệt chữ hoa/thường
+    regexp: Biểu thức chính quy
+    byWord: Toàn bộ từ
+    replaceField: Thay thế
+    replace: Thay thế
+    replaceAll: Thay thế tất cả
+    close: Đóng tìm kiếm
+    clear: Xóa tìm kiếm
+    count: '{current} trên {total}'
   keymap:
     tooltip: Tùy chọn ánh xạ phím.
     indicatorToolip: 'Ánh xạ phím: {name}'
+    hideIndicator: 'Ẩn ánh xạ phím: {name}'
 cruResource:
   backToForm: Quay lại biểu mẫu
   backBody: Bạn sẽ mất mọi thay đổi đã thực hiện với YAML.
@@ -2883,6 +3185,12 @@ drivers:
     activate: Không thể kích hoạt trình điều khiển { name }
 detailText:
   copyAriaLabel: Sao chép giá trị {item} vào bộ nhớ tạm
+  paste:
+    ariaLabel: Dán giá trị {item} từ bộ nhớ tạm
+    action: Dán
+    waiting: Đang dán...
+    success: Đã dán!
+    error: Lỗi khi dán
   collapse: Ẩn
   binary: '<Dữ liệu nhị phân: {n, number} byte>'
   empty: <Trống>
@@ -2947,6 +3255,9 @@ etcdInfoBanner:
   hasLeader: 'Etcd có nút lãnh đạo:'
   leaderChanges: 'Số lần thay đổi nút lãnh đạo:'
   failedProposals: 'Số đề xuất thất bại:'
+fileSelectorTextArea:
+  dropHint: hoặc thả tệp vào vùng văn bản ở trên
+  dropToReplace: Thả tệp vào đây sẽ thay thế mọi nội dung hiện có
 fleet:
   settings:
     label: Phân phối liên tục
@@ -3093,21 +3404,21 @@ fleet:
   clusters:
     harvester: |-
       Có {count, plural,
-      =1 {1 cụm Harvester bị ẩn vì cụm này không thể dùng với Phân phối liên tục}
-      other {# cụm Harvester bị ẩn vì các cụm này không thể dùng với Phân phối liên tục}
+      =1 {1 cụm [[Harvester]] bị ẩn vì cụm này không thể dùng với Phân phối liên tục}
+      other {# cụm [[Harvester]] bị ẩn vì các cụm này không thể dùng với Phân phối liên tục}
       }
   tokens:
     harvester: |-
       {count, plural,
-      =1 {1 token bị ẩn vì thuộc về một cụm Harvester không thể dùng với Phân phối liên tục}
-      other {# token bị ẩn vì thuộc về các cụm Harvester không thể dùng với Phân phối liên tục}
+      =1 {1 token bị ẩn vì thuộc về một cụm [[Harvester]] không thể dùng với Phân phối liên tục}
+      other {# token bị ẩn vì thuộc về các cụm [[Harvester]] không thể dùng với Phân phối liên tục}
       }
   bundles:
     resources: Tài nguyên
     harvester: |-
       {count, plural,
-      =1 {1 Bundle bị ẩn vì thuộc về một cụm Harvester không thể dùng với Phân phối liên tục}
-      other {# Bundle bị ẩn vì thuộc về các cụm Harvester không thể dùng với Phân phối liên tục}
+      =1 {1 Bundle bị ẩn vì thuộc về một cụm [[Harvester]] không thể dùng với Phân phối liên tục}
+      other {# Bundle bị ẩn vì thuộc về các cụm [[Harvester]] không thể dùng với Phân phối liên tục}
       }
   fleetSummary:
     noClusters:
@@ -3121,6 +3432,13 @@ fleet:
       unknown: Không xác định
       notReady: Chưa sẵn sàng
       waitApplied: Chờ áp dụng
+      notready: Chưa sẵn sàng
+      waitapplied: Chờ áp dụng
+      errapplied: Lỗi áp dụng
+      modified: Đã sửa đổi
+      outofsync: Không đồng bộ
+      pending: Đang chờ xử lý
+      waitingfordependency: Đang chờ phụ thuộc
   clusterTargets:
     advancedConfigs: Đã xác định cấu hình đích nâng cao, hãy kiểm tra tệp YAML để biết thêm chi tiết.
     targetMode:
@@ -3225,7 +3543,10 @@ fleet:
       description1: Thư mục gốc được dùng theo mặc định. Fleet sẽ quét đệ quy tất cả thư mục và thư mục con để tìm các tệp fleet.yaml.
       description2: Bạn có thể cung cấp nhiều thư mục khác nhau. Bạn cũng có thể thêm đường dẫn con để chỉ định các đường dẫn tệp cấu hình YAML khác nhau.
       ariaLabel: Nhập đường dẫn cho kho Git
+      inputAriaLabel: Nhập đường dẫn {index} cho kho Git
+      removeBtn: Xóa đường dẫn {index}
       placeholder: 'Ví dụ: /directory/in/your/repo'
+      addBtnAriaLabel: Thêm đường dẫn cho kho Git
       addLabel: Thêm đường dẫn
       enableBundles: Chỉ định thủ công đường dẫn con của tệp cấu hình (Fleet sẽ không quét đệ quy các thư mục con để tìm tệp fleet.yaml)
       subpaths:
@@ -3557,6 +3878,7 @@ fleet:
     state: Trạng thái
     cluster: Cụm
     error: Lỗi
+    message: Thông báo
     ready: Sẵn sàng
     errors: Lỗi
   workspaces:
@@ -3566,10 +3888,75 @@ fleet:
     timeout: Hết thời gian chờ tạo không gian làm việc. Có thể không gian làm việc đã được tạo. Chúng tôi đề nghị kiểm tra trang không gian làm việc trước khi thử tạo mới.
     remove:
       warning: Xóa một không gian làm việc cũng sẽ xóa tất cả tài nguyên trong không gian làm việc đó. Điều này bao gồm GitRepo và cả cụm.<br><br>Các cụm bị xóa sẽ bị loại khỏi {vendor}, và nếu {vendor} quản lý vòng đời của cụm thì hạ tầng bên dưới của cụm cũng sẽ bị xóa.
+    moved:
+      removed: 'Việc thay đổi không gian làm việc sẽ xóa các lựa chọn trước đó. Các mục sau không khả dụng trong không gian làm việc {workspace} và đã bị bỏ chọn: {names}.'
+      cluster: cụm {name}
+      clusterGroup: nhóm cụm {name}
+      secret: Secret {name}
+      configMap: ConfigMap {name}
   restrictions:
     addTitle: allowedTargetNamespaces
     addLabel: Thêm
+    deprecationWarning: GitRepoRestrictions đã lỗi thời và sẽ bị xóa trong một bản phát hành tương lai. Hãy dùng <policiesLink>Chính sách</policiesLink> thay thế.
+    deprecationWarningTargetNamespaces: GitRepoRestrictions đã lỗi thời và sẽ bị xóa trong một bản phát hành tương lai. Việc giới hạn các namespace đích được phép dựa vào GitRepoRestriction và không có tính năng tương đương trong chính sách SUSE Continuous Delivery.
+    migrationGuide: Xem <docsLink>hướng dẫn di chuyển sang chính sách SUSE Continuous Delivery</docsLink>.
     banner: '{count, plural, =0 { Thêm namespace tại đây sẽ tạo một GitRepoRestriction. } other { Tại đây chỉ quản lý <code>allowedTargetNamespaces</code> của Git Repo Restriction. Bạn có thể thực hiện các thay đổi bổ sung cho Git Repo Restriction} }'
+  policy:
+    name:
+      label: Tên chính sách
+    serviceAccounts:
+      title: Tài khoản dịch vụ
+      require:
+        label: Yêu cầu tài khoản dịch vụ
+        description: Bắt buộc chỉ định ServiceAccount trên các tài nguyên đích.
+      allowNamespaceCreation:
+        title: Tạo namespace
+        label: Cho phép tạo namespace
+        description: Khi bắt buộc phải có tài khoản dịch vụ, Fleet không tạo namespace trên các cụm hạ nguồn, nên các namespace đích phải tồn tại sẵn. Chỉ cho phép khi việc tạo namespace được kiểm soát bằng cách khác.
+        link: Tạo namespace trong tài liệu Fleet
+      restrict:
+        all: Cho phép tất cả tài khoản dịch vụ
+        selected: Chỉ cho phép các tài khoản dịch vụ đã chọn
+        description: Giới hạn tập hợp tài khoản dịch vụ mà các tài nguyên GitRepo, HelmOp và Bundle có thể tham chiếu.
+      allowed:
+        title: Chọn tài khoản dịch vụ được phép
+        label: Tài khoản dịch vụ được phép
+    gitRepo:
+      title: Chính sách GitRepo
+      defaultServiceAccount:
+        label: Tài khoản dịch vụ mặc định
+        description: Áp dụng cho các gói ứng dụng GitRepo không cung cấp tài khoản dịch vụ.
+      defaultSecret:
+        label: Secret máy khách mặc định
+        description: Áp dụng cho các gói ứng dụng GitRepo không cung cấp Secret máy khách.
+      restrict:
+        all: Cho phép tất cả Secret máy khách
+        selected: Chỉ cho phép các Secret máy khách đã chọn
+        description: Giới hạn tập hợp giá trị clientSecretName mà GitRepo có thể tham chiếu.
+      allowed:
+        title: Chọn Secret máy khách được phép
+        label: Secret máy khách được phép
+    helmOp:
+      title: Chính sách HelmOps
+      defaultServiceAccount:
+        label: Tài khoản dịch vụ mặc định
+        description: Áp dụng cho các gói ứng dụng HelmOps không cung cấp tài khoản dịch vụ.
+      defaultSecret:
+        label: Secret Helm mặc định
+        description: Áp dụng cho các gói ứng dụng HelmOps không cung cấp Secret Helm.
+      restrict:
+        all: Cho phép tất cả Secret Helm
+        selected: Chỉ cho phép các Secret Helm đã chọn
+        description: Giới hạn tập hợp tên Secret thông tin xác thực mà HelmOps có thể tham chiếu.
+      allowed:
+        title: Chọn Secret Helm được phép
+        label: Secret Helm được phép
+    defaultServiceAccountNotAllowed: Tài khoản dịch vụ mặc định đã chọn phải được phép trong chính sách.
+    defaultSecretNotAllowed: Secret mặc định đã chọn phải được phép trong chính sách.
+    placeholder:
+      serviceAccount: Chọn hoặc nhập tên tài khoản dịch vụ
+      secret: Chọn hoặc nhập tên Secret
+      allowList: Chọn hoặc nhập tên
   configMaps:
     label: ConfigMap
   secrets:
@@ -4144,6 +4531,7 @@ labelSelect:
 labeledSelect:
   startTyping: Bắt đầu nhập để xác định một mục
   pressEnter: Nhấn Enter để thêm "{input}"
+  keptSearch: 'Tìm kiếm gần nhất: {search}'
   clearSelected: Xóa lựa chọn
   deselect: Bỏ chọn {option}
   loading: Đang tải...
@@ -4191,6 +4579,56 @@ landing:
       lastVisited: Đưa tôi đến khu vực tôi đã truy cập gần nhất
       custom: 'Đưa tôi đến cụm:'
   welcomeToRancher: Chào mừng đến với {vendor}
+releaseWelcome:
+  close: Đóng
+  title: Chào mừng đến với {vendor}
+  subtitleCommunity: '{vendor} đã sẵn sàng hoạt động. Đây là những điểm mới trong bản phát hành này.'
+  subtitlePrime: '{vendor} đã sẵn sàng hoạt động.'
+  registerLead: Để kích hoạt các quyền lợi của gói đăng ký, hãy đăng ký hệ thống này trên
+  registrationPage: trang Đăng ký
+  newTab: (mở trong tab mới)
+  loading: Đang tải nội dung bản phát hành
+  reopenHint: Bạn có thể mở lại mục này bất cứ lúc nào từ menu người dùng ở góc trên bên phải.
+  whatsNew:
+    title: Có gì mới trong bản phát hành này
+    version: '{version}'
+    releaseNotes: Ghi chú phát hành
+    features:
+      tables:
+        title: Bảng mạnh mẽ hơn
+        description: Các bảng trong toàn bộ giao diện giờ đây thông minh hơn, với tính năng lọc nâng cao, cột có thể tùy chỉnh và hiệu năng nhanh hơn nhiều trên các danh sách lớn.
+      navigation:
+        title: Điều hướng được cải thiện
+        description: Chuyển đến bất kỳ cụm nào bằng bộ chuyển cụm mới, cùng với menu bên gọn gàng hơn, được sắp xếp lại.
+      rancher-cli:
+        title: CLI mới
+        description: Một CLI mới, thử nghiệm dành cho Rancher Manager, được thiết kế để hữu ích như nhau cho cả các tác nhân lập trình trên terminal và người dùng quản trị.
+      workload-search:
+        title: Tìm kiếm khối lượng công việc
+        description: Trang Tổng quan khối lượng công việc giờ đây có thanh tìm kiếm để bạn nhanh chóng tìm các tài nguyên cụ thể.
+  prime:
+    title: Sẵn sàng đưa vào vận hành thực tế? Hãy chọn Prime.
+    description: 'Mọi thứ trong phiên bản cộng đồng, cùng với hỗ trợ doanh nghiệp 24×7, image được gia cố từ registry đáng tin cậy, vòng đời kéo dài và toàn bộ bộ giải pháp cloud-native của SUSE:'
+    products:
+      manager: Rancher Manager
+      distributions: RKE2, k3k & K3s
+      fleet: SUSE Continuous Integration & Delivery
+      security: SUSE Security
+      storage: SUSE Storage
+      virtualization: SUSE Virtualization
+      observability: SUSE Observability
+      appCollection: Application Collection
+    explore: Khám phá SUSE Rancher Prime
+  registration:
+    title: Đăng ký để kích hoạt các quyền lợi Prime của bạn
+    description: 'Đăng ký với SUSE Customer Center sẽ mở khóa:'
+    benefits:
+      support: 'Hỗ trợ 24×7: mở yêu cầu hỗ trợ trực tiếp từ tài khoản của bạn'
+      appCollection: 'Application Collection: các ứng dụng được tuyển chọn, đã ký, sẵn sàng triển khai'
+      images: Image được gia cố từ registry đáng tin cậy của Prime
+      academy: 'Rancher Academy: khóa học chứng chỉ miễn phí cho nhóm của bạn'
+    supportHandbook: Sổ tay hỗ trợ
+    open: Mở SUSE Customer Center
 logging:
   clusterFlow:
     noOutputsBanner: Không có đầu ra cụm nào trong namespace đã chọn.
@@ -4386,6 +4824,7 @@ logging:
   s3:
     keyId: ID khóa từ Secret
     secretKey: Khóa bí mật từ Secret
+    region: Khu vực
     endpoint: Điểm cuối
     bucket: Bucket
     path: Đường dẫn
@@ -4477,7 +4916,7 @@ login:
   login: Đăng nhập
   howdy: Xin chào!
   welcome: Chào mừng đến với {vendor}
-  landscapeAlt: Ảnh phong cảnh
+  logoAlt: Logo {vendor}
   loggedOut: Bạn đã đăng xuất.
   loggedOutSessionIdle: Bạn đã bị đăng xuất khỏi Rancher vì phiên đã hết hạn. Hãy đăng nhập lại để tiếp tục.
   loggedOutFromSso: Bạn đã đăng xuất khỏi Rancher, tuy nhiên bạn có thể vẫn đang đăng nhập vào nhà cung cấp danh tính đăng nhập một lần của mình.
@@ -4494,7 +4933,6 @@ login:
   clientError: Tên người dùng hoặc mật khẩu không hợp lệ. Vui lòng thử lại.
   userUnauthorized: Bạn không được phép sử dụng hệ thống này.
   specificError: 'Đã xảy ra lỗi khi đăng nhập: {msg}'
-  useLocal: Dùng người dùng cục bộ
   loginWithProvider: Đăng nhập bằng {provider}
   username: Tên người dùng
   password: Mật khẩu
@@ -4503,6 +4941,20 @@ login:
   loginWithLocal: Đăng nhập bằng người dùng cục bộ
   useProvider: Dùng người dùng {provider}
   useNonLocal: Dùng người dùng không cục bộ
+  providers:
+    heading: Chọn cách đăng nhập
+    or: Hoặc
+    choose: Chọn nhà cung cấp xác thực khác
+    chooseDifferent: Chọn một nhà cung cấp khác
+    menu: Nhà cung cấp xác thực
+    useLocal: Đăng nhập bằng người dùng cục bộ
+    meta: '{vendor} · {protocol}'
+    remember: Ghi nhớ lựa chọn của tôi trên thiết bị này
+    rememberHint: Áp dụng cho bất kỳ nhà cung cấp nào bạn chọn. Chỉ được lưu trong trình duyệt này.
+    local:
+      name: Tài khoản cục bộ
+      description: Đăng nhập vào Rancher bằng tên người dùng và mật khẩu.
+      meta: Tên người dùng và mật khẩu
   remember:
     label: Ghi nhớ tên người dùng
   cli:
@@ -4874,6 +5326,7 @@ nameNsDescription:
     placeholder: ''
   workspace:
     label: Không gian làm việc
+    placeholder: Chọn một không gian làm việc
   description:
     label: Mô tả
     placeholder: Văn bản bất kỳ giúp mô tả rõ hơn tài nguyên này
@@ -5059,6 +5512,8 @@ node:
     nodeTaint: Taint
     scaleDown: Giảm quy mô nhóm
     scaleUp: Tăng quy mô nhóm
+    scaleDownAriaLabel: Giảm quy mô nhóm máy {name}
+    scaleUpAriaLabel: Tăng quy mô nhóm máy {name}
     poolDescription:
       noSize: Không có kích thước
       noLocation: Không có vị trí
@@ -5077,9 +5532,8 @@ node:
         used: Đã dùng
         amount: '{used} trên {total} {unit}'
         cpu: CPU
-        memory: BỘ NHỚ
-        pods: POD
-        running: Đang chạy
+        memory: Bộ nhớ
+        pods: Pod
       diskPressure: Áp lực đĩa
       kubelet: kubelet
       memoryPressure: Áp lực bộ nhớ
@@ -5119,6 +5573,13 @@ notificationCenter:
   title: Thông báo
   ariaLabel: 'Thông báo {title}: Nhấn Enter để tương tác'
 persistentVolume:
+  detail:
+    source: Nguồn
+    reclaimPolicy: Chính sách thu hồi
+    storageClass: Storage Class
+    claim:
+      label: Claim
+      none: Volume này không được liên kết với PersistentVolumeClaim nào.
   age: 'Tuổi:'
   claim: 'Persistent Volume Claim:'
   pluginConfiguration:
@@ -5211,7 +5672,7 @@ persistentVolume:
       disk-csi-azure-com: Azure Disk (CSI)
       file-csi-azure-com: Azure File (CSI)
       driver-longhorn-io: Longhorn (CSI)
-      driver-harvesterhci-io: Harvester (CSI)
+      driver-harvesterhci-io: '[[Harvester]] (CSI)'
       lvm-driver-harvesterhci-io: LVM
       nfs-csi-k8s-io: NFS (CSI)
       ebs-csi-aws-com: AWS Elastic Block Store (CSI)
@@ -5438,6 +5899,10 @@ persistentVolume:
       label: Chỉ đọc
 persistentVolumeClaim:
   name: Tên Persistent Volume Claim
+  detail:
+    pods:
+      label: Pod
+      none: Không tìm thấy Pod nào mount PersistentVolumeClaim này.
   accessModes: Chế độ truy cập
   accessModesOptions:
     singleNodeRW: Đọc-ghi trên một nút
@@ -5497,6 +5962,7 @@ plugins:
   currentInstalledVersionBlockedByKubeVersion: Phiên bản này không tương thích với phiên bản Kubernetes hiện tại ({ kubeVersion } so với { kubeVersionToCheck }).
   closePluginPanel: Đóng bảng mô tả plugin
   viewVersionDetails: Xem chi tiết/Readme của tiện ích mở rộng {name} phiên bản {version}
+  upgradeableTo: Có thể nâng cấp lên { version }
   labels:
     isDeveloper: Tải dành cho nhà phát triển
     primeOnly: Chỉ Prime
@@ -5530,6 +5996,7 @@ plugins:
     kubeVersion: Không thể tải tiện ích mở rộng. Phiên bản đã cài đặt không tương thích với phiên bản Kubernetes hiện tại của Rancher
     load: Đã xảy ra lỗi khi tải mã của tiện ích mở rộng này
     developerPkg: Tiện ích mở rộng này đã được tải nội bộ, vì vậy chúng tôi sẽ không tải phiên bản bên ngoài
+    extendedProductMissing: Tiện ích mở rộng này thêm trang vào một sản phẩm không khả dụng. Hãy cài đặt tiện ích mở rộng cung cấp sản phẩm đó, hoặc kiểm tra xem tiện ích đó đã được tải mà không có lỗi hay chưa
   success:
     title: Đã tải tiện ích mở rộng {name}
     message: Đã tải tiện ích mở rộng thành công
@@ -5545,7 +6012,8 @@ plugins:
     actions: Hành động
     noActions: Không có hành động nào khả dụng
     detail: Chi tiết
-    versions: Phiên bản
+    versions: Phiên bản mới nhất
+    showAllVersions: Hiển thị tất cả
     versionError: Không thể tải thông tin phiên bản
     requiresRancherPrime: Yêu cầu Rancher Prime
     requiresRancherVersion: Yêu cầu Rancher {required}
@@ -5748,6 +6216,7 @@ prefs:
 principal:
   loading: Đang tải&hellip;
   error: Không thể lấy thông tin chủ thể
+  unresolved: '{vendor} không thể tra cứu tên của người dùng hoặc nhóm này, nên ID chủ thể được hiển thị thay thế.'
   name: Tên
   loginName: Tên người dùng
   type: Loại
@@ -5907,6 +6376,8 @@ promptForceRemove:
 promptScaleMachineDown:
   attemptingToRemove: Bạn đang định xóa {count} {type}
   attemptingToScaleDown: Bạn đang định giảm quy mô {type}
+  machineAlreadyDeleted: Máy {name} đang bị xóa hoặc đã được tạo lại. Nhóm máy chưa được giảm quy mô.
+  machineDeleteAnnotationMissing: Không thể đánh dấu máy {name} để xóa. Nhóm máy chưa được giảm quy mô.
   retainedMachine1: Phải có ít nhất một máy cho các vai trò Mặt phẳng điều khiển và Etcd.
   retainedMachine2: <b>{ name }</b> sẽ được giữ lại
   scaling: |-
@@ -5940,10 +6411,19 @@ promptRemove:
   promptConfirmation: Không hỏi lại để xác nhận khi giảm quy mô.
 promptRemoveApp:
   removeCrd: Xóa CRD liên kết với ứng dụng này
+promptRemoveOperation:
+  attemptingToRemove: Bạn đang cố xóa thao tác {kind}
+  kind:
+    etcdSnapshotSave: tạo ảnh chụp nhanh
+    etcdSnapshotRestore: khôi phục ảnh chụp nhanh
+    encryptionKeyRotation: xoay vòng khóa mã hóa
+    certificateRotation: xoay vòng chứng chỉ
+  inProgress:
+    warning: Thao tác này đang được thực hiện. Xóa nó lúc này có thể khiến cụm của bạn rơi vào trạng thái không ổn định.
+    acknowledge: Tôi hiểu rằng cụm này có thể cần được khôi phục nếu thao tác này bị gián đoạn
 promptRestore:
   title: Khôi phục ảnh chụp nhanh
   name: Tên
-  date: Ngày
   fromS3: Khôi phục từ S3
   label: Ảnh chụp nhanh
   placeholder: Chọn ảnh chụp nhanh để khôi phục
@@ -5972,10 +6452,19 @@ promptRedeploy:
   attemptingToRedeploy: Bạn đang định triển khai lại {type} {names}<br><br>Việc triển khai lại sẽ khởi động lại các khối lượng công việc đã chọn và có thể gây gián đoạn tạm thời.
 promptRotateEncryptionKey:
   title: Xoay vòng khóa mã hóa
-  description: Bản sao lưu gần nhất {name} được thực hiện vào {date}
-  warning: Trước khi tiếp tục, hãy đảm bảo đã hoàn tất thành công một bản sao lưu ETCD của cụm.
+  description: Thao tác xoay vòng sẽ mã hóa lại mọi Secret trong cụm này bằng một khóa mới. Cụm hiển thị trạng thái ‘Updating’ trong khi các nút mặt phẳng điều khiển lần lượt khởi động lại, việc này có thể mất vài phút.
+  warning:
+    noBackup: Không tìm thấy ảnh chụp nhanh etcd nào cho cụm này. Hãy tạo một ảnh chụp nhanh, rồi xoay vòng khóa sau khi ảnh chụp nhanh hoàn tất, để bạn có thể khôi phục cụm nếu quá trình xoay vòng thất bại.
+    outdated: |-
+      {days, plural,
+        other {Ảnh chụp nhanh mới nhất đã được tạo # ngày trước.}
+      } Các thay đổi được thực hiện kể từ đó sẽ không thể khôi phục nếu quá trình xoay vòng thất bại.
+  snapshotInfo:
+    title: Ảnh chụp nhanh etcd mới nhất
+    viewSnapshots: Xem ảnh chụp nhanh
+    taken: Thời điểm tạo
+  rotateKeys: Xoay vòng khóa
   error:
-    noBackup: Không tìm thấy bản sao lưu nào
     unableToResolveTargetCluster: Không thể xác định cụm đích để xoay vòng khóa mã hóa
 rancherAlertingDrivers:
   msTeams: Bật Microsoft Teams
@@ -6063,7 +6552,8 @@ rbac:
         description: |-
           Kiểm soát quyền truy cập của {isUser, select,
           true {người dùng}
-          false {nhóm}} để quản trị toàn bộ bản cài đặt {appName}.
+          false {nhóm}
+          other {nhóm}} để quản trị toàn bộ bản cài đặt {appName}.
       custom:
         label: Tùy chỉnh
         description: Các vai trò không do {vendor} tạo.
@@ -6193,7 +6683,11 @@ resourceDetail:
     managedWarning: |-
       {type} này được quản lý bởi {hasName, select,
         no {một ứng dụng {managedBy}}
-        yes {ứng dụng {managedBy} {appName}}}; các thay đổi thực hiện tại đây có thể sẽ bị ghi đè vào lần chạy tiếp theo của {managedBy}.
+        yes {ứng dụng {managedBy} {appName}}
+        other {một ứng dụng {managedBy}}}; các thay đổi thực hiện tại đây có thể sẽ bị ghi đè vào lần chạy tiếp theo của {managedBy}.
+    fleetManaged: Tài nguyên này được quản lý bởi <b>{name}</b>. Để thực hiện thay đổi lâu dài, hãy cập nhật cấu hình trong kho lưu trữ nguồn. Mọi thay đổi thủ công thực hiện tại đây sẽ bị ghi đè trong lần đồng bộ tiếp theo.
+    fleetManagedLink: Xem trong {name}
+    fleetManagedBadge: Được quản lý
 resourceList:
   head:
     create: Tạo
@@ -6203,6 +6697,7 @@ resourceList:
   nsFilteringGeneric: Vui lòng chọn một tùy chọn namespace hoặc dự án hợp lệ bằng bộ lọc ở trên.
   nsFilterToolTip: Chỉ có thể lọc theo dự án và namespace
   stateFilterApplied: 'Đã áp dụng bộ lọc trạng thái:'
+  nameFilterApplied: 'Đã áp dụng bộ lọc tên:'
   clearStateFilter: Xóa bộ lọc
 resourceLoadingIndicator:
   loading: Đang tải
@@ -6258,6 +6753,8 @@ secret:
   authentication: Xác thực
   githubApp:
     label: GitHub App
+  helmRelease:
+    dataNotEditable: Dữ liệu của Secret bản phát hành Helm do Helm quản lý và không thể xem hoặc chỉnh sửa tại đây. Bạn vẫn có thể chỉnh sửa nhãn, chú thích và mô tả.
   certificate:
     certificate: Chứng chỉ
     certificates: Chứng chỉ
@@ -6557,8 +7054,12 @@ sortableTable:
     lastPageBtn: Biểu tượng trang kết quả cuối cùng
     sortingIconDesc: Biểu tượng sắp xếp giảm dần của tiêu đề bảng
     sortingIconAsc: Biểu tượng sắp xếp tăng dần của tiêu đề bảng
-  genericGroupCheckbox: Hộp kiểm chọn nhóm trong bảng
-  genericRowCheckbox: Hộp kiểm chọn hàng trong bảng cho mục {item}
+  genericGroupCheckbox: Chọn tất cả các hàng
+  genericRowCheckbox: Chọn {item}
+  genericRowCheckboxNoItem: Chọn hàng
+  selectAllResources: Chọn tất cả {resource}
+  expandColumnHeader: Mở rộng
+  actionsColumnHeader: Hành động
   tableActionsLabel: Hành động khác - { resource }
   tableActionsImgAlt: Biểu tượng hành động khác
   bulkActions:
@@ -6583,6 +7084,7 @@ sortableTable:
       other {{from} - {to} trên {count} {pluralLabel}}}
   search: Lọc
   searchLabel: Lọc kết quả trong bảng
+  clearFilter: Xóa bộ lọc kết quả trong bảng
   in: trong
   addFilter: Thêm bộ lọc
   filteringDescription: Nhập vào ô này sẽ lọc ngay kết quả trong bảng bên dưới
@@ -6884,13 +7386,158 @@ storageClass:
     title: (Đã lỗi thời)
     warning: 'Plugin in-tree {provisioner} đã lỗi thời: Tìm trình điều khiển CSI <a target="_blank" rel="noopener noreferrer nofollow" href="https://kubernetes-csi.github.io/docs/drivers.html">tại đây.</a>'
   harvesterhci:
-    title: Harvester (CSI)
+    title: '[[Harvester]] (CSI)'
     warning:
-      unSatisfiesVersion: Vui lòng nâng cấp phiên bản trình điều khiển Harvester CSI để sử dụng tính năng này. (csi-driver >= v0.1.15)
+      unSatisfiesVersion: Vui lòng nâng cấp phiên bản trình điều khiển [[Harvester]] CSI để sử dụng tính năng này. (csi-driver >= v0.1.15)
     hostStorageClass:
       label: Storage Class của máy chủ
-      placeholder: Tên Storage Class trên cụm Harvester máy chủ
-      tooltip: Theo mặc định, Storage Class mặc định trên cụm Harvester máy chủ sẽ được sử dụng.
+      placeholder: Tên Storage Class trên cụm [[Harvester]] máy chủ
+      tooltip: Theo mặc định, Storage Class mặc định trên cụm [[Harvester]] máy chủ sẽ được sử dụng.
+tableViews:
+  tabs:
+    all: Tất cả
+    label: Chế độ xem đã lưu
+    newView: Thêm chế độ xem
+    count: '{name} ({count})'
+  view:
+    label: Chế độ xem
+    unsaved: Bạn có thay đổi chưa lưu...
+    unsavedShort: Thay đổi chưa lưu
+    discard: Bỏ các thay đổi
+    saveChanges: Lưu thay đổi
+    saveAsNew: Lưu thay đổi vào chế độ xem mới
+    groupBy: Nhóm theo
+    columnsConfiguration: Cấu hình cột
+    columnsDefault: Mặc định
+    columnsCount: '{shown} / {total}'
+    reset: Đặt lại về mặc định
+  tab:
+    menu: Tùy chọn chế độ xem
+    rename: Đổi tên chế độ xem
+    duplicate: Tạo bản sao chế độ xem
+    shareView: Chia sẻ chế độ xem
+    importView: Nhập chế độ xem
+    copySuffix: (bản sao)
+    delete: Xóa chế độ xem
+    setDefault: Đặt làm chế độ xem mặc định
+    newViewName: Chưa đặt tên
+    deleted: Đã xóa chế độ xem
+    deletedMessage: Đã xóa thành công chế độ xem "{name}".
+    deletedSharedMessage: Đã hủy xuất bản và xóa chế độ xem "{name}".
+    undo: Hoàn tác
+    shared: Đã xuất bản
+    share: Xuất bản
+    unshare: Hủy xuất bản
+  bulk:
+    selected: Đã chọn {count}
+    deleteSelected: Xóa mục đã chọn
+  query:
+    fields:
+      pinned: Đã ghim
+      clusterId: ID cụm
+    placeholder: 'Lọc trên tất cả các cột hoặc chỉ các cột cụ thể (ví dụ: state:error)'
+    clear: Xóa bộ lọc
+    inUse: '{count} đang dùng'
+    label: Nhãn
+    suggestions: Gợi ý bộ lọc
+    loadingValues: Đang tải giá trị…
+    suggestionsAvailable: |-
+      {count, plural,
+      other {Có {count} gợi ý}
+      }
+    connective:
+      and: Cả hai đều phải khớp
+      or: Một trong hai khớp là được
+      not: Loại trừ các mục này
+    problem:
+      emptyValue: <b>{label}</b> không có giá trị để so khớp.
+      trailingOperator: Truy vấn kết thúc bằng <b>{text}</b>.
+      leadingJoiner: <b>{text}</b> không có gì phía trước để nối.
+      consecutiveOperators: <b>{text}</b> đứng sau một toán tử khác.
+      danglingNegation: <b>{text}</b> đứng riêng thì không phủ định gì cả.
+      unbalancedQuote: Có một dấu ngoặc kép được mở nhưng không được đóng.
+      noTerms: Không có gì để lọc.
+    unsupported: |-
+      {count, plural,
+      one {Không thể lọc <b>{fields}</b> trên danh sách này, nên phần đó của truy vấn đã bị bỏ qua.}
+      other {Không thể lọc <b>{fields}</b> trên danh sách này, nên các phần đó của truy vấn đã bị bỏ qua.}
+      }
+  columns:
+    selectAll: Chọn tất cả các cột
+    reset: Đặt lại về mặc định
+    locked: Không thể ẩn cột này
+    reorder: Kéo để sắp xếp lại
+    moveKeys: '{modifier}+Mũi tên lên hoặc {modifier}+Mũi tên xuống sẽ di chuyển cột'
+    moved: Đã chuyển {label} đến vị trí {position} trên {total}
+    allShown: Đang hiển thị tất cả {count} cột
+    resetDone: Đã đặt lại các cột về mặc định
+  group:
+    none: Không có
+    resetDone: Đã đặt lại cách nhóm về {label}
+    empty: (không có)
+    by:
+      namespace: Namespace
+      project: Dự án
+      node: Nút
+      role: Vai trò
+      cluster: Cụm
+      device: Thiết bị
+      pool: Nhóm
+      provider: Nhà cung cấp
+      workspace: Không gian làm việc
+      type: Loại
+  publish:
+    title: Xuất bản
+    body: Xuất bản chế độ xem này để mọi người dùng đều thấy được.
+  filterWarning: Tên và giá trị bộ lọc được bao gồm và có thể làm lộ thông tin như tên tài nguyên hoặc tên namespace.
+  share:
+    title: Chia sẻ chế độ xem
+    intro: 'Sao chép văn bản này và chia sẻ. Bất kỳ ai có văn bản này đều có thể nhập chế độ xem bằng <b>Nhập chế độ xem</b>. Văn bản lưu chế độ xem ở trạng thái hiện tại, bao gồm cả thay đổi chưa lưu: cột, cách nhóm, sắp xếp và bộ lọc.'
+    label: Chế độ xem
+  import:
+    title: Nhập chế độ xem
+    intro: Dán văn bản của một chế độ xem được chia sẻ với bạn. Văn bản sẽ thay thế cài đặt của chế độ xem này, kể cả mọi thay đổi chưa lưu, dưới dạng các thay đổi mà bạn có thể lưu hoặc bỏ.
+    introNew: Dán văn bản của một chế độ xem được chia sẻ với bạn. Văn bản sẽ được thêm thành một chế độ xem mới, với cài đặt của nó là các thay đổi mà bạn có thể lưu hoặc bỏ.
+    placeholder: Dán chế độ xem vào đây
+    import: Nhập
+    invalid: Đây không phải là chế độ xem được chia sẻ. Hãy kiểm tra xem toàn bộ văn bản đã được sao chép chưa.
+    otherTable: Chế độ xem này được chia sẻ từ danh sách {list}. Hãy mở Nhập chế độ xem ở đó để nhập.
+    otherPage: Chế độ xem này được chia sẻ từ danh sách {list} trên một trang khác. Hãy mở Nhập chế độ xem ở đó để nhập.
+  export:
+    label: Xuất toàn bộ nội dung chế độ xem
+    title: Xuất toàn bộ nội dung chế độ xem
+    intro: 'Bạn sắp <b>xuất tất cả các mục ({count, number})</b> từ chế độ xem <b>{name}</b>. Dựa trên định dạng bạn chọn bên dưới (ví dụ: CSV), cấu trúc của tệp xuất sẽ khớp với cài đặt chế độ xem hiện tại, nếu có (ví dụ: phương thức nhóm đã chọn và / hoặc cấu hình cột).'
+    introSlow: 'Bạn sắp <b>xuất tất cả các mục ({count, number})</b> từ chế độ xem <b>{name}</b> - tùy vào kết nối của bạn, việc này có thể mất một lúc. Dựa trên định dạng bạn chọn bên dưới (ví dụ: CSV), cấu trúc của tệp xuất sẽ khớp với cài đặt chế độ xem hiện tại, nếu có (ví dụ: phương thức nhóm đã chọn và / hoặc cấu hình cột).'
+    introUncounted: 'Bạn sắp <b>xuất tất cả các mục</b> từ chế độ xem <b>{name}</b>. Dựa trên định dạng bạn chọn bên dưới (ví dụ: CSV), cấu trúc của tệp xuất sẽ khớp với cài đặt chế độ xem hiện tại, nếu có (ví dụ: phương thức nhóm đã chọn và / hoặc cấu hình cột).'
+    choose: <b>Vui lòng chọn định dạng xuất</b> để tiếp tục...
+    selectionTitle: Xuất dưới dạng...
+    selectionIntro: |-
+      Bạn sắp <b>xuất {count, plural,
+      other {{count, number} mục đã chọn}
+      }</b>. Dựa trên định dạng bạn chọn bên dưới (ví dụ: CSV), cấu trúc của tệp xuất sẽ khớp với cài đặt chế độ xem hiện tại, nếu có (ví dụ: phương thức nhóm đã chọn và / hoặc cấu hình cột).
+    selectionIntroSlow: 'Bạn sắp <b>xuất {count, number} mục đã chọn</b> - tùy vào kết nối của bạn, việc này có thể mất một lúc. Dựa trên định dạng bạn chọn bên dưới (ví dụ: CSV), cấu trúc của tệp xuất sẽ khớp với cài đặt chế độ xem hiện tại, nếu có (ví dụ: phương thức nhóm đã chọn và / hoặc cấu hình cột).'
+    download: Tải xuống
+    format:
+      yaml: YAML
+      json: JSON
+      csv: CSV
+    notification:
+      title: Đang xuất
+      message: Đang xuất tất cả các mục từ chế độ xem {name} dưới dạng {format}...
+      doneTitle: Đã xuất xong
+      doneMessage: Chế độ xem {name} đã được xuất sang {file}.
+      failedTitle: Xuất thất bại
+      failedMessage: Không thể xuất chế độ xem {name}.
+      selectionMessage: Đang xuất {count, number} {type} đã chọn dưới dạng {format}...
+      selectionDoneMessage: |-
+        Đã xuất {count, plural,
+        other {{count, number} {type} đã chọn}
+        } sang {file}.
+      selectionFailedMessage: |-
+        Không thể xuất {count, plural,
+        other {{count, number} {type} đã chọn}
+        }.
+      items: '{count, plural, other {mục}}'
 tableHeaders:
   assuredConcurrencyShares: Hạn mức đồng thời được đảm bảo
   autoscaler: Bộ tự động điều chỉnh quy mô
@@ -6899,6 +7546,7 @@ tableHeaders:
   accessModes: Chế độ truy cập
   address: Địa chỉ
   age: Tuổi
+  badge: Huy hiệu
   apiGroup: Nhóm API
   apikey: Khóa API
   available: Khả dụng
@@ -6930,9 +7578,11 @@ tableHeaders:
   completions: Số lần hoàn thành
   count: Số lượng
   createdAt: Thời điểm tạo
+  customResources: Tài nguyên
   customVerbs: Động từ tùy chỉnh
   description: Mô tả
   cpu: CPU
+  cpuUsed: CPU đã dùng
   currentReplicas: Số bản sao hiện tại
   date: Ngày
   data: Dữ liệu
@@ -6949,6 +7599,7 @@ tableHeaders:
   effect: Tác động
   endpoints: Điểm cuối
   expires: Hết hạn
+  explore: Khám phá
   firstSeen: Thấy lần đầu
   firstSeenTooltip: Thời điểm sự kiện được ghi nhận lần đầu
   flow: Luồng
@@ -6971,6 +7622,8 @@ tableHeaders:
   iP: IP
   image: Image
   imageSize: Kích thước
+  httpRouteGateways: Gateway
+  httpRouteHostnames: Tên máy chủ
   ingressClass: Ingress Class
   ingressDefaultBackend: Mặc định
   ingressTarget: Đích
@@ -6999,6 +7652,7 @@ tableHeaders:
   maxReplicas: Số bản sao tối đa
   missingPL: MissingPL
   memory: Bộ nhớ
+  memoryUsed: Bộ nhớ đã dùng
   monitored: Được giám sát
   name: Tên
   nameDisplay: Tên hiển thị
@@ -7036,7 +7690,6 @@ tableHeaders:
   publicPorts: Cổng công khai
   queues: Hàng đợi
   queueLengthLimit: Giới hạn độ dài hàng đợi
-  ram: RAM
   rbac:
     create: Tạo
     delete: Xóa
@@ -7178,6 +7831,8 @@ user:
       userDescription:
         label: Mô tả
         placeholder: 'Ví dụ: Tài khoản này dành cho John Smith'
+    roleUpdateFailed:
+      orphaned: Người dùng "{username}" đã được tạo, nhưng không thể gán vai trò cho người dùng này và không thể tự động xóa tài khoản chưa hoàn chỉnh. Hãy mở danh sách người dùng để xem lại hoặc xóa tài khoản.
   list:
     errorRefreshingGroupMemberships: Lỗi khi làm mới tư cách thành viên nhóm
   retention:
@@ -7196,12 +7851,14 @@ user:
         disableAfter:
           checkbox: Vô hiệu hóa tài khoản người dùng sau một khoảng thời gian không hoạt động (thời gian kể từ lần đăng nhập gần nhất)
           input:
+            labelDisable: Khoảng thời gian không hoạt động - Vô hiệu hóa tài khoản người dùng
             label: Khoảng thời gian không hoạt động
             tooltip: 'Dùng đơn vị thời lượng (ví dụ: dùng 30h cho 30 giờ)'
         deleteAfter:
           checkbox: Xóa tài khoản người dùng sau một khoảng thời gian không hoạt động (thời gian kể từ lần đăng nhập gần nhất)
           input:
             label: Khoảng thời gian không hoạt động
+            labelDelete: Khoảng thời gian không hoạt động - Xóa tài khoản người dùng
             tooltip: 'Dùng đơn vị thời lượng (ví dụ: dùng 30h cho 30 giờ)'
             subLabel: Giá trị này phải lớn hơn khoảng thời gian vô hiệu hóa, nếu tùy chọn đó đang bật
         cron:
@@ -7304,6 +7961,10 @@ validation:
       valuesMustBeDefined: Quy tắc [{index}] của {group} {rules} - giá trị phải được xác định nếu toán tử là ‘In’ hoặc ‘NotIn’
   port: Cổng phải là một số từ 1 đến 65535.
   path: '"{key}" phải là đường dẫn tuyệt đối'
+  pemCertificate: '"{key}" phải là chứng chỉ được mã hóa PEM'
+  pemPrivateKey: '"{key}" phải là khóa riêng tư được mã hóa PEM'
+  sshPublicKey: '"{key}" phải là khóa công khai SSH, ví dụ: "ssh-ed25519 AAAA..."'
+  dataKey: '"{key}" chỉ được gồm các ký tự chữ và số, "-", "_" hoặc "."'
   prometheusRule:
     noEdit: Không thể chỉnh sửa Prometheus Rule này do tên có ký tự không hợp lệ.
     groups:
@@ -7354,6 +8015,7 @@ validation:
       url: URL máy chủ phải là một URL.
       awsStyleEndpoint: 'URL điểm cuối phải là điểm cuối hợp lệ dựa trên tên miền và không được bắt đầu bằng giao thức (ví dụ: https:// hoặc http://)'
   genericUrl: Trường phải là URL hợp lệ
+  url: '"{key}" phải là URL hợp lệ'
   stringLength:
     between: '"{key}" phải có từ {min} đến {max} {max, plural, =1 {ký tự} other {ký tự}}'
     exactly: '"{key}" phải có {count, plural, =1 {# ký tự} other {# ký tự}}'
@@ -7367,15 +8029,12 @@ validation:
       interval: '"{key}" phải có định dạng gồm chữ số theo sau là đơn vị, ví dụ: 1h, 2m, 30s'
   tab: Một hoặc nhiều trường trong tab này có lỗi xác thực biểu mẫu
   version: Số phiên bản không hợp lệ
-carousel:
-  previous: Trước
-  next: Tiếp theo
-  controlItem: Chuyển đến trang chiếu số {number}
 wizard:
   previous: Trước
   finish: Hoàn tất
   next: Tiếp theo
   step: Bước {number}
+  stepList: Các bước của trình hướng dẫn
   edit: Chỉnh sửa
   create: Tạo
   view: Xem
@@ -7459,6 +8118,14 @@ workloadDashboard:
     byState: Theo trạng thái
     byType: Theo loại
     byNamespace: Theo namespace
+  search:
+    ariaLabel: Tìm khối lượng công việc trong các namespace đã chọn...
+    placeholder: Tìm khối lượng công việc trong các namespace đã chọn...
+    startTyping: Bắt đầu nhập để tìm kiếm
+    minCharacters: Nhập ít nhất {count} ký tự để tìm kiếm
+    noMatch: Không có khối lượng công việc phù hợp
+    searching: Đang tìm kiếm...
+    moreResults: + {count} {type} khác
   errors:
     noAccess: Không có quyền truy cập vào {type}
     fetchType: Không tải được {type}
@@ -7682,6 +8349,7 @@ workload:
       status: Trạng thái
       volumeClaimTemplates: Mẫu Volume Claim
       upgrading: Chính sách thay đổi quy mô và nâng cấp
+      availability: Tính khả dụng
   cronSchedule: Lịch
   detail:
     services: Dịch vụ
@@ -7693,6 +8361,12 @@ workload:
     cannotFindIngresses: Không tìm thấy Ingress nào chuyển tiếp lưu lượng đến các dịch vụ chọn Pod trong khối lượng công việc này.
     ingressListCaption: 'Các Ingress sau chuyển tiếp lưu lượng đến các dịch vụ chọn Pod từ khối lượng công việc này:'
     cannotViewIngressesBecauseCannotViewServices: Không thể tìm Ingress liên quan do thiếu quyền xem Dịch vụ.
+    httpRoutes: HTTPRoute
+    cannotFindHttpRoutes: Không tìm thấy HTTPRoute nào chuyển tiếp lưu lượng đến các dịch vụ chọn Pod trong khối lượng công việc này.
+    httpRouteListCaption: 'Các HTTPRoute sau chuyển tiếp lưu lượng đến các dịch vụ chọn Pod từ khối lượng công việc này:'
+    cannotViewHttpRoutesBecauseCannotViewServices: Không thể tìm HTTPRoute liên quan do thiếu quyền xem Dịch vụ.
+    storage: Lưu trữ
+    cannotFindStorage: Không tìm thấy PersistentVolumeClaim nào được khối lượng công việc này mount.
     pods:
       title: Pod
   detailTop:
@@ -7735,7 +8409,7 @@ workload:
       tip: Số Job thành công đã kết thúc cần giữ lại.
     suspend: Tạm ngưng
   list:
-    errorCannotScale: Không thể{direction, select, up { tăng } down { giảm } }quy mô {workloadName}
+    errorCannotScale: Không thể{direction, select, up { tăng } down { giảm } other { điều chỉnh } }quy mô {workloadName}
   metrics:
     pod: Số liệu Pod
     metricsView: Chế độ xem số liệu
@@ -7784,7 +8458,9 @@ workload:
   validation:
     containers: Container
     containerImage: Container {name} - "Image container" là bắt buộc.
+    containerName: Container - "Tên container" là bắt buộc.
     localhostProfile: Container {name} - "Hồ sơ Localhost của container" là bắt buộc khi loại SeccompProfile là Localhost.
+    volumeMountPath: Container {name} - "Điểm mount" là bắt buộc.
   replicas: Bản sao
   showTabs: Hiển thị tùy chọn nâng cao
   scheduling:
@@ -7792,6 +8468,8 @@ workload:
     activeDeadlineSecondsTip: Khoảng thời gian Pod có thể hoạt động trước khi hệ thống cố đánh dấu nó là thất bại và kết thúc các container liên quan.
     affinity:
       addNodeSelector: Thêm bộ chọn nút
+      nodeSelectorTitle: node-selector-{i}
+      podSelectorTitle: pod-selector-{i}
       anyNode: Chạy Pod trên bất kỳ nút khả dụng nào
       affinityTitle: Chạy Pod trên các nút có Pod khớp với các bộ chọn này
       antiAffinityTitle: Chạy Pod trên các nút không có Pod khớp với các bộ chọn này
@@ -8039,8 +8717,10 @@ model:
       freeipa: FreeIPA
       googleoauth: Google
       genericoidc: OIDC chung
+      genericsaml: SAML chung
       keycloakoidc: Keycloak
       cognito: Amazon Cognito
+      oidc: OIDC
   cluster:
     name: Tên cụm
   ingress:
@@ -8411,7 +9091,8 @@ typeLabel:
     }
   harvesterhci.io.management.cluster: |-
     {count, plural,
-      other { Cụm Harvester }
+      one { Cụm [[Harvester]] }
+      other { Cụm [[Harvester]] }
     }
   harvesterhci.io.cloudtemplate: |-
     {count, plural,
@@ -8819,6 +9500,7 @@ action:
   clone: Nhân bản
   disable: Tắt
   download: Tải xuống YAML
+  downloadExport: Xuất dưới dạng...
   edit: Chỉnh sửa cấu hình
   editYaml: Chỉnh sửa YAML
   enable: Bật
@@ -8927,6 +9609,7 @@ advancedSettings:
     ui-dashboard-index: Vị trí index HTML cho giao diện {appName}.
     ui-offline-preferred: Kiểm soát việc tài nguyên giao diện được phục vụ cục bộ bởi container máy chủ hay từ URL từ xa được xác định trong cài đặt ui-dashboard-index. Tùy chọn `Động` sẽ sử dụng tài nguyên cục bộ trong các bản build production của {appName}.
     ui-pl: Tên công ty Private-Label.
+    ui-appco-enabled: Xác định khả năng hiển thị của các tính năng SUSE Application Collection, cụ thể là tùy chọn tạo gói ứng dụng trong Phân phối liên tục và tùy chọn cấu hình sẵn để tạo kho lưu trữ Application Collection.
     auth-user-info-max-age-seconds: Tuổi tối đa của token xác thực người dùng trước khi thực hiện đồng bộ tư cách thành viên nhóm của nhà cung cấp xác thực.
     auth-user-info-resync-cron: Lịch cron mặc định để đồng bộ lại tư cách thành viên nhóm của nhà cung cấp xác thực.
     cluster-template-enforcement: Người dùng không phải quản trị viên sẽ chỉ được khởi chạy cụm thông qua các mẫu RKE đã được phê duyệt trước.
@@ -8935,6 +9618,7 @@ advancedSettings:
     auth-token-max-ttl-minutes: TTL tối đa (tính bằng phút) cho tất cả token ngoại trừ những token do "auth-user-session-ttl-minutes" kiểm soát (token phiên người dùng). Khi đặt thành 0, token không bao giờ hết hạn.
     kubeconfig-generate-token: Tự động tạo token cho người dùng khi có yêu cầu kubeconfig.
     kubeconfig-default-token-ttl-minutes: TTL (tính bằng phút) áp dụng cho tất cả token kubeconfig. Khi đặt thành 0, token không bao giờ hết hạn.
+    kubeconfig-prefer-rancher-proxy: Ngữ cảnh hiện tại được ưu tiên trong các tệp Kubeconfig được tải xuống cho các cụm đã bật Điểm cuối cụm được ủy quyền (ACE).
     rke-metadata-config: Cấu hình các tham số làm mới siêu dữ liệu RKE.
     ui-banners: Biểu ngữ phân loại được dùng để hiển thị biểu ngữ cố định tùy chỉnh ở đầu trang, chân trang hoặc cả hai.
     custom-notifications: Chỉnh sửa thông báo tùy chỉnh
@@ -8945,6 +9629,7 @@ advancedSettings:
     agent-tls-mode: Xác minh chứng chỉ Rancher. Ở chế độ `strict`, các tác nhân (system, cluster, fleet, v.v.) chỉ tin cậy các bản cài đặt Rancher sử dụng chứng chỉ được ký bởi CABundle trong cài đặt `cacerts`. Khi chế độ là system-store, các tác nhân sẽ tin cậy mọi chứng chỉ được ký bởi CABundle trong kho tin cậy của hệ điều hành.
     k3s-based-upgrader-uninstall-concurrency: Xác định số lượng cụm tối đa mà Rancher có thể đồng thời gỡ cài đặt ứng dụng `rancher-k3s-upgrader` hoặc `rancher-rke2-upgrader` cũ khỏi các cụm K3s hoặc RKE2 được nhập hoặc dùng trình điều khiển nút.
     system-agent-upgrader-install-concurrency: Xác định số lượng cụm tối đa mà Rancher có thể đồng thời cài đặt các tài nguyên cần thiết để nâng cấp system-agent.
+    delete-machine-on-failure-after: Xác định số giây mà sau đó Rancher sẽ xóa các máy hạ tầng cấp phát thất bại. Đặt thành 0 để tắt tính năng tự động xóa máy thất bại.
     imported-cluster-version-management: Bật quản lý phiên bản cho các cụm RKE2/K3s được nhập và cụm cục bộ nếu đó là cụm RKE2/K3s. Cài đặt quản lý phiên bản theo từng cụm sẽ ghi đè cài đặt toàn cục này ở cấp cụm. Đối với các cụm hiện có mà quản lý phiên bản cấp cụm được đặt thành ‘system-default’, việc thay đổi cờ này sẽ kích hoạt triển khai lại tác nhân cụm trong lần đối chiếu tiếp theo (mặc định là 5 phút một lần, hoặc ngay khi cụm được chỉnh sửa, tùy điều kiện nào đến trước).
     imported-cluster-day2-ops-enabled: Kiểm soát việc các cụm RKE2/K3s được nhập có bật các thao tác ngày 2 (ảnh chụp nhanh etcd, khôi phục, xoay vòng khóa mã hóa) theo mặc định hay không. Điều này sẽ ảnh hưởng đến tất cả các cụm dùng cấu hình mặc định và có thể được ghi đè ở cấp cụm.
   warnings:
@@ -8952,6 +9637,9 @@ advancedSettings:
   editHelp:
     ui-banners: Cài đặt này nhận một đối tượng JSON chứa 3 tham số gốc; <code>banner</code>, <code>showHeader</code>, <code>showFooter</code>. <code>banner</code> là đối tượng chứa; <code>textColor</code>, <code>background</code> và <code>text</code>, trong đó <code>textColor</code> và <code>background</code> là bất kỳ giá trị màu CSS hợp lệ nào.
   enum:
+    kubeconfig-prefer-rancher-proxy:
+      'false': ACE (Điểm cuối cụm được ủy quyền)
+      'true': Qua proxy Rancher
     ui-default-landing:
       ember: Trình quản lý cụm
       vue: Trình khám phá cụm
@@ -8970,6 +9658,15 @@ advancedSettings:
     agent-tls-mode:
       strict: Nghiêm ngặt
       system-store: Kho hệ thống
+    ui-appco-enabled:
+      'true': Đúng
+      'false': Sai
+      none: Không có (mặc định)
+  enumDescription:
+    ui-appco-enabled:
+      'true': Luôn hiển thị các tính năng này.
+      'false': Luôn ẩn các tính năng này. Hữu ích cho các bản cài đặt cách ly mạng không thể truy cập registry Application Collection.
+      none: Kế thừa hành vi từ cài đặt system-catalog. Các tính năng bị ẩn nếu danh mục là “bundled” (chỉ phục vụ các chart đi kèm) và được hiển thị trong các trường hợp khác.
   provisioning:
     header: Cấp phát cụm
 featureFlags:
@@ -8990,65 +9687,12 @@ featureFlags:
     wait: Việc này có thể mất một chút thời gian
 performance:
   label: Cài đặt hiệu năng giao diện
+  removedSettingsBanner: Kể từ Rancher v2.16, tính năng ui-sql-cache luôn được bật. Các cài đặt hiệu năng bị ảnh hưởng đã bị xóa
   settingName: Hiệu năng
-  deprecatedInactivitySetting: Cài đặt <i class="mr-5">"Không hoạt động"</i> hiện đã lỗi thời và được thay thế bằng <a href="{settingsPageUrl}">Cài đặt</a>&nbsp;<i class="mr-5">auth-user-session-idle-ttl-minutes</i>.
-  deprecatedForSSP: Cài đặt <i class="mr-5">"{setting}"</i> hiện đã lỗi thời và sẽ bị xóa trong một bản phát hành tương lai.
-  incrementalLoad:
-    label: Tải tăng dần
-    setting: Bạn có thể cấu hình ngưỡng mà khi vượt quá, tính năng tải tăng dần sẽ được sử dụng.
-    description: Khi bật, tài nguyên sẽ xuất hiện nhanh hơn, nhưng có thể mất thêm một chút thời gian để tải toàn bộ tập tài nguyên. Cài đặt này chỉ áp dụng cho các tài nguyên đến từ Kubernetes API
-    checkboxLabel: Bật tải tăng dần
-    inputLabel: Ngưỡng tài nguyên
-    incompatibleDescription: Tải tăng dần không tương thích với tính năng lọc theo namespace/dự án và phân trang phía máy chủ. Bật tính năng này sẽ tắt chúng.
-  manualRefresh:
-    label: Làm mới thủ công
-    setting: Bạn có thể cấu hình ngưỡng mà khi vượt quá, tính năng làm mới thủ công sẽ được bật.
-    buttonTooltip: Làm mới danh sách
-    description: Khi bật, dữ liệu danh sách sẽ không tự động cập nhật mà người dùng phải tự kích hoạt làm mới chế độ xem danh sách. Cài đặt này chỉ áp dụng cho các tài nguyên đến từ Kubernetes API
-    checkboxLabel: Bật làm mới thủ công dữ liệu của danh sách
-    inputLabel: Ngưỡng tài nguyên
-    incompatibleDescription: Làm mới thủ công không tương thích với tính năng lọc theo namespace/dự án và phân trang phía máy chủ. Bật tính năng này sẽ tắt chúng.
   websocketNotification:
     label: Thông báo Websocket
     description: Khi được chọn, thông báo websocket sẽ không xuất hiện khi giao diện người dùng phát hiện mất kết nối.
     checkboxLabel: Tắt thông báo websocket
-  gc:
-    label: Thu gom rác tài nguyên
-    description: Giao diện người dùng sẽ lưu tài nguyên Kubernetes vào bộ nhớ đệm cục bộ để không phải tìm nạp lại. Trong một số trường hợp, điều này có thể khiến một lượng lớn dữ liệu được lưu trong trình duyệt. Bật cài đặt này để định kỳ xóa chúng.
-    checkboxLabel: Bật thu gom rác
-    whenRun:
-      description: Cập nhật thời điểm chạy thu gom rác
-      intervalCheckBox:
-        label: Chạy thu gom rác định kỳ
-      interval:
-        inputLabel: Chạy mỗi
-      route:
-        description: Chạy thu gom rác khi chuyển trang
-        inputLabel: Chuyển trang
-    howRun:
-      description: Cập nhật cách chạy thu gom rác
-      age:
-        description: Các loại tài nguyên phải không được truy cập trong khoảng thời gian này mới được xem xét để thu gom rác.
-        inputLabel: Tuổi tài nguyên
-      count:
-        description: Các loại tài nguyên phải vượt quá số lượng này mới được xem xét để thu gom rác.
-        inputLabel: Số lượng tài nguyên
-  nsFiltering:
-    label: Yêu cầu lọc theo namespace / dự án
-    description: Yêu cầu người dùng chọn namespace và/hoặc dự án. Điều này giới hạn số lượng tài nguyên được tìm nạp khi xem danh sách và sẽ giúp giao diện người dùng phản hồi tốt hơn trong các hệ thống có nhiều tài nguyên.
-    checkboxLabel: Bật yêu cầu lọc theo namespace / dự án
-    incompatibleDescription: Yêu cầu lọc theo namespace / dự án không tương thích với làm mới thủ công và tải tăng dần. Bật tính năng này sẽ tắt chúng.
-  advancedWorker:
-    label: Websocket Web Worker
-    description: Các bản cập nhật tài nguyên được đẩy đến giao diện người dùng qua WebSocket và được xử lý trong luồng giao diện người dùng. Bật tùy chọn này để xử lý các bản cập nhật WebSocket của cụm trong một Web Worker ở luồng riêng. Điều này sẽ giúp giao diện người dùng phản hồi tốt hơn trong các hệ thống có tài nguyên thay đổi thường xuyên.
-    checkboxLabel: Bật Websocket Web Worker nâng cao
-  inactivity:
-    title: Không hoạt động
-    checkboxLabel: Bật hết hạn phiên khi không hoạt động
-    inputLabel: Thời gian chờ không hoạt động (phút)
-    information: Để thay đổi hành vi tự động đăng xuất, hãy chỉnh sửa các giá trị thời gian chờ của ủy quyền và/hoặc token phiên (<code>auth-user-session-ttl-minutes</code> và <code>auth-token-max-ttl-minutes</code>) trên trang Cài đặt.
-    description: Khi bật, nếu người dùng không hoạt động quá thời gian chờ đã chỉ định, giao diện người dùng sẽ không còn làm mới nội dung trang và người dùng phải tải lại trang để tiếp tục.
-    authUserTTL: Thời gian chờ này không thể cao hơn thời gian chờ phiên người dùng auth-user-session-ttl-minutes, hiện là {current} phút.
   serverPagination:
     label: Phân trang phía máy chủ
     description: Theo mặc định, danh sách sẽ tìm nạp toàn bộ tài nguyên và phân trang (tạo trang theo cài đặt sắp xếp và lọc) cục bộ trong trình duyệt. Phân trang phía máy chủ chuyển việc này từ trình duyệt sang máy chủ. Điều này cải thiện hiệu năng của giao diện người dùng, đặc biệt trong các hệ thống có nhiều tài nguyên.
@@ -9099,6 +9743,7 @@ branding:
   directoryName: Tên thư mục tài sản thương hiệu
   logos:
     home: Trang chính của sản phẩm
+    logoLabel: Logo Rancher
     label: Logo
     tip: 'Tải lên logo để thay thế logo Rancher trong thanh tiêu đề điều hướng cấp cao nhất. Chiều cao hình ảnh nên là 21 pixel với chiều rộng tối đa 200 pixel. Kích thước tệp tối đa là 20KB. Định dạng được chấp nhận: JPEG, PNG, SVG.'
     lightPreview: Xem trước chủ đề sáng
@@ -9163,6 +9808,8 @@ resourceQuota:
   helpText: Cấu hình lượng tài nguyên mà toàn bộ namespace có thể tiêu thụ.
   helpTextDetail: Lượng tài nguyên mà toàn bộ namespace có thể tiêu thụ.
   helpTextHarvester: Máy ảo cần dự trữ thêm phần bộ nhớ phụ trội.
+  invalidAnnotation: Chú thích {annotation} trên namespace này bị sai định dạng, nên không thể đọc hạn ngạch tài nguyên của namespace. Thao tác lưu sẽ thay thế chú thích bằng các giới hạn bên dưới.
+  invalidAnnotationDetail: Chú thích {annotation} trên namespace này bị sai định dạng. Không thể đọc hạn ngạch tài nguyên của namespace, nên không có giới hạn nào được hiển thị.
   custom: Tùy chỉnh
   resourceIdentifier:
     placeholder: 'Ví dụ: configmaps'
@@ -9427,6 +10074,7 @@ component:
           rows:
             services: Dịch vụ
             ingresses: Ingress
+            httpRoutes: HTTPRoute
             referredToBy: Được tham chiếu bởi
             refersTo: Tham chiếu đến
         podsCard:
@@ -9441,6 +10089,15 @@ component:
           rows:
             conditions: Điều kiện
             events: Sự kiện
+        statusBreakdownCard:
+          ariaLabel:
+            count: '{count} {label}, {color}'
+          color:
+            error: Lỗi
+            warning: Cảnh báo
+            info: Thông tin
+            success: Thành công
+            disabled: Đã tắt
         extrasCard:
           title: Bổ sung
           message: Hãy cân nhắc cài đặt thêm <extensionsLink>tiện ích mở rộng</extensionsLink> và/hoặc <clusterToolsLink>công cụ cụm</clusterToolsLink> để nâng cao trải nghiệm Rancher của bạn.
@@ -9484,9 +10141,28 @@ component:
         namespace: Namespace
         project: Dự án
         type: Loại
+        ready: Sẵn sàng
+        restarts: Số lần khởi động lại
+        podRestarts: Số lần khởi động lại Pod
+        endpoints: Điểm cuối
+        podIp: IP của Pod
+        workload: Khối lượng công việc
+        node: Nút
+        loadError: Không thể tải chi tiết của tài nguyên này
+        externalIp: IP bên ngoài
+        internalIp: IP nội bộ
+        version: Phiên bản
+        os: HĐH
+        cpu: CPU
+        memory: Bộ nhớ
+        pods: Pod
         ariaLabel:
           showDetails: Hiển thị thông tin tài nguyên về { resource } có tên { name }
           actionMenu: Hành động của tài nguyên - { resource }
+          loading: Đang tải thông tin tài nguyên
+          loadingUsage: Đang tải mức sử dụng
+  resourceStatusWidget:
+    loadError: Không thể tải trạng thái
   cron:
     expressionEditor:
       label:
@@ -9555,6 +10231,8 @@ component:
         weekdaysAt0830: Vào phút 30 của giờ, mỗi 1 giờ, bắt đầu từ 08:00 SA, từ thứ Hai đến thứ Sáu
         marchToMayHourly: Mỗi giờ, chỉ trong tháng Ba, tháng Tư và tháng Năm
         every4Hours9to17: Vào phút 0 của giờ, mỗi 4 giờ, từ 09:00 SA đến 05:00 CH
+  rcSection:
+    invalidFields: Một số trường trong mục này không hợp lệ
 autoscaler:
   card:
     title: Bộ tự động điều chỉnh quy mô
