@@ -1,5 +1,6 @@
 import { importTypes } from '@rancher/auto-import';
 import { IInternal, IPlugin } from '@shell/core/types';
+import { setVendor } from '@shell/config/private-label';
 import dayjs from 'dayjs';
 import 'dayjs/locale/de';
 import 'dayjs/locale/es';
@@ -49,6 +50,16 @@ export default function(plugin: IPlugin, internal: IInternal): void {
   for (const locale of [...Object.keys(addedLocales), 'zh-hans']) {
     plugin.addL10n(locale, () => import(/* webpackChunkName: "l10n-[request]" */ `./translations/${ locale }.yaml`));
   }
+
+  // The shell starts the page title with its vendor, "Rancher Community" by
+  // default. The dashboard window uses the page title as its own title, so
+  // without this call the window title would start with "Rancher Community".
+  // The shell also puts this name in place of {vendor} in its messages, and
+  // in some of them {vendor} stands for Rancher itself. So once the user
+  // installs Rancher Manager in the cluster or registers the cluster with a
+  // Rancher server, Apps shows the rancher-charts repository as "Rancher
+  // Desktop", and its install page says Rancher Desktop manages each app.
+  setVendor('Rancher Desktop');
 
   const { store, app: { router } } = internal;
 
