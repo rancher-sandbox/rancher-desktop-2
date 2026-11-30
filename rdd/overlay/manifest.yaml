@@ -165,6 +165,9 @@ entries:
   profiles: [wsl]
 - path: /usr/local/lib/systemd/system/k3s.service.d/target.conf
   source: root/usr/local/lib/systemd/system/k3s.service.d/target.conf
+- path: /usr/local/lib/systemd/system/lima-guestagent.service.d/no-start-limit.conf
+  source: root/usr/local/lib/systemd/system/lima-guestagent.service.d/no-start-limit.conf
+  profiles: [raw]
 - path: /usr/local/lib/systemd/system/lima-init.service.d/requires-cidata.conf
   source: root/usr/local/lib/systemd/system/lima-init.service.d/requires-cidata.conf
   profiles: [raw]
