@@ -17,6 +17,7 @@ generic:
   ascending: 오름차순
   and: ' 및 '
   back: 뒤로
+  byteLimitExceeded: '{name}이(가) 파일 크기 제한인 {byteLimit}바이트를 초과합니다'
   cancel: 취소
   confirm: 확인
   colorPicker: 색상 선택기
@@ -30,6 +31,7 @@ generic:
   copyValueToClipboard: '{value}을(를) 클립보드에 복사'
   copiedToClipboard: 텍스트가 클립보드에 복사됨
   create: 생성
+  createNew: 새로 생성…
   created: 생성일
   custom: 사용자 지정
   customize: 사용자 지정
@@ -41,6 +43,7 @@ generic:
   download: 다운로드
   enabled: 활성화됨
   error: 오류
+  errorReadingFile: 파일 읽기 오류
   here: 여기
   id: ID
   ignored: 무시됨
@@ -100,6 +103,7 @@ generic:
   type: 유형
   unknown: 알 수 없음
   upload: 업로드
+  warning: 경고
   provisioning: —
   key: 키
   value: 값
@@ -120,7 +124,6 @@ generic:
       1d: 1d
       7d: 7d
       30d: 30d
-  tooltip: 툴팁
   completed: 완료됨
   enable: 활성화
   disable: 비활성화
@@ -137,6 +140,7 @@ generic:
   tag: 태그
   placeholder: '예: {text}'
   moreInfo: 자세한 정보
+  hintFor: '{label} 힌트'
   selectors:
     label: 셀렉터
     matchingResources:
@@ -152,7 +156,9 @@ generic:
     key: '{index}행의 키'
     value: '{index}행의 값'
     remove: '{index}행 제거'
+    keyValueRemove: '{index}행의 키-값 쌍 제거'
     addKeyValue: 새 키-값 행 추가
+    addBtnAriaLabel: 키-값 입력의 {label}
     readKeyValue: 파일에서 키-값 읽기
     genericAddRow: 새 행 추가
     arrayList: 배열 목록 입력
@@ -174,35 +180,44 @@ graph:
   loading: 차트 데이터를 불러오는 중...
   rendering: 차트 렌더링 중...
 locale:
-  menu: 로케일 선택 메뉴
+  menu: 언어 선택기
   en-us: 영어
   zh-hans: 简体中文
   none: (없음)
 nav:
   skipToContent: 본문으로 건너뛰기
+  jumpTo:
+    placeholder: 바로 가기...
+    tooltip: 입력을 시작하여 특정 섹션을 빠르게 찾아 이동하십시오({shortcut})
+    ariaLabel: 탐색 섹션으로 이동
+    noResults: 일치하는 섹션 없음
+    popularHeading: 자주 사용하는 항목
+    recentHeading: 최근 사용
   ariaLabel:
-    clusterIconKeyCombo: 클러스터 키보드 단축키 조합 아이콘
     localClusterIcon: 로컬 클러스터 아이콘
     clusterProvIcon: 클러스터 {cluster} 공급자 아이콘
     topLevelMenu: 메인 메뉴
     sideNav: 보조 메뉴
     homePage: 홈 페이지 탐색 메뉴
     cluster: 클러스터 메뉴 항목
-    harvesterCluster: Harvester 클러스터 메뉴 항목
-    seeAll: 모든 클러스터 보기 메뉴 항목
+    harvesterCluster: '[[Harvester]] 클러스터 메뉴 항목'
     multiClusterApps: 메인 메뉴 멀티 클러스터 앱 메뉴 항목
     configurationApps: 메인 메뉴 구성 앱 메뉴 항목
     support: 지원 페이지 링크
     about: 정보 페이지 링크
     pinCluster: '{cluster} 클러스터 고정/고정 해제'
     collapseExpand: 메뉴 그룹 접기/펼치기
+    expand: '{group} 메뉴 그룹 펼치기'
+    collapse: '{group} 메뉴 그룹 접기'
+    collapseAllSections: 모든 섹션 접기
     productAboutPage: 제품 정보 페이지 링크
   alt:
     mainMenuIcon: 메인 메뉴 아이콘
     mainMenuRancherLogo: 메인 메뉴 Rancher 로고
     userAvatar: 사용자 아바타 이미지
-  expandCollapseAppBar: 애플리케이션 바 펼치기/접기
-  harvesterDashboard: Harvester 대시보드
+  expandAppBar: 애플리케이션 바 펼치기
+  collapseAppBar: 애플리케이션 바 접기
+  harvesterDashboard: '[[Harvester]] 대시보드'
   backToRancher: 클러스터 관리자
   tools: 도구
   clusterTools: 클러스터 도구
@@ -223,8 +238,6 @@ nav:
   rotateCertificates: 인증서 교체
   rotateEncryptionKeys: 암호화 키 교체
   takeSnapshot: 스냅샷 생성
-  seeAllClusters: 모든 클러스터 보기
-  seeAllClustersCollapsed: 모두 보기
   keyComboTooltip: 현재 위치를 유지하며 클러스터 전환
   group:
     cluster: 클러스터
@@ -270,9 +283,7 @@ nav:
     Storagemigration: 스토리지 마이그레이션
   ns:
     all: 모든 네임스페이스
-    clusterLevel: 클러스터 리소스만
     namespace: '{name}'
-    namespaced: 네임스페이스 리소스만
     orphan: 프로젝트에 속하지 않음
     project: '프로젝트: {name}'
     system: 시스템 네임스페이스만
@@ -284,31 +295,60 @@ nav:
     legacy: 레거시 앱
     configuration: 구성
     hci: HCI
+  pinClusterError: 고정된 클러스터를 저장할 수 없습니다
+  pinnedCluster:
+    explore: '{name}을(를) 탐색하거나 끌어서 고정된 클러스터의 순서를 변경하십시오'
+    exploreOnlyPinned: '{name} 탐색'
+    blocked: '{name}을(를) 탐색할 수 없지만({reason}) 끌어서 고정된 클러스터의 순서를 변경할 수 있습니다'
+    blockedOnlyPinned: '{name}을(를) 탐색할 수 없습니다({reason})'
   search:
-    placeholder: 클러스터 필터링...
-    noResults: 일치하는 클러스터 없음
-    clusters: 클러스터
-    ariaLabel: 메인 메뉴의 클러스터 필터링
-  resourceSearch:
-    label: 리소스 유형 검색
-    prompt: Kubernetes 리소스/커스텀 리소스 유형 검색
-    toolTip: 리소스 유형 검색 {key}
-    placeholder: 검색할 리소스 유형 입력...
-    filteringDescription: 여기에 입력하면 아래 목록의 결과가 바로 필터링됩니다
+    clusters: |-
+      {count, plural,
+        other {클러스터}
+      }
+  switcher:
+    ariaLabel: 클러스터 전환기
+    clusterSwitch: 클러스터 전환
+    shortcutTooltip: 클러스터 전환({shortcut})
+    jumpTo: 바로 가기...
+    pinned: 고정된 클러스터
+    recent: 최근 사용
+    allClusters: 모든 클러스터
+    matches: 일치 항목
+    managementCluster: 관리 클러스터
+    noMatch: 일치하는 클러스터 없음
+    noClusters: 표시할 클러스터가 없습니다.
+    loadError: 클러스터를 불러올 수 없습니다. 닫은 후 다시 시도하십시오.
+    aria:
+      search: 클러스터로 이동(모든 클러스터 검색)
+      clusterList: 클러스터 목록
+      searching: 클러스터 검색 중
+      results: |-
+        {count, plural,
+          other {클러스터 #개}
+        }
+      noResults: 일치하는 클러스터 없음
+      notReady: 준비되지 않음
+      pinned: 고정됨
+      pinnedCluster: '{cluster} 고정됨'
+      unpinnedCluster: '{cluster} 고정 해제됨'
   header:
     setLoginPage: 로그인 페이지로 설정
     showHideBanner: 배너 표시/숨기기
+    pinCluster: 클러스터 고정({shortcut})
+    unpinCluster: 클러스터 고정 해제({shortcut})
   userMenu:
     preferences: 환경설정
     accountAndKeys: 계정 및 API 키
+    whatsNew: 새로운 기능
     logOut: 로그아웃
     label: 사용자 메뉴
     button:
       label: 사용자 메뉴 열기
   actionMenu:
-    label: 페이지 작업 메뉴
+    label: 페이지 작업
     button:
-      label: 페이지 작업 메뉴 열기
+      label: 페이지 작업 열기
   notifications:
     label: 알림 센터
     button:
@@ -321,6 +361,7 @@ nav:
     resourceListNotListable: 리소스 유형 { resource }을(를) 나열할 수 없습니다
     resourceListNotFound: 리소스 유형 { resource }을(를) 찾을 수 없어 목록을 표시할 수 없습니다
     resourceIdNotFound: ID가 { fqid }인 리소스 { resource }을(를) 찾을 수 없어 리소스 세부 정보를 표시할 수 없습니다
+    didYouMean: <a href="{url}">{resource}</a>을(를) 찾으셨습니까?
     reload: 새로 고침
     separator: 또는
 product:
@@ -384,24 +425,26 @@ about:
   title: 정보
   versions:
     downloadImages: '{listName} 이미지 목록 다운로드'
-    downloadCli: '{os}용 CLI 다운로드'
     githubRepo: '{name} 구성 요소의 GitHub 리포지토리 열기'
     title: 버전
     component: 구성 요소
     version: 버전
-    cli: CLI
+    cli: Rancher CLI
     helm: Helm
     machine: 머신
     rancher: Rancher
     releaseNotes: 릴리스 노트 보기
-  os:
-    mac: macOS
-    windows: Windows
-    linux: Linux
   downloadImageList:
     title: 이미지 목록
-  downloadCLI:
-    title: CLI 다운로드
+  cli:
+    title: Rancher CLI(레거시)
+    description: 이 버전의 Rancher CLI는 향후 릴리스에서 지원 중단될 예정이며 더 이상 새로운 기능이 추가되지 않습니다. 당분간은 완전히 지원되므로 기존 스크립트와 자동화는 계속 작동하지만, 아래의 새 Rancher CLI로 시작하는 것이 좋습니다.
+    docsLink: Rancher CLI 문서 보기
+    new:
+      title: 새 Rancher CLI(AI 및 에이전트 에디션)
+      badge: 신규
+      description: AI, AI 에이전트 및 자율 Kubernetes를 위해 구축된 지능형 CLI입니다.
+      githubLink: GitHub에서 보기(rancher/rancher-cli)
   diagnostic:
     title: 진단
     checkboxTooltip: 상위 10개 리소스의 응답 시간을 진단 데이터에 추가합니다. 완료하는 데 시간이 걸릴 수 있습니다
@@ -427,6 +470,24 @@ about:
     modal:
       title: 응답 시간이 아직 생성되지 않았습니다.
       body: 더 구체적인 정보를 제공하려면 응답 시간을 생성하십시오.
+  licenses:
+    title: 오픈 소스 라이선스
+    description: 이 대시보드는 다른 오픈 소스 소프트웨어를 기반으로 구축되었습니다. 아래를 클릭하여 타사 패키지와 해당 라이선스의 전체 목록을 확인하십시오.
+    viewLicenses: 라이선스 보기
+    page:
+      title: 오픈 소스 라이선스
+      hint: 라이선스를 클릭하면 전체 텍스트를 볼 수 있습니다.
+      error: 라이선스를 불러오지 못했습니다({error}). 나중에 다시 시도하십시오.
+    table:
+      package: 패키지
+      license: 라이선스
+      viewFor: '{name}의 {license} 라이선스 텍스트 보기'
+    panel:
+      none: 이 패키지에 사용할 수 있는 라이선스 내용이 없습니다.
+      declaredAs: '선언된 라이선스: {license}'
+      rawLicense: '원래 표현식: {expression}'
+      author: '작성자: {author}'
+      textLabel: 라이선스 텍스트
 accountAndKeys:
   title: 계정 및 API 키
   account:
@@ -479,6 +540,102 @@ addonConfigConfirmation:
 addProjectMemberDialog:
   title: 프로젝트 멤버 추가
 authConfig:
+  enableLimitReached: 다른 외부 공급자가 이미 활성화되어 있습니다. Rancher Community에서는 한 번에 하나의 외부 인증 공급자만 구성할 수 있습니다. 다른 공급자를 추가하려면 활성 공급자를 비활성화하거나, Rancher Prime을 사용하여 여러 공급자를 함께 실행하십시오.
+  enableLimitReachedPrime: 다른 외부 공급자가 이미 활성화되어 있습니다. multiple-auth-providers 기능 플래그가 꺼져 있으므로 한 번에 하나의 외부 인증 공급자만 활성화할 수 있습니다. 다른 공급자를 추가하려면 활성 공급자를 비활성화하거나, 전역 설정 > 기능 플래그에서 플래그를 켜서 여러 공급자를 함께 실행하십시오.
+  list:
+    title: 인증 공급자
+    description: 사용자가 Rancher에 로그인할 때 사용할 수 있는 ID 공급자를 구성합니다.
+    create: 공급자 추가
+    external: 외부 공급자
+    local: 로컬 인증
+    customiseLogin: 로그인 화면 사용자 지정
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    empty:
+      title: 구성된 외부 공급자 없음
+      description: 모든 사용자가 로컬 Rancher 계정으로 로그인합니다. 사용자가 기존 회사 자격 증명을 사용할 수 있도록 ID 공급자를 연결하십시오.
+      create: 공급자 추가
+      learnMore: 외부 인증 작동 방식
+    prime:
+      title: SUSE Rancher Prime으로 여러 인증 공급자를 동시에 실행
+      description: Rancher Community는 한 번에 하나의 외부 인증 공급자를 지원하므로, 전환하려면 활성 공급자를 비활성화해야 합니다. <primeUrl>SUSE Rancher Prime</primeUrl>을 사용하면 직원, 계약업체 및 파트너가 각자 이미 사용 중인 공급자를 통해 로그인할 수 있으며, 모든 공급자가 함께 활성화됩니다.
+      action: SUSE Rancher Prime 알아보기
+    primeFlagOff:
+      title: multiple-auth-providers 기능 플래그로 여러 인증 공급자를 동시에 실행
+      description: multiple-auth-providers 기능 플래그가 꺼져 있으므로 한 번에 하나의 외부 인증 공급자만 활성화할 수 있습니다. 전환하려면 활성 공급자를 비활성화하거나, 플래그를 켜서 직원, 계약업체 및 파트너가 각자 이미 사용 중인 공급자를 통해 로그인할 수 있도록 하십시오. 모든 공급자가 함께 활성화됩니다.
+      action: 기능 플래그로 이동
+    disableLocal:
+      label: 로컬 사용자 로그인 비활성화
+      description: 사용자는 외부 공급자를 통해서만 로그인합니다. 로컬 계정은 유지되지만 로그인에 사용할 수 없습니다.
+      risk: 로컬 로그인이 꺼져 있습니다. 모든 외부 공급자에 연결할 수 없게 되면 아무도 로그인할 수 없으며, 복구하려면 클러스터에 대한 명령줄 액세스가 필요합니다.
+    localRow:
+      title: 로컬 인증
+      chip: 기본 제공
+      description: 관리자용 계정입니다. 공급자를 사용할 수 없는 경우에만 사용하십시오.
+      descriptionDisabled: 계정은 여전히 존재하며 권한도 유지되지만 로그인에 사용할 수 없습니다.
+      meta: Rancher에서 관리하는 계정
+      active: 활성
+      disabled: 비활성화됨
+      manageUsers: 로컬 사용자 관리
+  access:
+    title: '{provider} - 액세스'
+    type: 유형
+  create:
+    back: 인증 공급자
+    unknownProvider: '{provider}은(는) 이 Rancher에서 지원하는 공급자가 아닙니다.'
+    limitReached: 다른 외부 공급자가 이미 활성화되어 있습니다. Rancher Community에서는 한 번에 하나의 외부 인증 공급자만 구성할 수 있습니다. 다른 공급자를 추가하려면 활성 공급자를 비활성화하거나, Rancher Prime을 사용하여 여러 공급자를 함께 실행하십시오.
+    limitReachedPrime: 다른 외부 공급자가 이미 활성화되어 있습니다. multiple-auth-providers 기능 플래그가 꺼져 있으므로 한 번에 하나의 외부 인증 공급자만 활성화할 수 있습니다. 다른 공급자를 추가하려면 활성 공급자를 비활성화하거나, 전역 설정 > 기능 플래그에서 플래그를 켜서 여러 공급자를 함께 실행하십시오.
+    provider:
+      title: '{provider} 추가'
+    clone:
+      title: '{name} 복제'
+      notFound: '{name}은(는) 여기에서 복제할 수 있는 인증 공급자가 아닙니다.'
+    name:
+      label: 이름
+      required: 이름은 필수입니다.
+      invalid: 소문자, 숫자 및 대시를 사용하고, 문자나 숫자로 시작하고 끝나야 합니다.
+      taken: '{name}은(는) 이미 다른 공급자에서 사용 중입니다.'
+    descriptionField:
+      label: 설명
+      placeholder: '예: 엔지니어링 및 지원.'
+  add:
+    title: 인증 공급자 추가
+    subtitle: 연결할 공급자를 선택하십시오. Rancher는 하나의 외부 공급자를 지원하므로 사용자는 이 공급자로 로그인하게 됩니다. 나중에 다른 공급자를 사용하려면 이 공급자를 삭제하고 새 공급자를 구성해야 합니다.
+    subtitleMultiple: 연결할 공급자를 선택하십시오. 한 번에 둘 이상의 외부 공급자를 활성화할 수 있으며, 사용자는 로그인할 공급자를 선택합니다.
+    subtitlePrimeSingle: 연결할 공급자를 선택하십시오. multiple-auth-providers 기능 플래그가 꺼져 있으므로 한 번에 하나의 외부 공급자만 활성화할 수 있습니다. 여러 공급자를 함께 실행하려면 전역 설정 > 기능 플래그에서 플래그를 켜십시오.
+    searchPlaceholder: 공급자 검색
+    filterLabel: 프로토콜
+    filterAll: 모두
+    noResults: 검색과 일치하는 공급자가 없습니다.
+    resultCount: |-
+      {count , plural,
+        =1 { 검색과 일치하는 공급자가 {count}개 있습니다. }
+        other { 검색과 일치하는 공급자가 {count}개 있습니다. }
+      }
+  disable:
+    action: 비활성화
+    title: '{name}을(를) 비활성화하시겠습니까?'
+    titleGeneric: 이 인증 공급자를 비활성화하시겠습니까?
+    loggedOut: 현재 이 공급자로 로그인한 모든 사용자는 로그아웃되고 로그인 화면으로 리디렉션됩니다.
+    learnMore: 공급자 비활성화 후 액세스 복원
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    irreversible: 이 작업은 실행 취소할 수 없습니다. 비활성화하면 이 공급자에 저장된 모든 리소스가 삭제됩니다.
+    acknowledge: 이러한 사용자와 권한이 삭제됨을 이해합니다
+    confirm: 비활성화 및 삭제
+  disableLast:
+    title: '{name}을(를) 비활성화하시겠습니까?'
+    titleGeneric: 이 인증 공급자를 비활성화하시겠습니까?
+    soleProvider: 로컬 로그인이 꺼져 있으며 {name}이(가) 유일한 외부 공급자입니다. 지금 비활성화하면 Rancher에 로그인할 방법이 없게 됩니다.
+    remedy: 로컬 로그인을 다시 켠 다음 공급자를 비활성화하십시오. 새 공급자가 구성되어 작동하면 로컬 로그인을 다시 끌 수 있습니다.
+    refusal: 로컬 로그인이 꺼져 있는 동안에는 Rancher가 마지막 외부 공급자를 비활성화하지 않습니다.
+    locked: 이 설치에서는 로컬 로그인이 꺼진 상태로 잠겨 있으므로 여기에서 다시 켤 수 없습니다. 액세스를 복원하려면 클러스터에 대한 명령줄 액세스가 필요합니다.
+    confirm: 로컬 로그인 다시 켜기
+  disableLocal:
+    title: 로컬 사용자 로그인을 비활성화하시겠습니까?
+    effect: 이제부터 사용자는 외부 공급자를 통해서만 로그인합니다. 로컬 계정은 삭제되지 않고 권한도 유지되지만 로그인에 사용할 수 없습니다.
+    recovery: 공급자 목록에서 언제든지 이 설정을 다시 끌 수 있습니다 — 단, 아직 로그인할 수 있는 동안에만 가능합니다. 이 설정이 켜져 있는 동안 모든 외부 공급자에 연결할 수 없게 되면, 복구하려면 클러스터에 대한 명령줄 액세스가 필요합니다.
+    soleRoute: 관리자를 포함한 모든 사용자에게 외부 공급자가 유일한 로그인 방법이 됩니다.
+    acknowledge: 로컬 계정으로 더 이상 로그인할 수 없음을 이해합니다
+    confirm: 로컬 로그인 비활성화
   slo:
     sloTitle: 로그아웃 동작
     sloOptions:
@@ -486,7 +643,7 @@ authConfig:
       logoutAll: Rancher 및 {name}에서 로그아웃({name}에 등록된 다른 모든 애플리케이션 포함)
       choose: 추가 로그아웃 단계에서 사용자가 위 옵션 중 하나를 선택하도록 허용
   accessMode:
-    label: '{vendor}에 로그인하여 사용할 수 있는 사용자 구성'
+    label: 이 공급자로 로그인할 수 있는 사용자 구성
     required: 권한이 부여된 사용자 및 그룹으로만 액세스 제한
     restricted: 클러스터 및 프로젝트 멤버와 권한이 부여된 사용자 및 그룹 허용
     unrestricted: 모든 유효한 사용자 허용
@@ -624,6 +781,7 @@ authConfig:
     cert: 인증서
     disabledStatusBitmask: 비활성화 상태 비트마스크
     groupDNAttribute: 그룹 DN 속성
+    groupIDAttribute: 그룹 식별자 속성
     groupMemberMappingAttribute: 그룹 멤버 매핑 속성
     groupMemberUserAttribute: 그룹 멤버 사용자 속성
     groupSearchBase:
@@ -633,6 +791,10 @@ authConfig:
       label: 호스트 이름/IP
       placeholder: '예: server1,server2'
       hint: 쉼표로 구분된 목록으로 여러 서버를 지정할 수 있습니다
+    idAttribute:
+      tip: 고유 이름 대신 Rancher에서 사용자 또는 그룹을 식별하는 값을 가진 속성으로, 디렉터리에서 항목을 이동하거나 이름을 바꿔도 권한이 유지됩니다. 고유 이름을 사용하려면 비워 두십시오.
+      locked: 공급자가 활성화되어 있는 동안에는 변경할 수 없습니다. 변경하려면 공급자를 비활성화하십시오.
+      samlTip: ID 공급자가 사용자의 경우 UID 필드로, 그룹의 경우 그룹 필드로 보내는 값과 일치하는 값을 가진 속성으로, 검색 결과가 로그인한 보안 주체와 일치하도록 합니다. 사용자에는 로그인 속성을, 그룹에는 그룹 DN 속성을 사용하려면 비워 두십시오.
     loginAttribute: 로그인 속성
     nameAttribute: 이름 속성
     nestedGroupMembership:
@@ -666,6 +828,7 @@ authConfig:
       tip: 활성화하면 Rancher는 사용자 계정 대신 서비스 어카운트를 사용하여 사용자와 그룹을 검색합니다.
     tls: TLS
     userEnabledAttribute: 사용자 활성화 속성
+    userIDAttribute: 사용자 식별자 속성
     userMemberAttribute: 사용자 멤버 속성
     userLoginFilter: 사용자 로그인 필터
     userSearchBase:
@@ -696,6 +859,16 @@ authConfig:
     okta: Okta 계정 구성
     ping: Ping 계정 구성
     shibboleth: Shibboleth 계정 구성
+    genericsaml: 일반 SAML 공급자 구성
+    nameIDFormat: NameID 형식
+    nameIDFormatOptions:
+      unspecified: 지정되지 않음
+      emailAddress: 이메일 주소
+      transient: 임시
+      persistent: 영구
+    signatureMethod: 서명 알고리즘
+    allowIdpInitiated: IdP 시작 로그인 허용
+    forceAuthn: 재인증 강제
     showLdap: OpenLDAP 서버 구성
     userName: 사용자 이름 필드
     search:
@@ -813,9 +986,6 @@ authConfig:
     disabled: '{provider} 인증 공급자가 현재 비활성화되어 있습니다.'
     enabled: '{provider} 인증 공급자가 현재 활성화되어 있습니다.'
   testAndEnable: 테스트 및 인증 활성화
-  noneEnabled: 로컬 인증은 항상 활성화되어 있지만, 아래 표시된 인증 공급자 중에서 추가 공급자를 선택할 수 있습니다.
-  localEnabled: '{vendor}은(는) 로컬 데이터베이스의 계정에 대한 액세스를 허용하도록 구성되어 있습니다.'
-  manageLocal: 계정 관리
 authGroups:
   actions:
     refresh: 그룹 멤버십 새로 고침
@@ -837,6 +1007,14 @@ assignTo:
 asyncButton:
   alt:
     iconAlt: 비동기 버튼 아이콘
+  announcement:
+    waiting: 진행 중
+    success: 성공
+    error: 실패
+    withLabel:
+      waiting: '{label}: 진행 중'
+      success: '{label}: 성공'
+      error: '{label}: 실패'
   registerApplication:
     action: 애플리케이션 추가
     success: 추가됨
@@ -955,6 +1133,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: 새로 고침 중&hellip;
+    successAnnouncement: 새로 고침됨
+    errorAnnouncement: 새로 고침 실패
   manual-refresh:
     action: ''
     actionIcon: refresh
@@ -964,6 +1145,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: 새로 고침 중&hellip;
+    successAnnouncement: 새로 고침됨
+    errorAnnouncement: 새로 고침 실패
   remove:
     action: 제거
     success: 제거됨
@@ -1183,6 +1367,7 @@ catalog:
     windowsIncompatible: Linux 전용
     versionWindowsIncompatible: Linux 전용 버전
     header: 차트
+    cannotListApps: 설치된 앱을 나열할 권한이 없습니다. 차트를 보려면 이 권한이 필요합니다
     noCharts:
       title: 표시할 차트가 없습니다
       message: <b>팁:</b> 마지막으로 적용한 필터를 취소하거나 <resetAllFilters>모든 필터를 지우고</resetAllFilters>, 올바른 <repositoriesUrl>리포지토리</repositoriesUrl>가 있는지 확인하십시오.
@@ -1278,16 +1463,6 @@ catalog:
       requiresMissing: 이 차트에는 {name}을(를) 제공하는 다른 차트가 필요하지만 찾을 수 없습니다.
       insufficientCpu: 이 차트에는 CPU 코어 {need, number}개가 필요하지만, 클러스터에서 사용 가능한 코어는 {have, number}개뿐입니다.
       insufficientMemory: 이 차트에는 메모리 {need}이(가) 필요하지만, 클러스터에서 사용 가능한 메모리는 {have}뿐입니다.
-      legacy:
-        label: 이 앱은 {legacyType} 앱이므로 여기에서 수정할 수 없습니다
-        enableLegacy:
-          prompt: 이 앱을 편집하려면 레거시 기능을 활성화해야 합니다
-          goto: 기능 플래그 설정으로 이동
-        navigate: 레거시 앱으로 이동
-        mcmNotSupported: 레거시 다중 클러스터 앱은 이 UI에서 관리할 수 없습니다
-        category:
-          legacy: 레거시
-          mcm: 다중 클러스터
     header:
       install: '{name} 설치'
       installGeneric: 차트 설치
@@ -1325,13 +1500,19 @@ catalog:
       chartOptions: 옵션 편집
       valuesYaml: YAML 편집
       diff: 변경 사항 비교
+      chartDefaults:
+        label: 차트 값
+        hint: 재정의 값이 있으면 아래에 겹쳐 적용된 차트 기본값을 Helm이 확인하는 방식 그대로 편집하십시오. 오른쪽에 표시된 변경 사항만 저장됩니다. 속성을 해제하려면 명시적으로 “null”로 설정하십시오.
+      overrides:
+        label: 내 값
+        hint: 이 값은 차트 기본값을 재정의합니다. 이 값만 저장됩니다.
     slideIn:
       dock: 셸에 도킹
     steps:
       basics:
         label: 메타데이터
         subtext: 앱 메타데이터 설정
-        description: 이 절차는 {existing, select, true {앱} false {차트} } {action, select, install {생성} upgrade {업그레이드} downgrade {업그레이드} editVersion {업데이트} }을(를) 돕습니다. 먼저 {vendor}이(가) 앱을 관리하는 데 사용하는 기본 정보를 설정하십시오.
+        description: 이 절차는 {existing, select, true {앱} false {차트} other {차트} } {action, select, install {생성} upgrade {업그레이드} downgrade {업그레이드} editVersion {업데이트} other {업데이트} }을(를) 돕습니다. 먼저 {vendor}이(가) 앱을 관리하는 데 사용하는 기본 정보를 설정하십시오.
         nsCreationDescription: 앱을 새 네임스페이스에 설치하려면 네임스페이스 필드에 이름을 입력하고 선택하십시오.
         createNamespace: 네임스페이스 <code>{namespace}</code>이(가) 생성됩니다.
         requiresImagePullSecret: 이 차트에서 이미지를 성공적으로 풀하려면 이미지 풀 시크릿이 필요합니다.
@@ -1353,6 +1534,8 @@ catalog:
         label: 값
         subtext: 앱 작동 방식 변경
         description: 앱을 정의하는 데 도움이 되는 Helm 사용 값을 구성하십시오.
+        overridesDescription:
+          upgrade: helm upgrade와 마찬가지로 {from}의 내 값이 {to} 기본값 위에 적용됩니다.
         chartInfo:
           button: 차트 정보 보기
           label: 차트 정보
@@ -1436,6 +1619,20 @@ catalog:
       enableLabel: 새로 고침 간격 활성화
     downloaded:
       label: 다운로드 시간
+    detail:
+      overview: 개요
+      source: 소스
+      type: 유형
+      status: 상태
+      authentication: 인증
+      caBundle: CA 인증서 번들
+      exponentialBackOff: 지수 백오프(최소 / 최대 / 재시도)
+      charts:
+        label: 콘텐츠
+        view: 차트 보기
+        none: 사용 가능한 콘텐츠 없음
+      extensions:
+        view: 확장 프로그램 보기
     error:
       refresh: 리포지토리 새로 고침 오류
   tools:
@@ -1546,6 +1743,8 @@ compliance:
   testsToSkip: 건너뛸 테스트
   alerting: 경보
   detail:
+    noReport: '아직 사용 가능한 스캔 보고서가 없습니다. 현재 스캔 상태: {state}. 스캔이 완료되면 보고서가 여기에 표시됩니다.'
+    noReportWithMessage: '아직 사용 가능한 스캔 보고서가 없습니다. 현재 스캔 상태: {state} - {message}. 스캔이 완료되면 보고서가 여기에 표시됩니다.'
     subRow:
       noNodes: 추가 정보 없음
 cluster:
@@ -1602,7 +1801,7 @@ cluster:
       label: vSphere
       note: <b>중요:</b> 애드온 구성 탭에서 vSphere 클라우드 공급자 및 스토리지 공급자 옵션을 구성하십시오.
     harvester:
-      label: Harvester
+      label: '[[Harvester]]'
   copyConfig: KubeConfig를 클립보드에 복사
   copiedConfig: KubeConfig를 클립보드에 복사했습니다
   custom:
@@ -1763,6 +1962,11 @@ cluster:
           minimumAllocatable: 클러스터 업데이트 후 "스케줄링 불가" 오류를 방지하려면 할당 가능한 디바이스 수가 노드 수(머신 수)보다 많은 vGPU를 선택할 것을 적극 권장합니다.
         errors:
           notAllocatable: '[{vGpu}] vGPU 디바이스를 할당할 수 없습니다. 필요: {allocated}, 할당 가능: {allocatable}'
+      hostDevices:
+        warnings:
+          minimumAllocatable: 클러스터 업데이트 후 "스케줄링 불가" 오류를 방지하려면 할당 가능한 디바이스 수가 노드 수(머신 수)보다 많은 PCI 디바이스를 선택할 것을 적극 권장합니다. IOMMU 그룹을 공유하는 디바이스는 모두 함께 선택해야 합니다.
+        errors:
+          notAllocatable: '[{hostDevice}] PCI 디바이스를 할당할 수 없습니다. 필요: {allocated}, 할당 가능: {allocatable}'
       volume:
         title: 볼륨
         volume: 볼륨
@@ -1770,6 +1974,50 @@ cluster:
         addVolume: 볼륨 추가
         addVMImage: VM 이미지 추가
         storageClass: 스토리지 클래스
+      storageOptions:
+        profile:
+          label: 스토리지 성능 프로필
+          tip: '"고성능"은 호스트 캐시를 비활성화하고 네이티브 AIO를 사용하며 디스크에 전용 I/O 스레드를 할당합니다. 각 옵션을 직접 설정하려면 "사용자 지정"을 선택하십시오.'
+          default: 기본값
+          highPerformance: 고성능
+          custom: 사용자 지정
+        highPerformanceTip: 이 디스크는 호스트 캐시 없이 네이티브 AIO와 전용 I/O 스레드를 사용합니다.
+        cache:
+          label: 캐시 모드
+          tip: 호스트가 디스크 I/O를 캐시하는 방식입니다. "없음"은 블록 스토리지의 고처리량 게스트에 가장 적합하며, "WriteBack"은 성능을, "WriteThrough"는 내구성을 우선합니다.
+          default: 기본값(하이퍼바이저)
+          none: 없음(호스트 캐시 없음)
+          writeback: WriteBack
+          writethrough: WriteThrough
+        io:
+          label: I/O 모드
+          tip: QEMU가 I/O를 제출하는 방식입니다. "네이티브"(Linux AIO)는 오버헤드가 가장 낮으며 캐시 모드 "없음"이 필요합니다. "스레드"는 호스트 스레드 풀을 사용합니다.
+          default: 기본값(하이퍼바이저)
+          native: 네이티브(AIO)
+          threads: 스레드
+          nativeTip: 네이티브 I/O 모드에는 호스트 캐시를 비활성화해야 하므로 캐시 모드가 없음으로 설정됩니다.
+        dedicatedIOThread:
+          label: 전용 I/O 스레드
+          tip: 이 디스크가 스레드를 공유하지 않고 자체 I/O 스레드를 사용하도록 합니다. I/O가 많은 디스크에 유용합니다.
+        busWarning: 이 디스크는 {bus} 버스를 사용합니다. 전용 I/O 스레드와 그에 따른 고성능 프로필에는 virtio 버스가 필요합니다.
+      vmStorageOptions:
+        title: 스토리지 성능
+        description: 이 옵션은 가상 머신의 모든 볼륨에 적용됩니다.
+        blockMultiQueue:
+          label: Virtio 블록 다중 큐
+          tip: 디스크 I/O를 vCPU당 하나의 큐로 분산하여 여러 CPU에서 처리되도록 합니다.
+        ioThreadsPolicy:
+          label: I/O 스레드 정책
+          tip: '"공유"는 모든 디스크에 하나의 I/O 스레드를 사용합니다. "자동"은 디스크를 스레드 풀에 분산합니다. "보조 풀"은 고정된 수의 스레드를 사용합니다.'
+          default: 비활성화됨(기본값)
+          shared: 공유
+          auto: 자동
+          supplementalPool: 보조 풀
+          sharedTip: 볼륨에서 전용 I/O 스레드를 요청하므로 공유 정책이 사용됩니다.
+        ioThreadCount:
+          label: I/O 스레드 수
+          tip: 보조 풀의 I/O 스레드 수입니다.
+          invalid: '"보조 풀" 정책에서는 I/O 스레드 수가 1 이상이어야 합니다.'
       reservedMemory: 예약 메모리
       sshUser: SSH 사용자
       userData:
@@ -1781,7 +2029,7 @@ cluster:
       kubeconfigContent:
         label: Kubeconfig 콘텐츠
       placeholder: 네임스페이스/이름
-      cluster: 가져온 Harvester 클러스터
+      cluster: 가져온 [[Harvester]] 클러스터
       enableTpm: TPM 활성화
       enableCpuPinning: CPU 피닝 활성화
       cpuPinningTooltip: CPU 피닝을 활성화하면 Harvester 가상 머신의 성능이 향상되고 지연 시간이 줄어듭니다
@@ -1789,24 +2037,24 @@ cluster:
       secureBoot: 보안 부팅
       enableEfi: EFI 모드로 부팅
       installGuestAgent: 게스트 에이전트 설치
-      tokenExpirationWarning: '경고: Harvester 클라우드 자격 증명은 만료 시간이 있을 수 있는 내부 인증 토큰을 사용합니다. 관리 작업에 미칠 수 있는 영향은 다음 <a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">기술 자료 문서</a>를 참조하십시오.'
+      tokenExpirationWarning: '경고: [[Harvester]] 클라우드 자격 증명은 만료 시간이 있을 수 있는 내부 인증 토큰을 사용합니다. 관리 작업에 미칠 수 있는 영향은 다음 <a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">기술 자료 문서</a>를 참조하십시오.'
   description:
     label: 클러스터 설명
     placeholder: 이 클러스터를 더 잘 설명하는 텍스트
   harvester:
-    importNotice: 다음을 통해 Harvester 클러스터 가져오기
+    importNotice: 다음을 통해 [[Harvester]] 클러스터 가져오기
     warning:
-      label: Harvester 클러스터입니다. 관리하려면 Harvester 기능 플래그를 활성화하십시오
+      label: '[[Harvester]] 클러스터입니다. 관리하려면 [[Harvester]] 기능 플래그를 활성화하십시오'
       state: 경고
       cloudProvider:
-        incompatible: 현재 Harvester 버전이 선택한 RKE2 Kubernetes 버전과 호환되지 않으므로 Harvester 클라우드 공급자를 선택할 수 없습니다. 지원되는 Kubernetes 버전을 확인하려면 <a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">여기</a>를 클릭하십시오.
+        incompatible: 현재 [[Harvester]] 버전이 선택한 RKE2 Kubernetes 버전과 호환되지 않으므로 [[Harvester]] 클라우드 공급자를 선택할 수 없습니다. 지원되는 Kubernetes 버전을 확인하려면 <a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">여기</a>를 클릭하십시오.
     clusterWarning: |-
       {count, plural,
-      =1 {표시되지 않는 Harvester 클러스터가 1개 있습니다}
-      other {표시되지 않는 Harvester 클러스터가 #개 있습니다}
+      =1 {표시되지 않는 [[Harvester]] 클러스터가 1개 있습니다}
+      other {표시되지 않는 [[Harvester]] 클러스터가 #개 있습니다}
       }
     registration:
-      step1: 1. 대상 Harvester UI의 <code>Advanced / Settings</code> 페이지로 이동하십시오.
+      step1: 1. 대상 [[Harvester]] UI의 <code>Advanced / Settings</code> 페이지로 이동하십시오.
       step2: 2. <code>cluster-registration-url</code> 설정을 찾아 <code><i class="icon icon-actions" ></i></code> -> <code>Edit Setting</code> 버튼을 클릭하십시오.
       step3: 3. 다음 등록 URL을 입력하고 <code>Save</code> 버튼을 클릭하십시오.
       step4: 등록 URL
@@ -1830,7 +2078,7 @@ cluster:
         toolTip: 선택한 OS 이미지에 로그인할 SSH 사용자입니다.
     kubeconfigSecret:
       nameRequired: 클러스터 이름은 필수입니다.
-      error: 'Harvester kubeconfig 시크릿 생성 오류: {err}'
+      error: '[[Harvester]] kubeconfig 시크릿 생성 오류: {err}'
   haveOneOwner: 소유자 롤을 가진 멤버가 하나 이상 있어야 합니다.
   import:
     warningBanner: 이미 다른 Rancher 인스턴스에 연결된 클러스터를 가져오면 데이터가 손상되므로 가져오지 마십시오.
@@ -1838,9 +2086,19 @@ cluster:
     commandInstructionsInsecure: '&quot;certificate signed by unknown authority&quot; 오류가 발생하면 {vendor} 설치에 자체 서명되었거나 신뢰할 수 없는 SSL 인증서가 있는 것입니다. 인증서 검증을 우회하려면 대신 아래 명령을 실행하십시오:'
     clusterRoleBindingInstructions: '일부 리소스를 생성할 때 권한 오류가 발생하면 사용자에게 <code>cluster-admin</code> 롤이 없는 것일 수 있습니다. 다음 명령을 사용하여 적용하십시오:'
     clusterRoleBindingCommand: kubectl create clusterrolebinding cluster-admin-binding --clusterrole cluster-admin --user <your username from your kubeconfig>
+  registration:
+    serverUrlMissing:
+      import: <code>server-url</code> 설정이 지정되지 않아 {vendor}이(가) 아래 명령에 URL을 포함할 수 없습니다. <code>&lt;SERVER_URL&gt;</code>을(를) 이 클러스터가 {vendor}에 연결할 수 있는 URL로 바꾸거나, 관리자에게 전역 설정에서 <code>server-url</code>을 설정하도록 요청하십시오.
+      custom: <code>server-url</code> 설정이 지정되지 않아 {vendor}이(가) 등록 명령을 생성할 수 없습니다. 관리자에게 전역 설정에서 <code>server-url</code>을 설정하도록 요청하십시오.
   explore: 탐색
   importAction: 기존 항목 가져오기
   manageAction: 관리
+  pinAction: 고정
+  unpinAction: 고정 해제
+  kubeConfig:
+    error:
+      title: KubeConfig를 생성할 수 없음
+      noClusters: 현재 선택 항목에서 클러스터를 확인할 수 없습니다. 페이지를 새로 고친 후 다시 시도하십시오.
   kubernetesVersion:
     label: Kubernetes 버전
     current: (현재)
@@ -1849,7 +2107,6 @@ cluster:
     manual: (수동 업그레이드됨)
     deprecatedPatches: 지원 중단된 Kubernetes 패치 버전 표시
     deprecatedPatchWarning: 각 Kubernetes 마이너 버전의 최신 패치 버전을 사용하는 것이 좋습니다. 지원 중단된 패치 버전은 마이그레이션 용도로 유용할 수 있습니다.
-  legacyWarning: 레거시 기능 플래그가 활성화되어 있지만 Kubernetes 1.21 이상에서는 일부 레거시 기능이 지원되지 않습니다.
   log:
     connecting: 연결 중…
     noData: 프로비저닝 로그 항목이 없습니다.
@@ -2293,15 +2550,12 @@ cluster:
     desiredNodeGroupWarning: 클러스터 에이전트를 실행할 수 있는 노드가 0개입니다. 사용 가능한 노드가 하나 이상 있어야 클러스터가 활성 상태가 됩니다.
     haveArgInfo: 선택한 Kubernetes 버전에 대한 구성 정보를 사용할 수 없습니다. 이 화면에서 사용할 수 있는 옵션이 제한되므로 YAML 편집기를 사용하는 것이 좋을 수 있습니다.
     cloudProviderAddConfig: Kubernetes 1.27 이상에서 <b>Amazon</b> 클라우드 공급자에는 추가 구성이 필요합니다. 자세한 내용은 <a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/amazon" target="_blank" rel="noopener noreferrer nofollow">문서</a>를 참조하십시오.
-    cloudProviderUnsupportedAzure: Kubernetes 1.30 이상에서는 <b>Azure</b> 클라우드 공급자가 제거되었습니다. 자세한 내용은 <a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">문서</a>를 참조하십시오.
-    cloudProviderMigrateAzure: Kubernetes 1.30 이상에서는 <b>Azure</b> 클라우드 공급자가 제거되었습니다. Kubernetes를 업그레이드하려면 먼저 클러스터를 외부 공급자로 마이그레이션해야 합니다.<br> 자세한 내용은 <a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">문서</a>를 참조하십시오.
     machinePoolError: |-
       {count, plural,
         =1 { {pool_name}: {fields}에 제공된 값을 예상 값 목록에서 찾을 수 없습니다. Rancher 외부에서 프로비저닝된 클러스터이거나 공급자의 옵션이 변경된 경우 발생할 수 있습니다. }
         other { {pool_name}: {fields}에 제공된 값을 예상 값 목록에서 찾을 수 없습니다. Rancher 외부에서 프로비저닝된 클러스터이거나 공급자의 옵션이 변경된 경우 발생할 수 있습니다. }
       }
     rke1DeprecationMessage: Rancher Kubernetes Engine(RKE/RKE1)은 지원이 종료되었으며 이러한 클러스터는 더 이상 지원되지 않습니다. 지속적인 지원과 보안 업데이트를 받으려면 RKE1 클러스터를 RKE2로 리플랫포밍하는 것이 좋습니다. 전환에 대한 자세한 내용은 <a href="https://www.suse.com/support/kb/doc/?id=000021518" target="_blank" rel="noopener noreferrer nofollow">여기</a>를 참조하십시오.
-    nginxDeprecated: NGINX 컨트롤러는 지원 중단되었으며 향후 버전에서 제거됩니다
   rke1Unsupported: RKE1 클러스터는 더 이상 지원되지 않습니다
   architecture:
     label:
@@ -2330,6 +2584,15 @@ cluster:
       validation:
         isAutoscalerMaxGreaterThanMin: 최대 머신 수는 최소 머신 수 이상이어야 합니다.
       etcdControlPlaneWarning: etcd 또는 컨트롤 플레인 롤이 있는 머신 풀에는 오토스케일러를 사용하지 않는 것이 좋습니다. 현재 값을 재정의하려면 YAML을 수정할 수 있습니다.
+      pause:
+        pausedBanner: 이 풀의 오토스케일링이 일시 중지되었습니다. 이 값은 유지되며, 클러스터의 머신 풀 탭에서 다시 시작하면 다시 적용됩니다.
+        pauseAction: 오토스케일러 일시 중지
+        resumeAction: 오토스케일러 재개
+        rangeTooltip: 최소 {min}, 최대 {max}
+        unconfiguredTooltip: 이 풀에는 오토스케일링이 구성되어 있지 않습니다. 풀 구성에서 머신 수 범위를 설정하십시오.
+        clusterPausedTooltip: 전체 클러스터의 오토스케일링이 일시 중지되었습니다.
+        lastPoolTooltip: 오토스케일링 중인 풀은 이 풀 하나뿐입니다. 일시 중지하면 오토스케일러가 제거됩니다.
+        error: 머신 풀의 오토스케일링 업데이트 오류
     name:
       label: 풀 이름
       notNamed: (이름 없음)
@@ -2431,7 +2694,7 @@ cluster:
     googlegke: Google GKE
     gke: GKE
     googlekubernetesengine: Google GKE(지원되지 않는 Kev1)
-    harvester: Harvester
+    harvester: '[[Harvester]]'
     huaweicce: Huawei CCE
     import: 일반
     imported: 가져옴
@@ -2592,6 +2855,7 @@ cluster:
         label: 자동 백업
       snapshotScheduleCron:
         label: Cron 일정
+        validationError: 0 */5 * * *(5시간마다) 또는 @daily와 같은 유효한 cron 표현식을 사용하십시오. 다섯 개의 필드는 분, 시, 일, 월, 요일(0-6, 일요일은 0)입니다.
       snapshotRetention:
         label: 로컬 스냅샷 보존 개수
         tooltip: 각 백업은 etcd 노드당 스냅샷 1개를 기록합니다. 스냅샷을 3개로 지정하고 etcd 노드가 3개이면 전체 백업은 1개만 보존됩니다.
@@ -2662,7 +2926,8 @@ cluster:
     enableIngress: 외부 라우팅을 활성화하려면 인그레스 컨트롤러 설치
     nginx:
       header: Ingress-NGINX
-      content: 워크로드가 아직 Traefik을 사용할 준비가 되지 않은 경우에만 선택하십시오.
+      contentUnsupported: Ingress-NGINX는 Kubernetes 1.37 이상에서 사용할 수 없습니다. 대신 Traefik을 선택하십시오.
+      content: 워크로드가 아직 Traefik을 사용할 준비가 되지 않은 경우에만 선택하십시오. Kubernetes 1.37 이상에서는 독립형 Ingress-NGINX가 지원되지 않습니다.
     dual:
       header: 이중 모드
       content: Ingress-NGINX에서 Traefik으로 트래픽을 안전하게 테스트하고 마이그레이션하는 데 사용합니다.
@@ -2688,11 +2953,15 @@ cluster:
     banners:
       transitioning:
         label: Rancher는 기본 공급자를 Traefik으로 전환하고 있습니다. Ingress-NGINX는 마이그레이션 목적으로 계속 사용할 수 있지만, 장기적인 호환성과 지원을 위해 워크로드를 Traefik으로 옮기는 것이 좋습니다.
+      nginxUpgradeBlocked:
+        label: Kubernetes 1.37 이상에서는 독립형 Ingress-NGINX를 사용할 수 없습니다. Traefik 또는 이중 모드를 선택하십시오. 업그레이드하기 전에 이중 모드로 실행하여 워크로드를 확인할 것을 강력히 권장합니다. <docsUrl>마이그레이션 문서를</docsUrl> 검토하십시오.
+      nginxUpgradeWarning:
+        label: Kubernetes 1.37 이상으로 업그레이드한 후에는 독립형 Ingress-NGINX로 다시 전환할 수 없습니다.
       disabled:
         label: 인그레스 컨트롤러가 없으면 이 클러스터의 서비스에 외부 URL이나 호스트 이름으로 연결할 수 없습니다. 워크로드를 노출하려면 대체 라우팅 솔루션을 수동으로 구성해야 합니다.
       selected:
         ingress-nginx:
-          label: Ingress-NGINX는 이제 지원 중단되었으며 향후 릴리스에서 제거됩니다. 서비스 중단을 방지하려면 인그레스 리소스를 Traefik으로 마이그레이션하기 시작하십시오. <docsUrl>마이그레이션 문서를</docsUrl> 검토하십시오.
+          label: Ingress-NGINX는 2026년 3월에 지원이 종료되어 더 이상 수정 사항을 받지 않습니다. Kubernetes 1.37 이상에서는 사용할 수 없습니다. 서비스 중단을 방지하려면 인그레스 리소스를 Traefik으로 마이그레이션하기 시작하십시오. <docsUrl>마이그레이션 문서를</docsUrl> 검토하십시오.
         traefik:
           label: Traefik으로 전환하기 전에 <docsUrl>마이그레이션 문서를</docsUrl> 검토하여 인그레스 리소스가 Traefik의 구성 요구 사항을 지원하도록 업데이트되었는지 확인하십시오.
         dual:
@@ -2721,9 +2990,16 @@ cluster:
   rotateCertificates:
     label: 인증서 교체
     modalTitle: 클러스터 인증서 교체
+    description: 새 인증서가 발급되고 영향을 받는 서비스가 다시 시작됩니다. 교체가 완료될 때까지 클러스터는 ‘Updating’으로 표시됩니다.
     services: 서비스
-    allServices: 모든 서비스 인증서 교체
-    selectService: 개별 서비스 교체
+    placeholder: 하나 이상의 서비스를 선택하십시오
+    reset: 초기화
+    more: +{count}개 더
+    deselect: '{service} 선택 해제'
+    selectionSummary: 서비스 {total}개 중 {count}개가 선택되었습니다. 이 서비스만 다시 시작됩니다.
+    rotate: 인증서 교체
+    allServices: 모든 서비스
+    selectedServices: 선택한 서비스
   toggle:
     v1: RKE1
     v2: RKE2/K3s
@@ -2736,7 +3012,9 @@ clusterIndexPage:
     pods: 파드
     ram: 메모리
     used: 사용량
+    usedTooltip: 전체 용량 중 시스템 사용분을 포함하여 현재 사용 중인 양입니다.
     reserved: 예약됨
+    reservedTooltip: 파드가 사용할 수 있는 용량(전체 용량에서 시스템용으로 예약된 양을 뺀 값) 중 파드가 요청한 양입니다.
     allocated: 할당됨
     units:
       cores: |-
@@ -2746,9 +3024,15 @@ clusterIndexPage:
   header: 클러스터 대시보드
   resourceGauge:
     totalResources: 전체 리소스
+  resourceStatus:
+    unhealthy:
+      title: 기타 비정상 워크로드
+      empty: 기타 비정상 워크로드 없음
   sections:
     capacity:
       label: 용량
+      countedNodes: 노드 {total}개 중 {counted}개입니다. 코든된 노드와, 워크로드를 실행하지 않는 컨트롤 플레인 또는 etcd 노드는 포함되지 않습니다.
+      reportingNodes: 사용량은 노드 {counted}개 중 {reporting}개만 반영하므로 실제보다 낮게 표시됩니다. 나머지 노드는 메트릭을 보고하지 않습니다.
     events:
       label: 이벤트
       resource:
@@ -2817,9 +3101,27 @@ copyToClipboard:
   error: 복사 오류
 codeMirror:
   escapeText: 편집기에서 포커스를 해제하려면 Shift+Escape를 누르십시오
+  leaveEditor: 편집기에서 나가려면 Escape를 누른 다음 Tab을 누르십시오
+  foldLine: 줄 접기
+  unfoldLine: 줄 펼치기
+  search:
+    find: 찾기
+    next: 다음
+    previous: 이전
+    all: 모두 선택
+    matchCase: 대/소문자 구분
+    regexp: 정규식
+    byWord: 단어 단위
+    replaceField: 바꾸기
+    replace: 바꾸기
+    replaceAll: 모두 바꾸기
+    close: 검색 닫기
+    clear: 검색 지우기
+    count: '{total}개 중 {current}'
   keymap:
     tooltip: 키 매핑 기본 설정.
     indicatorToolip: '키 매핑: {name}'
+    hideIndicator: '키 매핑 숨기기: {name}'
 cruResource:
   backToForm: 양식으로 돌아가기
   backBody: YAML에 대한 변경 사항이 모두 손실됩니다.
@@ -2883,6 +3185,12 @@ drivers:
     activate: '{ name } 드라이버를 활성화하지 못했습니다'
 detailText:
   copyAriaLabel: '{item} 값을 클립보드에 복사'
+  paste:
+    ariaLabel: 클립보드에서 {item} 값 붙여넣기
+    action: 붙여넣기
+    waiting: 붙여넣는 중...
+    success: 붙여넣음!
+    error: 붙여넣기 오류
   collapse: 숨기기
   binary: '<바이너리 데이터: {n, number}바이트>'
   empty: <비어 있음>
@@ -2947,6 +3255,9 @@ etcdInfoBanner:
   hasLeader: 'etcd에 리더 있음:'
   leaderChanges: '리더 변경 횟수:'
   failedProposals: '실패한 제안 수:'
+fileSelectorTextArea:
+  dropHint: 또는 위 텍스트 영역에 파일을 끌어다 놓으십시오
+  dropToReplace: 여기에 파일을 놓으면 기존 내용이 모두 바뀝니다
 fleet:
   settings:
     label: 지속적 전달
@@ -3093,21 +3404,21 @@ fleet:
   clusters:
     harvester: |-
       {count, plural,
-      =1 {Harvester 클러스터 1개는 지속적 전달에 사용할 수 없으므로 숨겨져 있습니다}
-      other {Harvester 클러스터 #개는 지속적 전달에 사용할 수 없으므로 숨겨져 있습니다}
+      =1 {[[Harvester]] 클러스터 1개는 지속적 전달에 사용할 수 없으므로 숨겨져 있습니다}
+      other {[[Harvester]] 클러스터 #개는 지속적 전달에 사용할 수 없으므로 숨겨져 있습니다}
       }
   tokens:
     harvester: |-
       {count, plural,
-      =1 {토큰 1개는 지속적 전달에 사용할 수 없는 Harvester 클러스터에 속해 있으므로 숨겨져 있습니다}
-      other {토큰 #개는 지속적 전달에 사용할 수 없는 Harvester 클러스터에 속해 있으므로 숨겨져 있습니다}
+      =1 {토큰 1개는 지속적 전달에 사용할 수 없는 [[Harvester]] 클러스터에 속해 있으므로 숨겨져 있습니다}
+      other {토큰 #개는 지속적 전달에 사용할 수 없는 [[Harvester]] 클러스터에 속해 있으므로 숨겨져 있습니다}
       }
   bundles:
     resources: 리소스
     harvester: |-
       {count, plural,
-      =1 {번들 1개는 지속적 전달에 사용할 수 없는 Harvester 클러스터에 속해 있으므로 숨겨져 있습니다}
-      other {번들 #개는 지속적 전달에 사용할 수 없는 Harvester 클러스터에 속해 있으므로 숨겨져 있습니다}
+      =1 {번들 1개는 지속적 전달에 사용할 수 없는 [[Harvester]] 클러스터에 속해 있으므로 숨겨져 있습니다}
+      other {번들 #개는 지속적 전달에 사용할 수 없는 [[Harvester]] 클러스터에 속해 있으므로 숨겨져 있습니다}
       }
   fleetSummary:
     noClusters:
@@ -3121,6 +3432,13 @@ fleet:
       unknown: 알 수 없음
       notReady: 준비되지 않음
       waitApplied: 적용 대기
+      notready: 준비되지 않음
+      waitapplied: 적용 대기
+      errapplied: 적용 오류
+      modified: 수정됨
+      outofsync: 동기화되지 않음
+      pending: 보류 중
+      waitingfordependency: 종속성 대기 중
   clusterTargets:
     advancedConfigs: 고급 대상 구성이 정의되어 있습니다. 자세한 내용은 YAML 파일을 확인하십시오.
     targetMode:
@@ -3225,7 +3543,10 @@ fleet:
       description1: 기본적으로 루트 폴더가 사용됩니다. Fleet은 모든 폴더와 하위 폴더를 재귀적으로 검색하여 fleet.yaml 파일을 찾습니다.
       description2: 여러 디렉터리를 지정할 수 있습니다. 하위 경로를 추가하여 다른 YAML 구성 파일 경로를 지정할 수도 있습니다.
       ariaLabel: Git 리포지토리 경로 입력
+      inputAriaLabel: Git 리포지토리의 경로 {index} 입력
+      removeBtn: 경로 {index} 제거
       placeholder: '예: /directory/in/your/repo'
+      addBtnAriaLabel: Git 리포지토리 경로 추가
       addLabel: 경로 추가
       enableBundles: 구성 파일 하위 경로를 수동으로 지정(Fleet이 fleet.yaml 파일을 찾기 위해 하위 폴더를 재귀적으로 검색하지 않음)
       subpaths:
@@ -3557,6 +3878,7 @@ fleet:
     state: 상태
     cluster: 클러스터
     error: 오류
+    message: 메시지
     ready: 준비됨
     errors: 오류
   workspaces:
@@ -3566,10 +3888,75 @@ fleet:
     timeout: 워크스페이스 생성 시간이 초과되었습니다. 워크스페이스가 생성되었을 수 있습니다. 다른 워크스페이스를 생성하기 전에 워크스페이스 페이지를 확인하는 것이 좋습니다.
     remove:
       warning: 워크스페이스를 삭제하면 워크스페이스의 모든 리소스도 삭제됩니다. 여기에는 GitRepo뿐만 아니라 클러스터도 포함됩니다.<br><br>삭제된 클러스터는 {vendor}에서 제거되며, {vendor}이(가) 클러스터의 수명 주기를 관리하는 경우 기반 인프라도 삭제됩니다.
+    moved:
+      removed: '워크스페이스를 변경하면 이전 선택 항목이 지워집니다. 다음 항목은 {workspace} 워크스페이스에서 사용할 수 없으므로 선택 해제되었습니다: {names}.'
+      cluster: 클러스터 {name}
+      clusterGroup: 클러스터 그룹 {name}
+      secret: 시크릿 {name}
+      configMap: 컨피그맵 {name}
   restrictions:
     addTitle: allowedTargetNamespaces
     addLabel: 추가
+    deprecationWarning: GitRepoRestriction은 지원 중단되었으며 향후 릴리스에서 제거됩니다. 대신 <policiesLink>정책</policiesLink>을 사용하십시오.
+    deprecationWarningTargetNamespaces: GitRepoRestriction은 지원 중단되었으며 향후 릴리스에서 제거됩니다. 허용된 대상 네임스페이스 제한은 GitRepoRestriction에 의존하며, SUSE Continuous Delivery 정책에는 이에 상응하는 기능이 없습니다.
+    migrationGuide: <docsLink>SUSE Continuous Delivery 정책 마이그레이션 가이드</docsLink>를 참조하십시오.
     banner: '{count, plural, =0 { 여기에 네임스페이스를 추가하면 GitRepoRestriction이 생성됩니다. } other { 여기에서는 GitRepoRestriction의 <code>allowedTargetNamespaces</code>만 관리합니다. GitRepoRestriction에 대한 추가 변경은 다음에서 수행할 수 있습니다:} }'
+  policy:
+    name:
+      label: 정책 이름
+    serviceAccounts:
+      title: 서비스 어카운트
+      require:
+        label: 서비스 어카운트 필요
+        description: 대상 리소스에 서비스 어카운트가 지정되도록 강제합니다.
+      allowNamespaceCreation:
+        title: 네임스페이스 생성
+        label: 네임스페이스 생성 허용
+        description: 서비스 어카운트가 필요한 경우 Fleet은 다운스트림 클러스터에 네임스페이스를 생성하지 않으므로 대상 네임스페이스가 이미 존재해야 합니다. 네임스페이스 생성을 다른 방법으로 통제하는 경우에만 허용하십시오.
+        link: Fleet 문서의 네임스페이스 생성
+      restrict:
+        all: 모든 서비스 어카운트 허용
+        selected: 선택한 서비스 어카운트만 허용
+        description: GitRepo, HelmOp 및 번들 리소스가 참조할 수 있는 서비스 어카운트를 제한합니다.
+      allowed:
+        title: 허용할 서비스 어카운트 선택
+        label: 허용된 서비스 어카운트
+    gitRepo:
+      title: GitRepo 정책
+      defaultServiceAccount:
+        label: 기본 서비스 어카운트
+        description: 서비스 어카운트가 지정되지 않은 GitRepo 앱 번들에 적용됩니다.
+      defaultSecret:
+        label: 기본 클라이언트 시크릿
+        description: 클라이언트 시크릿이 지정되지 않은 GitRepo 앱 번들에 적용됩니다.
+      restrict:
+        all: 모든 클라이언트 시크릿 허용
+        selected: 선택한 클라이언트 시크릿만 허용
+        description: GitRepo가 참조할 수 있는 clientSecretName 값을 제한합니다.
+      allowed:
+        title: 허용할 클라이언트 시크릿 선택
+        label: 허용된 클라이언트 시크릿
+    helmOp:
+      title: HelmOps 정책
+      defaultServiceAccount:
+        label: 기본 서비스 어카운트
+        description: 서비스 어카운트가 지정되지 않은 HelmOps 앱 번들에 적용됩니다.
+      defaultSecret:
+        label: 기본 Helm 시크릿
+        description: Helm 시크릿이 지정되지 않은 HelmOps 앱 번들에 적용됩니다.
+      restrict:
+        all: 모든 Helm 시크릿 허용
+        selected: 선택한 Helm 시크릿만 허용
+        description: HelmOps가 참조할 수 있는 자격 증명 시크릿 이름을 제한합니다.
+      allowed:
+        title: 허용할 Helm 시크릿 선택
+        label: 허용된 Helm 시크릿
+    defaultServiceAccountNotAllowed: 선택한 기본 서비스 어카운트는 정책에서 허용되어야 합니다.
+    defaultSecretNotAllowed: 선택한 기본 시크릿은 정책에서 허용되어야 합니다.
+    placeholder:
+      serviceAccount: 서비스 어카운트 이름을 선택하거나 입력하십시오
+      secret: 시크릿 이름을 선택하거나 입력하십시오
+      allowList: 이름을 선택하거나 입력하십시오
   configMaps:
     label: 컨피그맵
   secrets:
@@ -4144,6 +4531,7 @@ labelSelect:
 labeledSelect:
   startTyping: 항목을 정의하려면 입력을 시작하십시오
   pressEnter: '"{input}"을(를) 추가하려면 Enter 키를 누르십시오'
+  keptSearch: '마지막 검색: {search}'
   clearSelected: 선택 항목 지우기
   deselect: '{option} 선택 해제'
   loading: 불러오는 중...
@@ -4191,6 +4579,56 @@ landing:
       lastVisited: 마지막으로 방문한 영역으로 이동
       custom: '다음 클러스터로 이동:'
   welcomeToRancher: '{vendor}에 오신 것을 환영합니다'
+releaseWelcome:
+  close: 닫기
+  title: '{vendor}에 오신 것을 환영합니다'
+  subtitleCommunity: '{vendor}이(가) 실행 중입니다. 이번 릴리스의 새로운 기능은 다음과 같습니다.'
+  subtitlePrime: '{vendor}이(가) 실행 중입니다.'
+  registerLead: '구독 혜택을 활성화하려면 이 시스템을 다음에서 등록하십시오:'
+  registrationPage: 등록 페이지
+  newTab: (새 탭에서 열림)
+  loading: 릴리스 콘텐츠를 불러오는 중
+  reopenHint: 오른쪽 상단의 사용자 메뉴에서 언제든지 다시 열 수 있습니다.
+  whatsNew:
+    title: 이번 릴리스의 새로운 기능
+    version: '{version}'
+    releaseNotes: 릴리스 노트
+    features:
+      tables:
+        title: 한층 강력해진 테이블
+        description: 이제 UI 전반의 테이블이 더 스마트해져 고급 필터링, 사용자 지정 가능한 열, 대규모 목록에서 훨씬 빠른 성능을 제공합니다.
+      navigation:
+        title: 개선된 탐색
+        description: 새 전환기로 원하는 클러스터에 바로 이동할 수 있으며, 사이드 메뉴도 더 깔끔하게 재구성되었습니다.
+      rancher-cli:
+        title: 새 CLI
+        description: 터미널 코딩 에이전트와 관리 사용자 모두에게 똑같이 유용하도록 설계된 Rancher Manager용 새 실험적 CLI입니다.
+      workload-search:
+        title: 워크로드 검색
+        description: 이제 워크로드 개요에 검색 창이 있어 특정 리소스를 빠르게 찾을 수 있습니다.
+  prime:
+    title: 프로덕션 환경에 사용할 준비가 되셨습니까? Prime으로 전환하십시오.
+    description: '커뮤니티 에디션의 모든 기능에 더해 24×7 엔터프라이즈 지원, 신뢰할 수 있는 레지스트리의 강화된 이미지, 연장된 수명 주기 및 전체 SUSE 클라우드 네이티브 제품군을 제공합니다:'
+    products:
+      manager: Rancher Manager
+      distributions: RKE2, k3k & K3s
+      fleet: SUSE Continuous Integration & Delivery
+      security: SUSE Security
+      storage: SUSE Storage
+      virtualization: SUSE Virtualization
+      observability: SUSE Observability
+      appCollection: Application Collection
+    explore: SUSE Rancher Prime 살펴보기
+  registration:
+    title: 등록하여 Prime 혜택 활성화
+    description: 'SUSE Customer Center에 등록하면 다음을 이용할 수 있습니다:'
+    benefits:
+      support: '24×7 지원: 계정에서 직접 케이스 열기'
+      appCollection: 'Application Collection: 바로 배포할 수 있는 엄선된 서명된 앱'
+      images: Prime 신뢰할 수 있는 레지스트리의 강화된 이미지
+      academy: 'Rancher Academy: 팀을 위한 무료 인증 과정'
+    supportHandbook: 지원 핸드북
+    open: SUSE Customer Center 열기
 logging:
   clusterFlow:
     noOutputsBanner: 선택한 네임스페이스에 클러스터 출력이 없습니다.
@@ -4386,6 +4824,7 @@ logging:
   s3:
     keyId: 시크릿의 키 ID
     secretKey: 시크릿의 시크릿 키
+    region: 리전
     endpoint: 엔드포인트
     bucket: 버킷
     path: 경로
@@ -4477,7 +4916,7 @@ login:
   login: 로그인
   howdy: 안녕하세요!
   welcome: '{vendor}에 오신 것을 환영합니다'
-  landscapeAlt: 풍경 이미지
+  logoAlt: '{vendor} 로고'
   loggedOut: 로그아웃되었습니다.
   loggedOutSessionIdle: 세션이 만료되어 Rancher에서 로그아웃되었습니다. 계속하려면 다시 로그인하십시오.
   loggedOutFromSso: Rancher에서 로그아웃되었지만 싱글 사인온 ID 공급자에는 아직 로그인되어 있을 수 있습니다.
@@ -4494,7 +4933,6 @@ login:
   clientError: 사용자 이름 또는 암호가 유효하지 않습니다. 다시 시도하십시오.
   userUnauthorized: 이 시스템을 사용할 권한이 없습니다.
   specificError: '로그인하는 동안 오류가 발생했습니다: {msg}'
-  useLocal: 로컬 사용자 사용
   loginWithProvider: '{provider}(으)로 로그인'
   username: 사용자 이름
   password: 암호
@@ -4503,6 +4941,20 @@ login:
   loginWithLocal: 로컬 사용자로 로그인
   useProvider: '{provider} 사용자 사용'
   useNonLocal: 비로컬 사용자 사용
+  providers:
+    heading: 로그인 방법 선택
+    or: 또는
+    choose: 다른 인증 공급자 선택
+    chooseDifferent: 다른 공급자 선택
+    menu: 인증 공급자
+    useLocal: 로컬 사용자로 로그인
+    meta: '{vendor} · {protocol}'
+    remember: 이 기기에서 내 선택 기억
+    rememberHint: 선택한 공급자에 적용됩니다. 이 브라우저에만 저장됩니다.
+    local:
+      name: 로컬 계정
+      description: 사용자 이름과 암호로 Rancher에 로그인합니다.
+      meta: 사용자 이름 및 암호
   remember:
     label: 사용자 이름 기억
   cli:
@@ -4874,6 +5326,7 @@ nameNsDescription:
     placeholder: ''
   workspace:
     label: 워크스페이스
+    placeholder: 워크스페이스 선택
   description:
     label: 설명
     placeholder: 이 리소스를 더 잘 설명하는 텍스트
@@ -5059,6 +5512,8 @@ node:
     nodeTaint: 테인트
     scaleDown: 풀 스케일 다운
     scaleUp: 풀 스케일 업
+    scaleDownAriaLabel: 머신 풀 {name} 스케일 다운
+    scaleUpAriaLabel: 머신 풀 {name} 스케일 업
     poolDescription:
       noSize: 크기 없음
       noLocation: 위치 없음
@@ -5079,7 +5534,6 @@ node:
         cpu: CPU
         memory: 메모리
         pods: 파드
-        running: 실행 중
       diskPressure: 디스크 압박
       kubelet: kubelet
       memoryPressure: 메모리 압박
@@ -5119,6 +5573,13 @@ notificationCenter:
   title: 알림
   ariaLabel: '알림 {title}: 상호 작용하려면 Enter 키를 누르십시오'
 persistentVolume:
+  detail:
+    source: 소스
+    reclaimPolicy: 반환 정책
+    storageClass: 스토리지 클래스
+    claim:
+      label: 클레임
+      none: 이 볼륨은 퍼시스턴트 볼륨 클레임에 바인딩되어 있지 않습니다.
   age: '경과 시간:'
   claim: '퍼시스턴트 볼륨 클레임:'
   pluginConfiguration:
@@ -5211,7 +5672,7 @@ persistentVolume:
       disk-csi-azure-com: Azure Disk (CSI)
       file-csi-azure-com: Azure File (CSI)
       driver-longhorn-io: Longhorn (CSI)
-      driver-harvesterhci-io: Harvester (CSI)
+      driver-harvesterhci-io: '[[Harvester]] (CSI)'
       lvm-driver-harvesterhci-io: LVM
       nfs-csi-k8s-io: NFS (CSI)
       ebs-csi-aws-com: AWS Elastic Block Store (CSI)
@@ -5438,6 +5899,10 @@ persistentVolume:
       label: 읽기 전용
 persistentVolumeClaim:
   name: 퍼시스턴트 볼륨 클레임 이름
+  detail:
+    pods:
+      label: 파드
+      none: 이 퍼시스턴트 볼륨 클레임을 마운트하는 파드를 찾을 수 없습니다.
   accessModes: 접근 모드
   accessModesOptions:
     singleNodeRW: 단일 노드 읽기/쓰기
@@ -5497,6 +5962,7 @@ plugins:
   currentInstalledVersionBlockedByKubeVersion: 이 버전은 현재 Kubernetes 버전과 호환되지 않습니다({ kubeVersion } 대 { kubeVersionToCheck }).
   closePluginPanel: 플러그인 설명 패널 닫기
   viewVersionDetails: 확장 프로그램 {name} 버전 {version} 세부 정보/Readme 보기
+  upgradeableTo: '{ version }(으)로 업그레이드 가능'
   labels:
     isDeveloper: 개발자용으로 불러옴
     primeOnly: Prime 전용
@@ -5530,6 +5996,7 @@ plugins:
     kubeVersion: 확장 프로그램을 불러올 수 없습니다. 설치된 버전은 현재 Rancher Kubernetes 버전과 호환되지 않습니다
     load: 이 확장 프로그램의 코드를 불러오는 중 오류가 발생했습니다
     developerPkg: 이 확장 프로그램은 내부적으로 불러왔으므로 외부 버전은 불러오지 않습니다
+    extendedProductMissing: 이 확장 프로그램은 사용할 수 없는 제품에 페이지를 추가합니다. 해당 제품을 제공하는 확장 프로그램을 설치하거나, 그 확장 프로그램이 오류 없이 로드되었는지 확인하십시오
   success:
     title: 확장 프로그램 {name}을(를) 불러옴
     message: 확장 프로그램을 불러왔습니다
@@ -5545,7 +6012,8 @@ plugins:
     actions: 작업
     noActions: 사용 가능한 작업 없음
     detail: 세부 정보
-    versions: 버전
+    versions: 최신 버전
+    showAllVersions: 모두 보기
     versionError: 버전 정보를 불러올 수 없습니다
     requiresRancherPrime: Rancher Prime 필요
     requiresRancherVersion: Rancher {required} 필요
@@ -5748,6 +6216,7 @@ prefs:
 principal:
   loading: 불러오는 중&hellip;
   error: 보안 주체 정보를 가져올 수 없습니다
+  unresolved: '{vendor}에서 이 사용자 또는 그룹의 이름을 조회할 수 없어 대신 보안 주체 ID가 표시됩니다.'
   name: 이름
   loginName: 사용자 이름
   type: 유형
@@ -5907,6 +6376,8 @@ promptForceRemove:
 promptScaleMachineDown:
   attemptingToRemove: '{type} {count}개를 삭제하려고 합니다'
   attemptingToScaleDown: '{type}을(를) 스케일 다운하려고 합니다'
+  machineAlreadyDeleted: 머신 {name}이(가) 이미 삭제 중이거나 다시 생성되었습니다. 머신 풀이 스케일 다운되지 않았습니다.
+  machineDeleteAnnotationMissing: 머신 {name}을(를) 삭제 대상으로 표시할 수 없습니다. 머신 풀이 스케일 다운되지 않았습니다.
   retainedMachine1: 컨트롤 플레인 및 Etcd 롤에는 머신이 하나 이상 있어야 합니다.
   retainedMachine2: <b>{ name }</b>은(는) 유지됩니다
   scaling: |-
@@ -5940,10 +6411,19 @@ promptRemove:
   promptConfirmation: 스케일 다운할 때 다시 묻지 않습니다.
 promptRemoveApp:
   removeCrd: 이 앱과 연결된 CRD 삭제
+promptRemoveOperation:
+  attemptingToRemove: '{kind} 작업을 삭제하려고 합니다'
+  kind:
+    etcdSnapshotSave: 스냅샷
+    etcdSnapshotRestore: 스냅샷 복원
+    encryptionKeyRotation: 암호화 키 교체
+    certificateRotation: 인증서 교체
+  inProgress:
+    warning: 이 작업은 진행 중입니다. 지금 삭제하면 클러스터가 불안정한 상태가 될 수 있습니다.
+    acknowledge: 이 작업이 중단되면 이 클러스터를 복원해야 할 수도 있음을 이해합니다
 promptRestore:
   title: 스냅샷 복원
   name: 이름
-  date: 날짜
   fromS3: S3에서 복원
   label: 스냅샷
   placeholder: 복원할 스냅샷 선택
@@ -5972,10 +6452,19 @@ promptRedeploy:
   attemptingToRedeploy: '{type} {names}을(를) 다시 배포하려고 합니다<br><br>다시 배포하면 선택한 워크로드가 다시 시작되며 일시적으로 다운타임이 발생할 수 있습니다.'
 promptRotateEncryptionKey:
   title: 암호화 키 교체
-  description: 마지막 백업 {name}은(는) {date}에 수행되었습니다
-  warning: 계속하기 전에 클러스터의 ETCD 백업이 성공적으로 완료되었는지 확인하십시오.
+  description: 교체하면 이 클러스터의 모든 시크릿이 새 키로 다시 암호화됩니다. 컨트롤 플레인 노드가 한 번에 하나씩 다시 시작되는 동안 클러스터는 ‘Updating’으로 표시되며, 몇 분 정도 걸릴 수 있습니다.
+  warning:
+    noBackup: 이 클러스터에 대한 etcd 스냅샷이 없습니다. 교체에 실패할 경우 클러스터를 복원할 수 있도록 스냅샷을 생성한 다음, 스냅샷이 완료되면 키를 교체하십시오.
+    outdated: |-
+      {days, plural,
+        other {최신 스냅샷은 #일 전에 생성되었습니다.}
+      } 교체에 실패하면 그 이후의 변경 사항은 복원할 수 없습니다.
+  snapshotInfo:
+    title: 최신 etcd 스냅샷
+    viewSnapshots: 스냅샷 보기
+    taken: 생성
+  rotateKeys: 키 교체
   error:
-    noBackup: 백업을 찾을 수 없음
     unableToResolveTargetCluster: 암호화 키 교체 대상 클러스터를 확인할 수 없습니다
 rancherAlertingDrivers:
   msTeams: Microsoft Teams 활성화
@@ -6063,7 +6552,8 @@ rbac:
         description: |-
           {isUser, select,
           true {사용자}
-          false {그룹}}이(가) 전체 {appName} 설치를 관리하기 위해 갖는 액세스 권한을 제어합니다.
+          false {그룹}
+          other {그룹}}이(가) 전체 {appName} 설치를 관리하기 위해 갖는 액세스 권한을 제어합니다.
       custom:
         label: 사용자 지정
         description: '{vendor}에서 생성하지 않은 롤입니다.'
@@ -6193,7 +6683,11 @@ resourceDetail:
     managedWarning: |-
       이 {type}은(는) {hasName, select,
         no {{managedBy} 앱}
-        yes {{managedBy} 앱 {appName}}}에서 관리하므로, 여기에서 변경한 내용은 다음에 {managedBy}이(가) 실행될 때 덮어쓰일 가능성이 높습니다.
+        yes {{managedBy} 앱 {appName}}
+        other {{managedBy} 앱}}에서 관리하므로, 여기에서 변경한 내용은 다음에 {managedBy}이(가) 실행될 때 덮어쓰일 가능성이 높습니다.
+    fleetManaged: 이 리소스는 <b>{name}</b>에서 관리합니다. 영구적으로 변경하려면 소스 리포지토리의 구성을 업데이트하십시오. 여기에서 수동으로 변경한 내용은 다음 동기화 시 덮어쓰입니다.
+    fleetManagedLink: '{name}에서 보기'
+    fleetManagedBadge: 관리됨
 resourceList:
   head:
     create: 생성
@@ -6203,6 +6697,7 @@ resourceList:
   nsFilteringGeneric: 위 필터를 사용하여 유효한 네임스페이스 또는 프로젝트 옵션을 선택하십시오.
   nsFilterToolTip: 프로젝트 및 네임스페이스로만 필터링할 수 있습니다
   stateFilterApplied: '적용된 상태 필터:'
+  nameFilterApplied: '이름 필터 적용됨:'
   clearStateFilter: 필터 지우기
 resourceLoadingIndicator:
   loading: 불러오는 중
@@ -6258,6 +6753,8 @@ secret:
   authentication: 인증
   githubApp:
     label: GitHub 앱
+  helmRelease:
+    dataNotEditable: Helm 릴리스 시크릿의 데이터는 Helm에서 관리하므로 여기에서 보거나 편집할 수 없습니다. 레이블, 어노테이션 및 설명은 계속 편집할 수 있습니다.
   certificate:
     certificate: 인증서
     certificates: 인증서
@@ -6557,8 +7054,12 @@ sortableTable:
     lastPageBtn: 마지막 결과 페이지 아이콘
     sortingIconDesc: 테이블 헤더 내림차순 정렬 아이콘
     sortingIconAsc: 테이블 헤더 오름차순 정렬 아이콘
-  genericGroupCheckbox: 테이블 그룹 선택 확인란
-  genericRowCheckbox: '{item} 항목의 테이블 행 선택 확인란'
+  genericGroupCheckbox: 모든 행 선택
+  genericRowCheckbox: '{item} 선택'
+  genericRowCheckboxNoItem: 행 선택
+  selectAllResources: 모든 {resource} 선택
+  expandColumnHeader: 펼치기
+  actionsColumnHeader: 작업
   tableActionsLabel: 추가 작업 - { resource }
   tableActionsImgAlt: 추가 작업 아이콘
   bulkActions:
@@ -6583,6 +7084,7 @@ sortableTable:
       other {{pluralLabel} {count}개 중 {from} - {to}}}
   search: 필터
   searchLabel: 테이블 결과 필터링
+  clearFilter: 테이블 결과 필터 지우기
   in: '열:'
   addFilter: 필터 추가
   filteringDescription: 여기에 입력하면 아래 테이블의 결과가 바로 필터링됩니다
@@ -6884,13 +7386,158 @@ storageClass:
     title: (지원 중단됨)
     warning: '{provisioner} 인-트리 플러그인은 지원 중단되었습니다. <a target="_blank" rel="noopener noreferrer nofollow" href="https://kubernetes-csi.github.io/docs/drivers.html">여기에서</a> CSI 드라이버를 찾으십시오.'
   harvesterhci:
-    title: Harvester (CSI)
+    title: '[[Harvester]] (CSI)'
     warning:
-      unSatisfiesVersion: 이 기능을 사용하려면 Harvester CSI 드라이버 버전을 업그레이드하십시오. (csi-driver >= v0.1.15)
+      unSatisfiesVersion: 이 기능을 사용하려면 [[Harvester]] CSI 드라이버 버전을 업그레이드하십시오. (csi-driver >= v0.1.15)
     hostStorageClass:
       label: 호스트 스토리지 클래스
-      placeholder: 호스트 Harvester 클러스터의 스토리지 클래스 이름
-      tooltip: 기본적으로 호스트 Harvester 클러스터의 기본 스토리지 클래스가 사용됩니다.
+      placeholder: 호스트 [[Harvester]] 클러스터의 스토리지 클래스 이름
+      tooltip: 기본적으로 호스트 [[Harvester]] 클러스터의 기본 스토리지 클래스가 사용됩니다.
+tableViews:
+  tabs:
+    all: 모두
+    label: 저장된 보기
+    newView: 보기 추가
+    count: '{name} ({count})'
+  view:
+    label: 보기
+    unsaved: 저장하지 않은 변경 사항이 있습니다...
+    unsavedShort: 저장하지 않은 변경 사항
+    discard: 변경 사항 버리기
+    saveChanges: 변경 사항 저장
+    saveAsNew: 변경 사항을 새 보기로 저장
+    groupBy: 그룹화 기준
+    columnsConfiguration: 열 구성
+    columnsDefault: 기본값
+    columnsCount: '{shown} / {total}'
+    reset: 기본값으로 초기화
+  tab:
+    menu: 보기 옵션
+    rename: 보기 이름 바꾸기
+    duplicate: 보기 복제
+    shareView: 보기 공유
+    importView: 보기 가져오기
+    copySuffix: (사본)
+    delete: 보기 삭제
+    setDefault: 기본 보기로 설정
+    newViewName: 제목 없음
+    deleted: 보기 삭제됨
+    deletedMessage: '"{name}" 보기가 삭제되었습니다.'
+    deletedSharedMessage: '"{name}" 보기가 게시 취소되고 삭제되었습니다.'
+    undo: 실행 취소
+    shared: 게시됨
+    share: 게시
+    unshare: 게시 취소
+  bulk:
+    selected: '{count}개 선택됨'
+    deleteSelected: 선택 항목 삭제
+  query:
+    fields:
+      pinned: 고정됨
+      clusterId: 클러스터 ID
+    placeholder: '모든 열 또는 특정 열만 필터링(예: state:error)'
+    clear: 필터 지우기
+    inUse: '{count}개 사용 중'
+    label: 레이블
+    suggestions: 필터 제안
+    loadingValues: 값을 불러오는 중…
+    suggestionsAvailable: |-
+      {count, plural,
+      other {제안 {count}개 사용 가능}
+      }
+    connective:
+      and: 모두 일치해야 함
+      or: 하나 이상 일치
+      not: 이 항목 제외
+    problem:
+      emptyValue: <b>{label}</b>에 일치시킬 값이 없습니다.
+      trailingOperator: 쿼리가 <b>{text}</b>(으)로 끝납니다.
+      leadingJoiner: <b>{text}</b> 앞에 연결할 항목이 없습니다.
+      consecutiveOperators: <b>{text}</b>이(가) 다른 연산자 바로 뒤에 있습니다.
+      danglingNegation: <b>{text}</b>만으로는 제외할 대상이 없습니다.
+      unbalancedQuote: 따옴표가 열렸지만 닫히지 않았습니다.
+      noTerms: 필터링할 조건이 없습니다.
+    unsupported: |-
+      {count, plural,
+      =1 {이 목록에서는 <b>{fields}</b>(으)로 필터링할 수 없으므로 쿼리의 해당 부분이 무시되었습니다.}
+      other {이 목록에서는 <b>{fields}</b>(으)로 필터링할 수 없으므로 쿼리의 해당 부분이 무시되었습니다.}
+      }
+  columns:
+    selectAll: 모든 열 선택
+    reset: 기본값으로 초기화
+    locked: 이 열은 숨길 수 없습니다
+    reorder: 끌어서 순서 변경
+    moveKeys: '{modifier}+위쪽 화살표 또는 {modifier}+아래쪽 화살표로 이동합니다'
+    moved: '{label}이(가) {total}개 중 {position}번째 위치로 이동했습니다'
+    allShown: 열 {count}개가 모두 표시됨
+    resetDone: 열이 기본값으로 초기화됨
+  group:
+    none: 없음
+    resetDone: 그룹화가 {label}(으)로 초기화됨
+    empty: (없음)
+    by:
+      namespace: 네임스페이스
+      project: 프로젝트
+      node: 노드
+      role: 롤
+      cluster: 클러스터
+      device: 디바이스
+      pool: 풀
+      provider: 공급자
+      workspace: 워크스페이스
+      type: 유형
+  publish:
+    title: 게시
+    body: 모든 사용자가 볼 수 있도록 이 보기를 게시합니다.
+  filterWarning: 필터 이름과 값이 포함되며, 리소스나 네임스페이스 이름과 같은 정보가 드러날 수 있습니다.
+  share:
+    title: 보기 공유
+    intro: '이 텍스트를 복사하여 공유하십시오. 이 텍스트가 있는 사람은 누구나 <b>보기 가져오기</b>를 사용하여 보기를 가져올 수 있습니다. 저장하지 않은 변경 사항을 포함하여 현재 상태의 보기가 담겨 있습니다: 열, 그룹화, 정렬 및 필터.'
+    label: 보기
+  import:
+    title: 보기 가져오기
+    intro: 공유받은 보기의 텍스트를 붙여넣으십시오. 저장하지 않은 변경 사항을 포함하여 이 보기의 설정을 대체하며, 저장하거나 버릴 수 있는 변경 사항으로 적용됩니다.
+    introNew: 공유받은 보기의 텍스트를 붙여넣으십시오. 새 보기로 추가되며, 해당 설정은 저장하거나 버릴 수 있는 변경 사항으로 적용됩니다.
+    placeholder: 여기에 보기를 붙여넣으십시오
+    import: 가져오기
+    invalid: 공유된 보기가 아닙니다. 전체 텍스트를 복사했는지 확인하십시오.
+    otherTable: 이 보기는 {list} 목록에서 공유되었습니다. 가져오려면 해당 목록에서 보기 가져오기를 여십시오.
+    otherPage: 이 보기는 다른 페이지의 {list} 목록에서 공유되었습니다. 가져오려면 해당 목록에서 보기 가져오기를 여십시오.
+  export:
+    label: 보기의 모든 콘텐츠 내보내기
+    title: 보기의 모든 콘텐츠 내보내기
+    intro: '<b>{name}</b> 보기에서 <b>모든 항목({count, number}개)을 내보내려고</b> 합니다. 아래에서 선택한 형식(예: CSV)에 따라, 내보내기 구조는 현재 보기 설정이 있으면 그 설정(예: 선택한 그룹화 방식 및/또는 열 구성)과 일치합니다.'
+    introSlow: '<b>{name}</b> 보기에서 <b>모든 항목({count, number}개)을 내보내려고</b> 합니다. 연결 상태에 따라 시간이 걸릴 수 있습니다. 아래에서 선택한 형식(예: CSV)에 따라, 내보내기 구조는 현재 보기 설정이 있으면 그 설정(예: 선택한 그룹화 방식 및/또는 열 구성)과 일치합니다.'
+    introUncounted: '<b>{name}</b> 보기에서 <b>모든 항목을 내보내려고</b> 합니다. 아래에서 선택한 형식(예: CSV)에 따라, 내보내기 구조는 현재 보기 설정이 있으면 그 설정(예: 선택한 그룹화 방식 및/또는 열 구성)과 일치합니다.'
+    choose: 계속하려면 <b>내보내기 형식을 선택하십시오</b>...
+    selectionTitle: 내보내기 형식 선택...
+    selectionIntro: |-
+      <b>{count, plural,
+      other {선택한 항목 {count, number}개}
+      }를 내보내려고</b> 합니다. 아래에서 선택한 형식(예: CSV)에 따라, 내보내기 구조는 현재 보기 설정이 있으면 그 설정(예: 선택한 그룹화 방식 및/또는 열 구성)과 일치합니다.
+    selectionIntroSlow: '<b>선택한 항목 {count, number}개를 내보내려고</b> 합니다. 연결 상태에 따라 시간이 걸릴 수 있습니다. 아래에서 선택한 형식(예: CSV)에 따라, 내보내기 구조는 현재 보기 설정이 있으면 그 설정(예: 선택한 그룹화 방식 및/또는 열 구성)과 일치합니다.'
+    download: 다운로드
+    format:
+      yaml: YAML
+      json: JSON
+      csv: CSV
+    notification:
+      title: 내보내기 진행 중
+      message: '{name} 보기의 모든 항목을 {format}(으)로 내보내는 중...'
+      doneTitle: 내보내기 완료
+      doneMessage: '{name} 보기를 {file}(으)로 내보냈습니다.'
+      failedTitle: 내보내기 실패
+      failedMessage: '{name} 보기를 내보낼 수 없습니다.'
+      selectionMessage: 선택한 {type} {count, number}개를 {format}(으)로 내보내는 중...
+      selectionDoneMessage: |-
+        {count, plural,
+        other {선택한 {type} {count, number}개를}
+        } {file}(으)로 내보냈습니다.
+      selectionFailedMessage: |-
+        {count, plural,
+        other {선택한 {type} {count, number}개를}
+        } 내보낼 수 없습니다.
+      items: '{count, plural, other {항목}}'
 tableHeaders:
   assuredConcurrencyShares: 보장된 동시성 공유
   autoscaler: 오토스케일러
@@ -6899,6 +7546,7 @@ tableHeaders:
   accessModes: 접근 모드
   address: 주소
   age: 경과 시간
+  badge: 배지
   apiGroup: API 그룹
   apikey: API 키
   available: 사용 가능
@@ -6930,9 +7578,11 @@ tableHeaders:
   completions: 완료 수
   count: 횟수
   createdAt: 생성 시간
+  customResources: 리소스
   customVerbs: 사용자 지정 동사
   description: 설명
   cpu: CPU
+  cpuUsed: CPU 사용량
   currentReplicas: 현재 레플리카
   date: 날짜
   data: 데이터
@@ -6949,6 +7599,7 @@ tableHeaders:
   effect: 효과
   endpoints: 엔드포인트
   expires: 만료
+  explore: 탐색
   firstSeen: 최초 발생
   firstSeenTooltip: 이벤트가 처음 기록된 시간
   flow: 플로우
@@ -6971,6 +7622,8 @@ tableHeaders:
   iP: IP
   image: 이미지
   imageSize: 크기
+  httpRouteGateways: 게이트웨이
+  httpRouteHostnames: 호스트 이름
   ingressClass: 인그레스 클래스
   ingressDefaultBackend: 기본값
   ingressTarget: 대상
@@ -6999,6 +7652,7 @@ tableHeaders:
   maxReplicas: 최대 레플리카
   missingPL: MissingPL
   memory: 메모리
+  memoryUsed: 메모리 사용량
   monitored: 모니터링됨
   name: 이름
   nameDisplay: 표시 이름
@@ -7036,7 +7690,6 @@ tableHeaders:
   publicPorts: 공개 포트
   queues: 큐
   queueLengthLimit: 큐 길이 제한
-  ram: RAM
   rbac:
     create: 생성
     delete: 삭제
@@ -7094,7 +7747,7 @@ tableHeaders:
   storageClass: 스토리지 클래스
   source: 소스
   subject: 주체
-  subType: 종류
+  subType: 유형
   success: 성공
   summary: 요약
   subobject: 하위 오브젝트
@@ -7178,6 +7831,8 @@ user:
       userDescription:
         label: 설명
         placeholder: '예: John Smith의 계정입니다'
+    roleUpdateFailed:
+      orphaned: 사용자 "{username}"이(가) 생성되었지만 롤을 할당할 수 없었고, 불완전한 계정을 자동으로 제거할 수도 없었습니다. 사용자 목록을 열어 검토하거나 삭제하십시오.
   list:
     errorRefreshingGroupMemberships: 그룹 멤버십을 새로 고치는 중 오류 발생
   retention:
@@ -7196,12 +7851,14 @@ user:
         disableAfter:
           checkbox: 비활성 기간 후 사용자 계정 비활성화(마지막 로그인 이후 경과 시간)
           input:
+            labelDisable: 비활성 기간 - 사용자 계정 비활성화
             label: 비활성 기간
             tooltip: '기간 단위를 사용합니다(예: 30시간은 30h로 입력)'
         deleteAfter:
           checkbox: 비활성 기간 후 사용자 계정 삭제(마지막 로그인 이후 경과 시간)
           input:
             label: 비활성 기간
+            labelDelete: 비활성 기간 - 사용자 계정 삭제
             tooltip: '기간 단위를 사용합니다(예: 30시간은 30h로 입력)'
             subLabel: 비활성화 기간을 사용하는 경우 이 값은 비활성화 기간보다 커야 합니다
         cron:
@@ -7304,6 +7961,10 @@ validation:
       valuesMustBeDefined: '{group} {rules}의 규칙 [{index}] - 연산자가 ‘In’ 또는 ‘NotIn’이면 값을 정의해야 합니다'
   port: 포트는 1에서 65535 사이의 숫자여야 합니다.
   path: '"{key}"은(는) 절대 경로여야 합니다'
+  pemCertificate: '"{key}"은(는) PEM으로 인코딩된 인증서여야 합니다'
+  pemPrivateKey: '"{key}"은(는) PEM으로 인코딩된 개인 키여야 합니다'
+  sshPublicKey: '"{key}"은(는) SSH 공개 키여야 합니다(예: "ssh-ed25519 AAAA...")'
+  dataKey: '"{key}"은(는) 영숫자, "-", "_" 또는 "."로 구성되어야 합니다'
   prometheusRule:
     noEdit: 이름에 유효하지 않은 문자가 있어 이 Prometheus 규칙을 편집할 수 없습니다.
     groups:
@@ -7354,6 +8015,7 @@ validation:
       url: 서버 URL은 URL이어야 합니다.
       awsStyleEndpoint: '엔드포인트 URL은 유효한 도메인 기반 엔드포인트여야 하며 프로토콜로 시작할 수 없습니다(예: https:// 또는 http://)'
   genericUrl: 필드는 유효한 URL이어야 합니다
+  url: '"{key}"은(는) 유효한 URL이어야 합니다'
   stringLength:
     between: '"{key}"은(는) {min}~{max}{max, plural, =1 {자} other {자}}여야 합니다'
     exactly: '"{key}"은(는) {count, plural, =1 {#자} other {#자}}여야 합니다'
@@ -7367,15 +8029,12 @@ validation:
       interval: '"{key}"은(는) 숫자 뒤에 단위가 오는 형식이어야 합니다(예: 1h, 2m, 30s)'
   tab: 이 탭의 하나 이상의 필드에 양식 유효성 검사 오류가 있습니다
   version: 유효하지 않은 버전 번호
-carousel:
-  previous: 이전
-  next: 다음
-  controlItem: 슬라이드 {number}번으로 이동
 wizard:
   previous: 이전
   finish: 마침
   next: 다음
   step: '{number}단계'
+  stepList: 마법사 단계
   edit: 편집
   create: 생성
   view: 보기
@@ -7458,6 +8117,14 @@ workloadDashboard:
     byState: 상태별
     byType: 유형별
     byNamespace: 네임스페이스별
+  search:
+    ariaLabel: 선택한 네임스페이스에서 워크로드 찾기...
+    placeholder: 선택한 네임스페이스에서 워크로드 찾기...
+    startTyping: 입력하여 검색 시작
+    minCharacters: 검색하려면 {count}자 이상 입력하십시오
+    noMatch: 일치하는 워크로드 없음
+    searching: 검색 중...
+    moreResults: + {type} {count}개 더
   errors:
     noAccess: '{type}에 대한 액세스 권한 없음'
     fetchType: '{type}을(를) 가져오지 못했습니다'
@@ -7681,6 +8348,7 @@ workload:
       status: 상태
       volumeClaimTemplates: 볼륨 클레임 템플릿
       upgrading: 스케일링 및 업그레이드 정책
+      availability: 가용성
   cronSchedule: 일정
   detail:
     services: 서비스
@@ -7692,6 +8360,12 @@ workload:
     cannotFindIngresses: 이 워크로드의 파드를 선택하는 서비스로 트래픽을 전달하는 인그레스를 찾을 수 없습니다.
     ingressListCaption: '다음 인그레스가 이 워크로드의 파드를 선택하는 서비스로 트래픽을 전달합니다:'
     cannotViewIngressesBecauseCannotViewServices: 서비스를 볼 권한이 없어 관련 인그레스를 찾을 수 없습니다.
+    httpRoutes: HTTPRoute
+    cannotFindHttpRoutes: 이 워크로드의 파드를 선택하는 서비스로 트래픽을 전달하는 HTTPRoute를 찾을 수 없습니다.
+    httpRouteListCaption: '다음 HTTPRoute가 이 워크로드의 파드를 선택하는 서비스로 트래픽을 전달합니다:'
+    cannotViewHttpRoutesBecauseCannotViewServices: 서비스를 볼 수 있는 권한이 없어 관련 HTTPRoute를 찾을 수 없습니다.
+    storage: 스토리지
+    cannotFindStorage: 이 워크로드가 마운트한 퍼시스턴트 볼륨 클레임을 찾을 수 없습니다.
     pods:
       title: 파드
   detailTop:
@@ -7734,7 +8408,7 @@ workload:
       tip: 보존할 성공한 잡의 수입니다.
     suspend: 일시 중지
   list:
-    errorCannotScale: '{workloadName}을(를) 스케일{direction, select, up { 업} down { 다운} }하지 못했습니다'
+    errorCannotScale: '{workloadName}을(를) 스케일{direction, select, up { 업} down { 다운} other {} }하지 못했습니다'
   metrics:
     pod: 파드 메트릭
     metricsView: 메트릭 보기
@@ -7783,7 +8457,9 @@ workload:
   validation:
     containers: 컨테이너
     containerImage: 컨테이너 {name} - "컨테이너 이미지"가 필요합니다.
+    containerName: 컨테이너 - "컨테이너 이름"은 필수입니다.
     localhostProfile: 컨테이너 {name} - SeccompProfile 유형이 Localhost이면 "컨테이너 Localhost 프로파일"이 필요합니다.
+    volumeMountPath: 컨테이너 {name} - "마운트 지점"은 필수입니다.
   replicas: 레플리카
   showTabs: 고급 옵션 표시
   scheduling:
@@ -7791,6 +8467,8 @@ workload:
     activeDeadlineSecondsTip: 시스템이 파드를 실패로 표시하고 연결된 컨테이너를 종료하려고 시도하기 전까지 파드가 활성 상태를 유지할 수 있는 기간입니다.
     affinity:
       addNodeSelector: 노드 셀렉터 추가
+      nodeSelectorTitle: node-selector-{i}
+      podSelectorTitle: pod-selector-{i}
       anyNode: 사용 가능한 임의의 노드에서 파드 실행
       affinityTitle: 이 셀렉터와 일치하는 파드가 있는 노드에서 파드 실행
       antiAffinityTitle: 이 셀렉터와 일치하는 파드가 없는 노드에서 파드 실행
@@ -8038,8 +8716,10 @@ model:
       freeipa: FreeIPA
       googleoauth: Google
       genericoidc: 일반 OIDC
+      genericsaml: 일반 SAML
       keycloakoidc: Keycloak
       cognito: Amazon Cognito
+      oidc: OIDC
   cluster:
     name: 클러스터 이름
   ingress:
@@ -8410,7 +9090,8 @@ typeLabel:
     }
   harvesterhci.io.management.cluster: |-
     {count, plural,
-      other { Harvester 클러스터 }
+      =1 { [[Harvester]] 클러스터 }
+      other { [[Harvester]] 클러스터 }
     }
   harvesterhci.io.cloudtemplate: |-
     {count, plural,
@@ -8818,6 +9499,7 @@ action:
   clone: 복제
   disable: 비활성화
   download: YAML 다운로드
+  downloadExport: 내보내기 형식 선택...
   edit: 구성 편집
   editYaml: YAML 편집
   enable: 활성화
@@ -8926,6 +9608,7 @@ advancedSettings:
     ui-dashboard-index: '{appName} UI의 HTML 인덱스 위치입니다.'
     ui-offline-preferred: UI 자산을 서버 컨테이너에서 로컬로 제공할지, ui-dashboard-index 설정에 정의된 원격 URL에서 제공할지 제어합니다. `동적` 옵션은 {appName} 프로덕션 빌드에서 로컬 자산을 사용합니다.
     ui-pl: 프라이빗 레이블 회사 이름입니다.
+    ui-appco-enabled: SUSE Application Collection 기능의 표시 여부를 결정합니다. 특히 지속적 전달에서 앱 번들을 생성하는 옵션과 Application Collection 리포지토리를 생성하는 사전 구성된 옵션이 해당됩니다.
     auth-user-info-max-age-seconds: 인증 공급자 그룹 멤버십 동기화를 수행하기 전까지 사용자 인증 토큰의 최대 사용 기간입니다.
     auth-user-info-resync-cron: 인증 공급자 그룹 멤버십을 다시 동기화하기 위한 기본 cron 일정입니다.
     cluster-template-enforcement: 관리자가 아닌 사용자는 사전 승인된 RKE 템플릿을 통해서만 클러스터를 시작할 수 있습니다.
@@ -8934,6 +9617,7 @@ advancedSettings:
     auth-token-max-ttl-minutes: '"auth-user-session-ttl-minutes"로 제어되는 토큰(사용자 세션 토큰)을 제외한 모든 토큰의 최대 TTL(분)입니다. 0으로 설정하면 토큰이 만료되지 않습니다.'
     kubeconfig-generate-token: kubeconfig가 요청될 때 사용자의 토큰을 자동으로 생성합니다.
     kubeconfig-default-token-ttl-minutes: 모든 kubeconfig 토큰에 적용되는 TTL(분)입니다. 0으로 설정하면 토큰이 만료되지 않습니다.
+    kubeconfig-prefer-rancher-proxy: 권한이 부여된 클러스터 엔드포인트(ACE)가 활성화된 클러스터에 대해 다운로드한 Kubeconfig 파일에서 선호하는 현재 컨텍스트입니다.
     rke-metadata-config: RKE 메타데이터 새로 고침 매개변수를 구성합니다.
     ui-banners: 분류 배너는 머리글, 바닥글 또는 둘 다에 사용자 지정 고정 배너를 표시하는 데 사용됩니다.
     custom-notifications: 사용자 지정 알림 편집
@@ -8944,6 +9628,7 @@ advancedSettings:
     agent-tls-mode: Rancher 인증서 확인입니다. `strict` 모드에서는 에이전트(시스템, 클러스터, Fleet 등)가 `cacerts` 설정의 CABundle로 서명된 인증서를 사용하는 Rancher 설치만 신뢰합니다. 모드가 system-store이면 에이전트는 운영 체제의 신뢰 저장소에 있는 CABundle로 서명된 모든 인증서를 신뢰합니다.
     k3s-based-upgrader-uninstall-concurrency: Rancher가 가져온 클러스터 또는 노드 드라이버 K3s 또는 RKE2 클러스터에서 레거시 `rancher-k3s-upgrader` 또는 `rancher-rke2-upgrader` 앱을 동시에 제거할 수 있는 최대 클러스터 수를 정의합니다.
     system-agent-upgrader-install-concurrency: Rancher가 system-agent 업그레이드에 필요한 리소스를 동시에 설치할 수 있는 최대 클러스터 수를 정의합니다.
+    delete-machine-on-failure-after: 프로비저닝에 실패한 인프라 머신을 Rancher가 삭제하기까지의 시간(초)을 정의합니다. 실패한 머신의 자동 삭제를 비활성화하려면 0으로 설정하십시오.
     imported-cluster-version-management: 가져온 RKE2/K3s 클러스터와, RKE2/K3s 클러스터인 경우 로컬 클러스터의 버전 관리를 활성화합니다. 클러스터별 버전 관리 설정은 클러스터 수준에서 이 전역 설정을 재정의합니다. 클러스터 수준 버전 관리가 ‘system-default’로 설정된 기존 클러스터의 경우 이 플래그를 변경하면 다음 조정 시(기본적으로 5분마다 또는 클러스터가 편집될 때 중 먼저 도래하는 시점) 클러스터 에이전트가 다시 배포됩니다.
     imported-cluster-day2-ops-enabled: 가져온 RKE2/K3s 클러스터에서 2일 차 운영(etcd 스냅샷, 복원, 암호화 키 순환)을 기본적으로 활성화할지 제어합니다. 기본 구성을 사용하는 모든 클러스터에 영향을 주며, 클러스터 수준에서 재정의할 수 있습니다.
   warnings:
@@ -8951,6 +9636,9 @@ advancedSettings:
   editHelp:
     ui-banners: 이 설정은 3개의 루트 매개변수 <code>banner</code>, <code>showHeader</code>, <code>showFooter</code>를 포함하는 JSON 오브젝트를 사용합니다. <code>banner</code>는 <code>textColor</code>, <code>background</code>, <code>text</code>를 포함하는 오브젝트이며, <code>textColor</code>와 <code>background</code>는 유효한 CSS 색상 값입니다.
   enum:
+    kubeconfig-prefer-rancher-proxy:
+      'false': ACE(권한이 부여된 클러스터 엔드포인트)
+      'true': Rancher 프록시
     ui-default-landing:
       ember: 클러스터 관리자
       vue: 클러스터 탐색기
@@ -8969,6 +9657,15 @@ advancedSettings:
     agent-tls-mode:
       strict: 엄격
       system-store: 시스템 저장소
+    ui-appco-enabled:
+      'true': 참
+      'false': 거짓
+      none: 없음(기본값)
+  enumDescription:
+    ui-appco-enabled:
+      'true': 항상 이 기능을 표시합니다.
+      'false': 항상 이 기능을 숨깁니다. Application Collection 레지스트리에 연결할 수 없는 에어갭 설치 환경에 유용합니다.
+      none: system-catalog 설정의 동작을 상속합니다. 카탈로그가 “bundled”(번들 차트만 제공)이면 기능이 숨겨지고, 그렇지 않으면 표시됩니다.
   provisioning:
     header: 클러스터 프로비저닝
 featureFlags:
@@ -8989,65 +9686,12 @@ featureFlags:
     wait: 잠시 시간이 걸릴 수 있습니다
 performance:
   label: UI 성능 설정
+  removedSettingsBanner: Rancher v2.16부터 ui-sql-cache 기능은 항상 활성화됩니다. 영향을 받는 성능 설정은 제거되었습니다
   settingName: 성능
-  deprecatedInactivitySetting: <i class="mr-5">"비활성 상태"</i> 설정은 이제 지원이 중단되었으며 대신 <i class="mr-5">auth-user-session-idle-ttl-minutes</i>&nbsp;<a href="{settingsPageUrl}">설정</a>을 사용합니다.
-  deprecatedForSSP: <i class="mr-5">"{setting}"</i> 설정은 이제 지원 중단되었으며 향후 릴리스에서 제거될 예정입니다.
-  incrementalLoad:
-    label: 증분 로딩
-    setting: 증분 로딩을 사용할 임계값을 구성할 수 있습니다.
-    description: 활성화하면 리소스가 더 빨리 표시되지만 전체 리소스를 불러오는 데 시간이 조금 더 걸릴 수 있습니다. 이 설정은 Kubernetes API에서 가져오는 리소스에만 적용됩니다
-    checkboxLabel: 증분 로딩 활성화
-    inputLabel: 리소스 임계값
-    incompatibleDescription: 증분 로딩은 네임스페이스/프로젝트 필터링 및 서버 측 페이지네이션과 호환되지 않습니다. 이 옵션을 활성화하면 해당 기능이 비활성화됩니다.
-  manualRefresh:
-    label: 수동 새로 고침
-    setting: 수동 새로 고침을 활성화할 임계값을 구성할 수 있습니다.
-    buttonTooltip: 목록 새로 고침
-    description: 활성화하면 목록 데이터가 자동으로 업데이트되지 않으며 사용자가 목록 보기를 직접 새로 고쳐야 합니다. 이 설정은 Kubernetes API에서 가져오는 리소스에만 적용됩니다
-    checkboxLabel: 목록 데이터 수동 새로 고침 활성화
-    inputLabel: 리소스 임계값
-    incompatibleDescription: 수동 새로 고침은 네임스페이스/프로젝트 필터링 및 서버 측 페이지네이션과 호환되지 않습니다. 이 옵션을 활성화하면 해당 기능이 비활성화됩니다.
   websocketNotification:
     label: 웹소켓 알림
     description: 선택하면 UI에서 연결 끊김을 감지해도 웹소켓 알림이 표시되지 않습니다.
     checkboxLabel: 웹소켓 알림 비활성화
-  gc:
-    label: 리소스 가비지 수집
-    description: UI는 Kubernetes 리소스를 다시 가져오지 않도록 로컬에 캐시합니다. 경우에 따라 브라우저에 많은 양의 데이터가 저장될 수 있습니다. 이 설정을 활성화하면 캐시된 리소스를 주기적으로 제거합니다.
-    checkboxLabel: 가비지 수집 활성화
-    whenRun:
-      description: 가비지 수집 실행 시점 변경
-      intervalCheckBox:
-        label: 가비지 수집을 주기적으로 실행
-      interval:
-        inputLabel: 실행 주기
-      route:
-        description: 페이지 변경 시 가비지 수집 실행
-        inputLabel: 페이지 변경
-    howRun:
-      description: 가비지 수집 실행 방식 변경
-      age:
-        description: 이 기간 내에 액세스되지 않은 리소스 유형만 가비지 수집 대상으로 고려됩니다.
-        inputLabel: 리소스 경과 시간
-      count:
-        description: 리소스 유형별 리소스 수가 이 값을 초과해야 가비지 수집 대상으로 고려됩니다.
-        inputLabel: 리소스 수
-  nsFiltering:
-    label: 네임스페이스 / 프로젝트 필터링 필수
-    description: 사용자가 네임스페이스 및/또는 프로젝트를 선택하도록 요구합니다. 이렇게 하면 목록을 볼 때 가져오는 리소스 수가 제한되므로 리소스가 많은 시스템에서 UI 응답성을 높이는 데 도움이 됩니다.
-    checkboxLabel: 필수 네임스페이스 / 프로젝트 필터링 활성화
-    incompatibleDescription: 필수 네임스페이스 / 프로젝트 필터링은 수동 새로 고침 및 증분 로딩과 호환되지 않습니다. 이 옵션을 활성화하면 해당 기능이 비활성화됩니다.
-  advancedWorker:
-    label: 웹소켓 웹 워커
-    description: UI로 푸시되는 리소스 업데이트는 웹소켓을 통해 전달되며 UI 스레드에서 처리됩니다. 이 옵션을 활성화하면 클러스터 웹소켓 업데이트를 별도 스레드의 웹 워커에서 처리합니다. 리소스가 자주 변경되는 시스템에서 UI 응답성을 높이는 데 도움이 됩니다.
-    checkboxLabel: 고급 웹소켓 웹 워커 활성화
-  inactivity:
-    title: 비활성 상태
-    checkboxLabel: 비활성 세션 만료 활성화
-    inputLabel: 비활성 시간 제한(분)
-    information: 자동 로그아웃 동작을 변경하려면 설정 페이지에서 권한 부여 및/또는 세션 토큰 시간 제한 값(<code>auth-user-session-ttl-minutes</code> 및 <code>auth-token-max-ttl-minutes</code>)을 편집하십시오.
-    description: 활성화하면 사용자가 지정된 시간 제한을 초과하여 비활성 상태일 때 UI가 더 이상 페이지 콘텐츠를 새로 고치지 않으며, 계속하려면 페이지를 다시 로드해야 합니다.
-    authUserTTL: 이 시간 제한은 사용자 세션 시간 제한 auth-user-session-ttl-minutes(현재 {current}분)보다 클 수 없습니다.
   serverPagination:
     label: 서버 측 페이지네이션
     description: 기본적으로 목록은 모든 리소스를 가져와 브라우저에서 로컬로 페이지네이션합니다(정렬 및 필터 설정에 따라 페이지를 생성). 서버 측 페이지네이션은 이 작업을 브라우저에서 서버로 옮깁니다. 이렇게 하면 특히 리소스가 많은 시스템에서 UI 성능이 향상됩니다.
@@ -9098,6 +9742,7 @@ branding:
   directoryName: 브랜드 자산 디렉터리 이름
   logos:
     home: 제품 메인 페이지
+    logoLabel: Rancher 로고
     label: 로고
     tip: '최상위 탐색 헤더의 Rancher 로고를 대체할 로고를 업로드하십시오. 이미지 높이는 21픽셀, 최대 너비는 200픽셀이어야 합니다. 최대 파일 크기는 20KB입니다. 허용되는 형식: JPEG, PNG, SVG.'
     lightPreview: 라이트 테마 미리 보기
@@ -9162,6 +9807,8 @@ resourceQuota:
   helpText: 네임스페이스 전체가 사용할 수 있는 리소스의 양을 구성합니다.
   helpTextDetail: 네임스페이스 전체가 사용할 수 있는 리소스의 양입니다.
   helpTextHarvester: VM은 추가 메모리 오버헤드를 예약해야 합니다.
+  invalidAnnotation: 이 네임스페이스의 {annotation} 어노테이션 형식이 잘못되어 리소스 쿼터를 읽을 수 없습니다. 저장하면 아래 제한으로 대체됩니다.
+  invalidAnnotationDetail: 이 네임스페이스의 {annotation} 어노테이션 형식이 잘못되었습니다. 리소스 쿼터를 읽을 수 없으므로 제한이 표시되지 않습니다.
   custom: 사용자 지정
   resourceIdentifier:
     placeholder: '예: configmaps'
@@ -9426,6 +10073,7 @@ component:
           rows:
             services: 서비스
             ingresses: 인그레스
+            httpRoutes: HTTPRoute
             referredToBy: 참조하는 리소스
             refersTo: 참조 대상
         podsCard:
@@ -9440,6 +10088,15 @@ component:
           rows:
             conditions: 컨디션
             events: 이벤트
+        statusBreakdownCard:
+          ariaLabel:
+            count: '{label} {count}개, {color}'
+          color:
+            error: 오류
+            warning: 경고
+            info: 정보
+            success: 성공
+            disabled: 비활성화됨
         extrasCard:
           title: 추가 항목
           message: Rancher 환경을 더욱 풍부하게 하려면 추가 <extensionsLink>확장 프로그램</extensionsLink> 및/또는 <clusterToolsLink>클러스터 도구</clusterToolsLink>를 설치해 보십시오.
@@ -9483,9 +10140,28 @@ component:
         namespace: 네임스페이스
         project: 프로젝트
         type: 유형
+        ready: 준비됨
+        restarts: 재시작 횟수
+        podRestarts: 파드 재시작 횟수
+        endpoints: 엔드포인트
+        podIp: 파드 IP
+        workload: 워크로드
+        node: 노드
+        loadError: 이 리소스의 세부 정보를 불러올 수 없습니다
+        externalIp: 외부 IP
+        internalIp: 내부 IP
+        version: 버전
+        os: OS
+        cpu: CPU
+        memory: 메모리
+        pods: 파드
         ariaLabel:
           showDetails: '{ name }(이)라는 { resource }의 리소스 정보 표시'
           actionMenu: 리소스 작업 - { resource }
+          loading: 리소스 정보를 불러오는 중
+          loadingUsage: 사용량을 불러오는 중
+  resourceStatusWidget:
+    loadError: 상태를 불러올 수 없습니다
   cron:
     expressionEditor:
       label:
@@ -9554,6 +10230,8 @@ component:
         weekdaysAt0830: 월요일부터 금요일까지, 오전 08:00부터 1시간마다 30분에
         marchToMayHourly: 3월, 4월, 5월에만 매시간
         every4Hours9to17: 오전 09:00부터 오후 05:00까지 4시간마다 정각에
+  rcSection:
+    invalidFields: 이 섹션의 일부 필드가 유효하지 않습니다
 autoscaler:
   card:
     title: 오토스케일러
