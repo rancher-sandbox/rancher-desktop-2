@@ -104,6 +104,9 @@ func run(ctx context.Context, log io.Writer, manifestPath, destDir, cacheDir, go
 		if err != nil {
 			return fmt.Errorf("%s: %w", manifestPath, err)
 		}
+		if dep == nil {
+			continue
+		}
 		destPath := filepath.Join(destDir, dep.Asset.Filename)
 		if src, ok := staged[name]; ok {
 			// Nothing verifies these bytes: the manifest's checksum belongs to
@@ -116,7 +119,7 @@ func run(ctx context.Context, log io.Writer, manifestPath, destDir, cacheDir, go
 			}
 			continue
 		}
-		if err := stager.Stage(ctx, dep, destPath); err != nil {
+		if err := stager.Stage(ctx, *dep, destPath); err != nil {
 			return err
 		}
 	}
