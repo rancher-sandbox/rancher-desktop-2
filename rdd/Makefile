@@ -42,6 +42,9 @@ LDFLAGS := \
 	-X github.com/lima-vm/lima/v2/pkg/version.Version=$(LIMA_VERSION) \
 	-s -w
 
+# Support for vendoring: if vendoring is enabled, this is set to `./vendor/`.
+VENDOR_PREFIX := $(if $(filter -mod=vendor,$(GOFLAGS)),./vendor/,)
+
 TAGS := sqlite_omit_load_extension
 # CGO_CFLAGS is part of every cgo package's build cache key, so bin/rdd, test
 # and lint-rdd all pass the same value. A target that left the flags out would
@@ -158,7 +161,7 @@ $(GUESTAGENT_BINARY): go.mod go.sum
 	WSLENV=${WSLENV}:CGO_ENABLED:GOOS:GOARCH \
 	CGO_ENABLED=0 GOOS=linux GOARCH=$(TARGET_ARCH) \
 	go$(EXE) build -ldflags="-s -w" -o $@ \
-		github.com/lima-vm/lima/v2/cmd/lima-guestagent
+		$(VENDOR_PREFIX)github.com/lima-vm/lima/v2/cmd/lima-guestagent
 
 $(GUESTAGENT_GZ): $(GUESTAGENT_BINARY)
 	gzip --to-stdout $< > $@

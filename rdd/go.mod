@@ -583,6 +583,7 @@ exclude github.com/kcp-dev/kcp/sdk v0.0.0-00010101000000-000000000000
 tool (
 	github.com/containerd/ltag
 	github.com/golangci/golangci-lint/v2/cmd/golangci-lint
+	github.com/lima-vm/lima/v2/cmd/lima-guestagent
 	mvdan.cc/sh/v3/cmd/shfmt
 	sigs.k8s.io/controller-tools/cmd/controller-gen
 )
