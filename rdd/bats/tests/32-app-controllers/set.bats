@@ -12,7 +12,7 @@ load '../../helpers/load'
 # accepted: this suite runs with only the app controller (no lima,
 # no engine), so the App reconciler fails to start and Settled is
 # never written. The real wait semantics are covered by
-# engine-docker.bats.
+# 32-app-engines/engine-docker.bats.
 
 APP_NAME="app"
 

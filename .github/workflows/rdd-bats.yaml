@@ -64,12 +64,13 @@ jobs:
         - macos-15-intel
         - ubuntu-latest
         - windows-latest
-        # bats-app, bats-docker, and bats-nerdctl each run on their own runner
-        # so their VMs do not collide with bats-lima's on Windows (Lima
-        # hard-codes SSH port 22 per instance), and so each can grow
-        # independently of the rest of the suite.
+        # bats-app, bats-app-engines, bats-docker, and bats-nerdctl each run on
+        # their own runner so their VMs do not collide with bats-lima's on
+        # Windows (Lima hard-codes SSH port 22 per instance), and so each can
+        # grow independently of the rest of the suite.
         suite:
         - bats-app
+        - bats-app-engines
         - bats-lima
         - bats-docker
         - bats-nerdctl
@@ -78,8 +79,8 @@ jobs:
     # they start faster (and are cheaper).
     runs-on: ${{ case(needs.check-paths.outputs.should-run == 'true', matrix.runs-on, 'ubuntu-latest') }}
     # Cap the job so a wedged setup or build step fails in 2h instead of
-    # inheriting GitHub's 6h default. The slowest real job (macos bats-app) runs
-    # ~90m, so 120m leaves margin.
+    # inheriting GitHub's 6h default. Every suite finishes well within 2h
+    # unless something hangs.
     timeout-minutes: 120
     steps:
     - name: "Linux: Install prerequisites"
@@ -283,11 +284,11 @@ jobs:
       shell: bash
       run: |
         case "${{ matrix.suite }}" in
-          bats-app|bats-lima|bats-docker|bats-nerdctl)
+          bats-app|bats-app-engines|bats-lima|bats-docker|bats-nerdctl)
             echo "BATS_TARGET=${{ matrix.suite }}" >> "$GITHUB_ENV"
             ;;
           bats-others)
-            echo "BATS_EXCLUDES=bats-app bats-lima bats-docker" >> "$GITHUB_ENV"
+            echo "BATS_EXCLUDES=bats-app bats-app-engines bats-lima bats-docker" >> "$GITHUB_ENV"
             echo "BATS_TARGET=bats-all" >> "$GITHUB_ENV"
             ;;
           *)
