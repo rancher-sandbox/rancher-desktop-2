@@ -12,14 +12,15 @@ EXE := $(if $(shell sh -c 'command -v winver.exe'),.exe,)
 KUBE_VERSION := $(shell go$(EXE) list -m -f '{{.Version}}' 'k8s.io/kubernetes')
 KUBE_MAJOR_VERSION := $(shell echo $(KUBE_VERSION) | sed 's/v\([0-9]*\).*/\1/')
 KUBE_MINOR_VERSION := $(shell echo $(KUBE_VERSION) | sed "s/v[0-9]*\.\([0-9]*\).*/\1/")
-GIT_COMMIT := $(shell git$(EXE) rev-parse --short HEAD || echo 'local')
-GIT_DIRTY := $(shell git$(EXE) diff --quiet && echo 'clean' || echo 'dirty')
-GIT_VERSION := $(KUBE_VERSION)+rdd-$(shell git$(EXE) describe --tags --match='v*' --abbrev=14 "$(GIT_COMMIT)^{commit}" 2>/dev/null || echo v0.0.0-$(GIT_COMMIT))
-RDD_VERSION := $(shell git$(EXE) describe --match 'v[0-9]*' --dirty='.m' --always --tags)
+GIT_COMMIT ?= $(shell git$(EXE) rev-parse --short HEAD || echo 'local')
+GIT_DIRTY ?= $(shell git$(EXE) diff --quiet && echo 'clean' || echo 'dirty')
+GIT_VERSION ?= $(KUBE_VERSION)+rdd-$(shell git$(EXE) describe --tags --match='v*' --abbrev=14 "$(GIT_COMMIT)^{commit}" 2>/dev/null || echo v0.0.0-$(GIT_COMMIT))
+RDD_VERSION ?= $(shell git$(EXE) describe --match 'v[0-9]*' --dirty='.m' --always --tags)
 RDD_VERSION_TRIMMED := $(RDD_VERSION:v%=%)
 # A replace (a Lima fork) has its own version; a directory replace does not.
 LIMA_VERSION := $(shell go$(EXE) list -m -f '{{with .Replace}}{{or .Version $$.Version}}{{else}}{{.Version}}{{end}}' 'github.com/lima-vm/lima/v2')
-BUILD_DATE := $(shell date -u +'%Y-%m-%dT%H:%M:%SZ')
+# SOURCE_DATE_EPOCH is currently only supported on Linux (GNU date).
+BUILD_DATE := $(shell date -u $(if $(SOURCE_DATE_EPOCH),--date=@${SOURCE_DATE_EPOCH}) +'%Y-%m-%dT%H:%M:%SZ')
 PACKAGE := github.com/rancher-sandbox/rancher-desktop-daemon
 LDFLAGS := \
 	-X k8s.io/client-go/pkg/version.gitCommit=${GIT_COMMIT} \
@@ -106,7 +107,8 @@ OVERLAY_TOOL_SOURCES := $(filter-out %_test.go, \
 # produces the same tarball. The raw image still differs on every build,
 # because go-diskfs sets the ctime of each inode it creates to the current time
 # and its Chtimes leaves ctime alone.
-OVERLAY_MTIME := $(shell git$(EXE) log -1 --format=%ct 2>/dev/null || echo 0)
+OVERLAY_MTIME := $(if $(SOURCE_DATE_EPOCH),$(SOURCE_DATE_EPOCH),\
+	$(shell git$(EXE) log -1 --format=%ct 2>/dev/null || echo 0))
 
 # Compressing the overlaid image dominates this build, and the image size
 # matters only for a build we ship, so the default trades bytes for time. The
