@@ -115,7 +115,7 @@ func (r *LimaVMReconciler) runWatcher(ctx context.Context, name, namespace, inst
 				logger.Info("Ignoring port-forward event", "error", err, "type", pf.Type,
 					"protocol", pf.Protocol, "guestAddr", pf.GuestAddr, "hostAddr", pf.HostAddr)
 			} else if changed {
-				r.enqueueReconcile(name, namespace)
+				r.enqueueReconcile(ctx, name, namespace)
 			}
 		}
 
@@ -127,14 +127,14 @@ func (r *LimaVMReconciler) runWatcher(ctx context.Context, name, namespace, inst
 		if ev.Status.Exiting {
 			logger.Info("Hostagent exiting")
 			state.phase = phaseStopped
-			r.enqueueReconcile(name, namespace)
+			r.enqueueReconcile(ctx, name, namespace)
 			return true // stop watching
 		}
 		if ev.Status.Running {
 			if state.phase != phaseRunning {
 				logger.Info("Hostagent running")
 				state.phase = phaseRunning
-				r.enqueueReconcile(name, namespace)
+				r.enqueueReconcile(ctx, name, namespace)
 			}
 			return false
 		}
@@ -142,7 +142,7 @@ func (r *LimaVMReconciler) runWatcher(ctx context.Context, name, namespace, inst
 			if state.phase != phaseStarting {
 				logger.Info("Hostagent starting", "sshLocalPort", ev.Status.SSHLocalPort)
 				state.phase = phaseStarting
-				r.enqueueReconcile(name, namespace)
+				r.enqueueReconcile(ctx, name, namespace)
 			}
 		}
 		return false
@@ -155,12 +155,15 @@ func (r *LimaVMReconciler) runWatcher(ctx context.Context, name, namespace, inst
 		}
 	}
 
-	// Ensure phase is Stopped after Watch returns, regardless of reason.
+	// Ensure phase is Stopped after Watch returns, regardless of reason. The
+	// enqueue below takes ctx, not waitCtx. Process exit cancels waitCtx, and
+	// this enqueue reports that exit, so with waitCtx it could give up without
+	// sending.
 	state.mu.Lock()
 	if state.phase != phaseStopped {
 		state.phase = phaseStopped
 		state.mu.Unlock()
-		r.enqueueReconcile(name, namespace)
+		r.enqueueReconcile(ctx, name, namespace)
 	} else {
 		state.mu.Unlock()
 	}
@@ -343,14 +346,17 @@ func (r *LimaVMReconciler) signalHostagent(name string) bool {
 }
 
 // enqueueReconcile sends a GenericEvent to trigger a reconcile for the named VM.
-func (r *LimaVMReconciler) enqueueReconcile(name, namespace string) {
+// All LimaVMs share reconcileChan, so when the channel is full, the pending
+// event may be for another VM. Dropping this event could then lose this VM's
+// reconcile, so the send waits for room. It gives up when ctx is cancelled,
+// because the controller stops reading the channel once the manager stops.
+func (r *LimaVMReconciler) enqueueReconcile(ctx context.Context, name, namespace string) {
 	vm := &v1alpha1.LimaVM{}
 	vm.Name = name
 	vm.Namespace = namespace
 
 	select {
 	case r.reconcileChan <- event.TypedGenericEvent[*v1alpha1.LimaVM]{Object: vm}:
-	default:
-		// Channel full; a reconcile is already pending.
+	case <-ctx.Done():
 	}
 }

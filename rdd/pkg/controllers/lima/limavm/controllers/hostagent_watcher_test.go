@@ -5,13 +5,61 @@
 package controllers
 
 import (
+	"context"
 	"testing"
+	"time"
 
 	hostagentevents "github.com/lima-vm/lima/v2/pkg/hostagent/events"
 	"gotest.tools/v3/assert"
 
+	"sigs.k8s.io/controller-runtime/pkg/event"
+
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/lima/v1alpha1"
 )
+
+func TestEnqueueReconcileKeepsEveryVM(t *testing.T) {
+	r := &LimaVMReconciler{reconcileChan: make(chan event.TypedGenericEvent[*v1alpha1.LimaVM], 1)}
+	// The first event fills the channel, so the send for VM b has to wait for a
+	// receive instead of dropping b's event.
+	r.enqueueReconcile(t.Context(), "a", "ns")
+	sent := make(chan struct{})
+	go func() {
+		r.enqueueReconcile(t.Context(), "b", "ns")
+		close(sent)
+	}()
+	select {
+	case <-sent:
+		assert.Assert(t, false, "enqueueReconcile returned while the channel was full")
+	case <-time.After(100 * time.Millisecond):
+	}
+	var names []string
+	for range 2 {
+		select {
+		case ev := <-r.reconcileChan:
+			names = append(names, ev.Object.Name)
+		case <-time.After(5 * time.Second):
+			assert.Assert(t, false, "timed out after receiving %v", names)
+		}
+	}
+	assert.DeepEqual(t, names, []string{"a", "b"})
+}
+
+func TestEnqueueReconcileReturnsOnCancel(t *testing.T) {
+	r := &LimaVMReconciler{reconcileChan: make(chan event.TypedGenericEvent[*v1alpha1.LimaVM], 1)}
+	r.enqueueReconcile(t.Context(), "a", "ns")
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	sent := make(chan struct{})
+	go func() {
+		r.enqueueReconcile(ctx, "b", "ns")
+		close(sent)
+	}()
+	select {
+	case <-sent:
+	case <-time.After(5 * time.Second):
+		assert.Assert(t, false, "enqueueReconcile blocked after its context was cancelled")
+	}
+}
 
 func TestApplyPortForwardEvent(t *testing.T) {
 	forwarding := func(protocol, guestAddr, hostAddr string) *hostagentevents.PortForwardEvent {
