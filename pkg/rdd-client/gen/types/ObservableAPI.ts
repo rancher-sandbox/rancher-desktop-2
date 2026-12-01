@@ -76,6 +76,7 @@ import { IoRancherdesktopLimaV1alpha1LimaVMList } from '../models/IoRancherdeskt
 import { IoRancherdesktopLimaV1alpha1LimaVMSpec } from '../models/IoRancherdesktopLimaV1alpha1LimaVMSpec';
 import { IoRancherdesktopLimaV1alpha1LimaVMSpecTemplateRef } from '../models/IoRancherdesktopLimaV1alpha1LimaVMSpecTemplateRef';
 import { IoRancherdesktopLimaV1alpha1LimaVMStatus } from '../models/IoRancherdesktopLimaV1alpha1LimaVMStatus';
+import { IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner } from '../models/IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner';
 import { IoRancherdesktopRddV1alpha1ConfigMapReplicaSet } from '../models/IoRancherdesktopRddV1alpha1ConfigMapReplicaSet';
 import { IoRancherdesktopRddV1alpha1ConfigMapReplicaSetList } from '../models/IoRancherdesktopRddV1alpha1ConfigMapReplicaSetList';
 import { IoRancherdesktopRddV1alpha1ConfigMapReplicaSetSpec } from '../models/IoRancherdesktopRddV1alpha1ConfigMapReplicaSetSpec';

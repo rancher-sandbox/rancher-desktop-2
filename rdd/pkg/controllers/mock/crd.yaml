@@ -2281,6 +2281,45 @@ spec:
                   When this differs from the ConfigMap's current resourceVersion, the
                   reconciler checks for template changes.
                 type: string
+              portForwards:
+                description: |-
+                  portForwards lists the guest ports forwarded to the host, sorted by host
+                  port. It is empty while the instance is neither starting nor running.
+                items:
+                  description: PortForward describes a guest port forwarded to the
+                    host.
+                  properties:
+                    guestIP:
+                      description: guestIP is the address of the guest's listener.
+                      type: string
+                    guestPort:
+                      description: guestPort is the port of the guest's listener.
+                      format: int32
+                      type: integer
+                    hostIP:
+                      description: hostIP is the address of the hostagent's listener
+                        on the host.
+                      type: string
+                    hostPort:
+                      description: hostPort is the port of the hostagent's listener
+                        on the host.
+                      format: int32
+                      type: integer
+                    protocol:
+                      description: protocol is tcp or udp.
+                      enum:
+                      - tcp
+                      - udp
+                      type: string
+                  required:
+                  - guestIP
+                  - guestPort
+                  - hostIP
+                  - hostPort
+                  - protocol
+                  type: object
+                type: array
+                x-kubernetes-list-type: atomic
               restartCount:
                 description: |-
                   restartCount tracks how many times the instance has reached the Running state.

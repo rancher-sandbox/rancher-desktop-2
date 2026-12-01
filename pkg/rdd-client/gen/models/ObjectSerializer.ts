@@ -71,6 +71,7 @@ export * from '../models/IoRancherdesktopLimaV1alpha1LimaVMList';
 export * from '../models/IoRancherdesktopLimaV1alpha1LimaVMSpec';
 export * from '../models/IoRancherdesktopLimaV1alpha1LimaVMSpecTemplateRef';
 export * from '../models/IoRancherdesktopLimaV1alpha1LimaVMStatus';
+export * from '../models/IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner';
 export * from '../models/IoRancherdesktopRddV1alpha1ConfigMapReplicaSet';
 export * from '../models/IoRancherdesktopRddV1alpha1ConfigMapReplicaSetList';
 export * from '../models/IoRancherdesktopRddV1alpha1ConfigMapReplicaSetSpec';
@@ -288,6 +289,7 @@ import { IoRancherdesktopLimaV1alpha1LimaVMList } from '../models/IoRancherdeskt
 import { IoRancherdesktopLimaV1alpha1LimaVMSpec } from '../models/IoRancherdesktopLimaV1alpha1LimaVMSpec';
 import { IoRancherdesktopLimaV1alpha1LimaVMSpecTemplateRef } from '../models/IoRancherdesktopLimaV1alpha1LimaVMSpecTemplateRef';
 import { IoRancherdesktopLimaV1alpha1LimaVMStatus } from '../models/IoRancherdesktopLimaV1alpha1LimaVMStatus';
+import { IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner    , IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInnerProtocolEnum   } from '../models/IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner';
 import { IoRancherdesktopRddV1alpha1ConfigMapReplicaSet } from '../models/IoRancherdesktopRddV1alpha1ConfigMapReplicaSet';
 import { IoRancherdesktopRddV1alpha1ConfigMapReplicaSetList } from '../models/IoRancherdesktopRddV1alpha1ConfigMapReplicaSetList';
 import { IoRancherdesktopRddV1alpha1ConfigMapReplicaSetSpec } from '../models/IoRancherdesktopRddV1alpha1ConfigMapReplicaSetSpec';
@@ -452,6 +454,7 @@ let enumsMap: Set<string> = new Set<string>([
     "IoRancherdesktopContainersV1alpha1ContainerStatusStatusEnum",
     "IoRancherdesktopContainersV1alpha1ContainerStatusLastActionActionEnum",
     "IoRancherdesktopContainersV1alpha1ContainerStatusLastActionStateEnum",
+    "IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInnerProtocolEnum",
     "V1MatchResourcesMatchPolicyEnum",
     "V1MutatingAdmissionPolicySpecFailurePolicyEnum",
     "V1MutatingAdmissionPolicySpecReinvocationPolicyEnum",
@@ -550,6 +553,7 @@ let typeMap: {[index: string]: any} = {
     "IoRancherdesktopLimaV1alpha1LimaVMSpec": IoRancherdesktopLimaV1alpha1LimaVMSpec,
     "IoRancherdesktopLimaV1alpha1LimaVMSpecTemplateRef": IoRancherdesktopLimaV1alpha1LimaVMSpecTemplateRef,
     "IoRancherdesktopLimaV1alpha1LimaVMStatus": IoRancherdesktopLimaV1alpha1LimaVMStatus,
+    "IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner": IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner,
     "IoRancherdesktopRddV1alpha1ConfigMapReplicaSet": IoRancherdesktopRddV1alpha1ConfigMapReplicaSet,
     "IoRancherdesktopRddV1alpha1ConfigMapReplicaSetList": IoRancherdesktopRddV1alpha1ConfigMapReplicaSetList,
     "IoRancherdesktopRddV1alpha1ConfigMapReplicaSetSpec": IoRancherdesktopRddV1alpha1ConfigMapReplicaSetSpec,

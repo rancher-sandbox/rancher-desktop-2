@@ -310,6 +310,36 @@ assert_single_mirror() { # <image-id> <expected-tag>
     docker rm --force test-connect
 }
 
+# --- Port forwards ---
+
+assert_port_forwarded() { # host-port
+    run -0 rdd ctl get limavm "${VM_NAME}" --namespace="${RDD_NAMESPACE}" \
+        --output=jsonpath='{range .status.portForwards[*]}{.protocol}/{.hostIP}:{.hostPort}{"\n"}{end}'
+    assert_line "tcp/0.0.0.0:$1"
+}
+
+assert_no_port_forwards() {
+    run -0 rdd ctl get limavm "${VM_NAME}" --namespace="${RDD_NAMESPACE}" \
+        --output=jsonpath='{.status.portForwards}'
+    refute_output
+}
+
+@test "published container port appears in LimaVM portForwards" {
+    skip_on_windows "host-switch forwards container ports on Windows (#1406)"
+    docker run --detach --name rdd-port-forward --publish 80 busybox sleep inf
+    run -0 docker port rdd-port-forward 80/tcp
+    port=${lines[0]##*:}
+    try assert_port_forwarded "${port}"
+}
+
+@test "removing the container drops its port from LimaVM portForwards" {
+    skip_on_windows "host-switch forwards container ports on Windows (#1406)"
+    run -0 docker port rdd-port-forward 80/tcp
+    port=${lines[0]##*:}
+    docker rm --force rdd-port-forward
+    try --until-fail assert_port_forwarded "${port}"
+}
+
 # --- Container logs ---
 
 @test "docker logs for container with tty" {
@@ -742,6 +772,14 @@ EOF
 
 # --- Cleanup on shutdown ---
 
+@test "published container port appears in LimaVM portForwards before the VM stops" {
+    skip_on_windows "host-switch forwards container ports on Windows (#1406)"
+    # "stopping VM clears LimaVM portForwards" below needs an entry to clear.
+    docker run --detach --name rdd-port-forward-stop --publish 80 busybox sleep inf
+    run -0 docker port rdd-port-forward-stop 80/tcp
+    try assert_port_forwarded "${lines[0]##*:}"
+}
+
 @test "stopping VM removes all mirror resources" {
     # Make sure we have at least one resource to verify cleanup.
     rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" \
@@ -757,6 +795,11 @@ EOF
     refute_output
     run -0 rdd ctl get ContainerNamespaces --namespace="${RDD_NAMESPACE}" --output=name
     refute_output
+}
+
+@test "stopping VM clears LimaVM portForwards" {
+    skip_on_windows "host-switch forwards container ports on Windows (#1406)"
+    try assert_no_port_forwards
 }
 
 @test "rdd set running=false returns promptly when already stopped" {
@@ -776,6 +819,12 @@ EOF
     rdd set running=true
     rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" \
         ContainerNamespace/moby --timeout=10s
+}
+
+@test "cleanup from LimaVM portForwards stop test" {
+    if ! is_windows; then
+        docker rm --force rdd-port-forward-stop || true
+    fi
 }
 
 @test "deleting ContainerNamespace/moby completes without a finalizer hang" {

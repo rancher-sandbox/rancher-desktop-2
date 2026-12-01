@@ -11,6 +11,7 @@
  */
 
 import { IoRancherdesktopAppV1alpha1AppStatusConditionsInner } from '../models/IoRancherdesktopAppV1alpha1AppStatusConditionsInner';
+import { IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner } from '../models/IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner';
 import { HttpFile } from '../http/http';
 
 /**
@@ -25,6 +26,10 @@ export class IoRancherdesktopLimaV1alpha1LimaVMStatus {
     * observedTemplateResourceVersion tracks the resourceVersion of the template ConfigMap last applied to the instance. For stopped instances, this is updated after writing lima.yaml to disk. For running instances, it is deferred until the restart completes. When this differs from the ConfigMap\'s current resourceVersion, the reconciler checks for template changes.
     */
     'observedTemplateResourceVersion'?: string;
+    /**
+    * portForwards lists the guest ports forwarded to the host, sorted by host port. It is empty while the instance is neither starting nor running.
+    */
+    'portForwards'?: Array<IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner>;
     /**
     * restartCount tracks how many times the instance has reached the Running state. Incremented each time the controller sets Running=True/Started.
     */
@@ -53,6 +58,12 @@ export class IoRancherdesktopLimaV1alpha1LimaVMStatus {
             "name": "observedTemplateResourceVersion",
             "baseName": "observedTemplateResourceVersion",
             "type": "string",
+            "format": ""
+        },
+        {
+            "name": "portForwards",
+            "baseName": "portForwards",
+            "type": "Array<IoRancherdesktopLimaV1alpha1LimaVMStatusPortForwardsInner>",
             "format": ""
         },
         {

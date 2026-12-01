@@ -5,9 +5,14 @@
 package controllers
 
 import (
+	"cmp"
 	"context"
+	"fmt"
+	"net"
 	"os/exec"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"sync"
 	"time"
 
@@ -31,14 +36,16 @@ const (
 	phaseStopped  instancePhase = "Stopped"
 )
 
-// instanceState tracks the watcher goroutine and its observed phase for one VM.
+// instanceState tracks the watcher goroutine for one VM, with its observed phase
+// and port forwards.
 type instanceState struct {
-	mu         sync.RWMutex
-	phase      instancePhase
-	cancel     context.CancelFunc // cancels the watcher goroutine
-	done       chan struct{}      // closed when the watcher goroutine exits
-	procExited chan struct{}      // closed when haCmd.Wait() returns (process dead)
-	cmd        *exec.Cmd          // hostagent process, for graceful shutdown
+	mu           sync.RWMutex
+	phase        instancePhase
+	portForwards map[v1alpha1.PortForward]struct{} // active forwards from the hostagent's events
+	cancel       context.CancelFunc                // cancels the watcher goroutine
+	done         chan struct{}                     // closed when the watcher goroutine exits
+	procExited   chan struct{}                     // closed when haCmd.Wait() returns (process dead)
+	cmd          *exec.Cmd                         // hostagent process, for graceful shutdown
 }
 
 // startWatcher launches a goroutine that tails the hostagent event stream and
@@ -51,11 +58,12 @@ func (r *LimaVMReconciler) startWatcher(ctx context.Context, name, namespace str
 	watchCtx, watchCancel := context.WithCancel(ctx)
 
 	state := &instanceState{
-		phase:      phaseStarting,
-		cancel:     watchCancel,
-		done:       make(chan struct{}),
-		procExited: make(chan struct{}),
-		cmd:        haCmd,
+		phase:        phaseStarting,
+		portForwards: map[v1alpha1.PortForward]struct{}{},
+		cancel:       watchCancel,
+		done:         make(chan struct{}),
+		procExited:   make(chan struct{}),
+		cmd:          haCmd,
 	}
 
 	r.instanceStatesMu.Lock()
@@ -98,6 +106,19 @@ func (r *LimaVMReconciler) runWatcher(ctx context.Context, name, namespace, inst
 		state.mu.Lock()
 		defer state.mu.Unlock()
 
+		// Apply port-forward events before the checks below. Lima copies its
+		// current status into each port-forward event, so after boot the event
+		// also has Running set, and the Running branch returns early.
+		if pf := eventPortForward(ev); pf != nil {
+			changed, err := state.applyPortForwardEvent(pf)
+			if err != nil {
+				logger.Info("Ignoring port-forward event", "error", err, "type", pf.Type,
+					"protocol", pf.Protocol, "guestAddr", pf.GuestAddr, "hostAddr", pf.HostAddr)
+			} else if changed {
+				r.enqueueReconcile(ctx, name, namespace)
+			}
+		}
+
 		// Note: ev.Status.Degraded is intentionally not handled here.
 		// Lima's hostagent does not currently emit Degraded events, so there
 		// is nothing to act on. If Lima adds Degraded support in the future,
@@ -106,14 +127,14 @@ func (r *LimaVMReconciler) runWatcher(ctx context.Context, name, namespace, inst
 		if ev.Status.Exiting {
 			logger.Info("Hostagent exiting")
 			state.phase = phaseStopped
-			r.enqueueReconcile(name, namespace)
+			r.enqueueReconcile(ctx, name, namespace)
 			return true // stop watching
 		}
 		if ev.Status.Running {
 			if state.phase != phaseRunning {
 				logger.Info("Hostagent running")
 				state.phase = phaseRunning
-				r.enqueueReconcile(name, namespace)
+				r.enqueueReconcile(ctx, name, namespace)
 			}
 			return false
 		}
@@ -121,7 +142,7 @@ func (r *LimaVMReconciler) runWatcher(ctx context.Context, name, namespace, inst
 			if state.phase != phaseStarting {
 				logger.Info("Hostagent starting", "sshLocalPort", ev.Status.SSHLocalPort)
 				state.phase = phaseStarting
-				r.enqueueReconcile(name, namespace)
+				r.enqueueReconcile(ctx, name, namespace)
 			}
 		}
 		return false
@@ -134,12 +155,15 @@ func (r *LimaVMReconciler) runWatcher(ctx context.Context, name, namespace, inst
 		}
 	}
 
-	// Ensure phase is Stopped after Watch returns, regardless of reason.
+	// Ensure phase is Stopped after Watch returns, regardless of reason. The
+	// enqueue below takes ctx, not waitCtx. Process exit cancels waitCtx, and
+	// this enqueue reports that exit, so with waitCtx it could give up without
+	// sending.
 	state.mu.Lock()
 	if state.phase != phaseStopped {
 		state.phase = phaseStopped
 		state.mu.Unlock()
-		r.enqueueReconcile(name, namespace)
+		r.enqueueReconcile(ctx, name, namespace)
 	} else {
 		state.mu.Unlock()
 	}
@@ -177,6 +201,109 @@ func (r *LimaVMReconciler) getInstancePhase(name string) instancePhase {
 	state.mu.RLock()
 	defer state.mu.RUnlock()
 	return state.phase
+}
+
+// eventPortForward returns ev's port-forward entry, or nil if ev has none or
+// is a requirement-progress event. Lima copies its current status, including
+// the last port-forward entry, into each requirement-progress event, and can
+// write that copy to the event stream after a newer port-forward event.
+// Applying the copy would undo the newer event. Lima clears RequirementProgress
+// before it stores its status, so the event it emits for a port forward never
+// has it.
+func eventPortForward(ev hostagentevents.Event) *hostagentevents.PortForwardEvent {
+	if ev.Status.RequirementProgress != nil {
+		return nil
+	}
+	return ev.Status.PortForward
+}
+
+// applyPortForwardEvent updates the set of active forwards from one hostagent
+// event and reports whether the set changed. The caller must hold s.mu.
+func (s *instanceState) applyPortForwardEvent(ev *hostagentevents.PortForwardEvent) (bool, error) {
+	var add bool
+	switch ev.Type {
+	case hostagentevents.PortForwardEventForwarding:
+		add = true
+	case hostagentevents.PortForwardEventStopping, hostagentevents.PortForwardEventFailed:
+		add = false
+	default:
+		return false, nil
+	}
+	// The CRD enum allows only tcp and udp, and an entry with any other
+	// protocol would fail the whole status patch.
+	if ev.Protocol != "tcp" && ev.Protocol != "udp" {
+		return false, fmt.Errorf("unsupported protocol %q", ev.Protocol)
+	}
+	hostIP, hostPort, err := splitHostPort(ev.HostAddr)
+	if err != nil {
+		return false, fmt.Errorf("host address: %w", err)
+	}
+	guestIP, guestPort, err := splitHostPort(ev.GuestAddr)
+	if err != nil {
+		return false, fmt.Errorf("guest address: %w", err)
+	}
+	entry := v1alpha1.PortForward{
+		Protocol:  ev.Protocol,
+		HostIP:    hostIP,
+		HostPort:  hostPort,
+		GuestIP:   guestIP,
+		GuestPort: guestPort,
+	}
+	_, present := s.portForwards[entry]
+	if add == present {
+		return false, nil
+	}
+	if add {
+		s.portForwards[entry] = struct{}{}
+	} else {
+		delete(s.portForwards, entry)
+	}
+	return true, nil
+}
+
+// splitHostPort splits an address such as "[::]:5355" into its IP and port.
+func splitHostPort(addr string) (ip string, port int32, err error) {
+	ip, portStr, err := net.SplitHostPort(addr)
+	if err != nil {
+		return "", 0, err
+	}
+	n, err := strconv.ParseUint(portStr, 10, 16)
+	if err != nil {
+		return "", 0, fmt.Errorf("port in %q: %w", addr, err)
+	}
+	return ip, int32(n), nil
+}
+
+// getPortForwards returns the active forwards for a VM instance, sorted by host
+// port. Returns nil unless a watcher exists and the instance is starting or
+// running.
+func (r *LimaVMReconciler) getPortForwards(name string) []v1alpha1.PortForward {
+	r.instanceStatesMu.RLock()
+	state, ok := r.instanceStates[name]
+	r.instanceStatesMu.RUnlock()
+	if !ok {
+		return nil
+	}
+
+	state.mu.RLock()
+	defer state.mu.RUnlock()
+	if state.phase != phaseStarting && state.phase != phaseRunning {
+		return nil
+	}
+	var forwards []v1alpha1.PortForward
+	for pf := range state.portForwards {
+		forwards = append(forwards, pf)
+	}
+	slices.SortFunc(forwards, func(a, b v1alpha1.PortForward) int {
+		return cmp.Or(
+			cmp.Compare(a.HostPort, b.HostPort),
+			cmp.Compare(a.Protocol, b.Protocol),
+			cmp.Compare(a.HostIP, b.HostIP),
+			cmp.Compare(a.GuestIP, b.GuestIP),
+			cmp.Compare(a.GuestPort, b.GuestPort),
+		)
+	})
+	return forwards
 }
 
 // waitForProcessExit waits for the hostagent process to exit. Returns true if
@@ -219,14 +346,17 @@ func (r *LimaVMReconciler) signalHostagent(name string) bool {
 }
 
 // enqueueReconcile sends a GenericEvent to trigger a reconcile for the named VM.
-func (r *LimaVMReconciler) enqueueReconcile(name, namespace string) {
+// All LimaVMs share reconcileChan, so when the channel is full, the pending
+// event may be for another VM. Dropping this event could then lose this VM's
+// reconcile, so the send waits for room. It gives up when ctx is cancelled,
+// because the controller stops reading the channel once the manager stops.
+func (r *LimaVMReconciler) enqueueReconcile(ctx context.Context, name, namespace string) {
 	vm := &v1alpha1.LimaVM{}
 	vm.Name = name
 	vm.Namespace = namespace
 
 	select {
 	case r.reconcileChan <- event.TypedGenericEvent[*v1alpha1.LimaVM]{Object: vm}:
-	default:
-		// Channel full; a reconcile is already pending.
+	case <-ctx.Done():
 	}
 }

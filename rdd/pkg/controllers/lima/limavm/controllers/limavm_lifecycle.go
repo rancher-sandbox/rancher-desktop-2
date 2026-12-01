@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -129,6 +130,19 @@ func (r *LimaVMReconciler) handleRunningState(ctx context.Context, limaVM *v1alp
 	phase := r.getInstancePhase(limaVM.Name)
 
 	logger.Info("Checking running state", "shouldRun", shouldRun, "phase", phase)
+
+	// Sync the forwarded ports before the state machine, because most of its
+	// paths return early. getPortForwards returns nil unless the instance is
+	// starting or running, so the sync also clears a list written before an
+	// rdd restart. The list is only for display, so a failed write doesn't
+	// stop the state machine below from starting or stopping the instance.
+	if forwards := r.getPortForwards(limaVM.Name); !slices.Equal(forwards, limaVM.Status.PortForwards) {
+		patch := client.MergeFrom(limaVM.DeepCopy())
+		limaVM.Status.PortForwards = forwards
+		if err := r.Status().Patch(ctx, limaVM, patch); err != nil {
+			logger.Error(err, "Failed to update port forwards")
+		}
+	}
 
 	// After a controller restart, the Running condition may be stale (persisted
 	// in kine from the previous controller lifetime). Without a watcher, we
@@ -303,12 +317,14 @@ func (r *LimaVMReconciler) handleRestartNeeded(ctx context.Context, limaVM *v1al
 		r.shutdownHostagent(ctx, limaVM.Name, nil)
 		r.stopWatcher(limaVM.Name)
 
-		// Clear restartNeeded and set Stopped condition in one write.
-		// This is inlined (rather than calling stopInstance) so both changes
-		// land in a single patch — stopInstance's updateCondition would take
-		// its own DeepCopy and miss the RestartNeeded change.
+		// Clear restartNeeded and the port forwards, and set the Stopped
+		// condition, in one patch. This code doesn't call stopInstance,
+		// because stopInstance builds its patch from its own copy of limaVM.
+		// That copy already has restartNeeded cleared, so the patch would
+		// leave the change out.
 		patch := client.MergeFrom(limaVM.DeepCopy())
 		limaVM.Status.RestartNeeded = false
+		limaVM.Status.PortForwards = nil
 		r.setCondition(ctx, limaVM, ConditionRunning, metav1.ConditionFalse, ReasonStopped, "Stopped for restart")
 		return ctrl.Result{}, r.Status().Patch(ctx, limaVM, patch)
 
@@ -536,7 +552,12 @@ func (r *LimaVMReconciler) stopInstance(ctx context.Context, limaVM *v1alpha1.Li
 	}
 
 	logger.Info("Stopped Lima instance", "instance", limaVM.Name)
-	if err := r.updateCondition(ctx, limaVM, ConditionRunning, metav1.ConditionFalse, ReasonStopped, "Lima instance stopped successfully"); err != nil {
+	// Clear the port forwards in the same write that sets Running=False, so a
+	// stopped instance never lists them.
+	patch := client.MergeFrom(limaVM.DeepCopy())
+	limaVM.Status.PortForwards = nil
+	r.setCondition(ctx, limaVM, ConditionRunning, metav1.ConditionFalse, ReasonStopped, "Lima instance stopped successfully")
+	if err := r.Status().Patch(ctx, limaVM, patch); err != nil {
 		logger.Error(err, "Failed to update status after stop")
 		return ctrl.Result{}, err
 	}
