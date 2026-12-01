@@ -44,6 +44,30 @@ type LimaVMSpec struct {
 	Running bool `json:"running"`
 }
 
+// PortForward describes a guest port forwarded to the host.
+type PortForward struct {
+	// protocol is tcp or udp.
+	// +required
+	// +kubebuilder:validation:Enum=tcp;udp
+	Protocol string `json:"protocol"`
+
+	// hostIP is the address of the hostagent's listener on the host.
+	// +required
+	HostIP string `json:"hostIP"`
+
+	// hostPort is the port of the hostagent's listener on the host.
+	// +required
+	HostPort int32 `json:"hostPort"`
+
+	// guestIP is the address of the guest's listener.
+	// +required
+	GuestIP string `json:"guestIP"`
+
+	// guestPort is the port of the guest's listener.
+	// +required
+	GuestPort int32 `json:"guestPort"`
+}
+
 // LimaVMStatus defines the observed state of LimaVM.
 type LimaVMStatus struct {
 	// conditions represent the current state of the LimaVM resource.
@@ -87,6 +111,12 @@ type LimaVMStatus struct {
 	// Incremented each time the controller sets Running=True/Started.
 	// +optional
 	RestartCount int32 `json:"restartCount,omitempty"`
+
+	// portForwards lists the guest ports forwarded to the host, sorted by host
+	// port. It is empty while the instance is neither starting nor running.
+	// +listType=atomic
+	// +optional
+	PortForwards []PortForward `json:"portForwards,omitempty"`
 }
 
 // +kubebuilder:object:root=true
