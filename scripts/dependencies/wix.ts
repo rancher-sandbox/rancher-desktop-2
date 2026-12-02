@@ -51,10 +51,10 @@ export class Wix extends GlobalDependency(GitHubDependency) {
     }
 
     // The archive name never includes the patch version.
-    const archiveName = `wix${ parsed.major }${ parsed.minor }-binaries.zip`;
-    const url = `https://github.com/${ this.githubOwner }/${ this.githubRepo }/releases/download/${ tagName }/${ archiveName }`;
+    const filename = `wix${ parsed.major }${ parsed.minor }-binaries.zip`;
+    const url = `https://github.com/${ this.githubOwner }/${ this.githubRepo }/releases/download/${ tagName }/${ filename }`;
 
-    return [{ platform: 'windows', url, checksum: await downloadAndHash(url) }];
+    return [{ platform: 'windows', filename, url, checksum: await downloadAndHash(url) }];
   }
 
   versionToTagName(versionString: string): string {

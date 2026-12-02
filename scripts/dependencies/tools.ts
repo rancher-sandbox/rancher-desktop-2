@@ -36,8 +36,8 @@ export function cartesian<A extends string, B extends string>(
 }
 
 /** The host platforms most dependencies publish for. */
-const HOST_PLATFORMS: readonly AssetPlatform[] = ['linux', 'darwin', 'windows'];
-const ARCHES: readonly GoArch[] = ['amd64', 'arm64'];
+const HOST_PLATFORMS = ['linux', 'darwin', 'windows'] as const satisfies AssetPlatform[];
+const ARCHES = ['amd64', 'arm64'] as const satisfies GoArch[];
 
 export class Helm extends GlobalDependency(GitHubDependency) {
   readonly name = 'helm';
@@ -65,7 +65,7 @@ export class Helm extends GlobalDependency(GitHubDependency) {
         verify: { algorithm: 'sha256', expected: sidecar[archiveName] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename: exeName(platform, this.name), url, checksum };
     }));
   }
 }
@@ -87,7 +87,7 @@ export class DockerCLI extends GlobalDependency(GitHubDependency) {
   async getAssets(version: string): Promise<DependencyAsset[]> {
     const baseURL = `https://github.com/${ this.githubOwner }/${ this.githubRepo }/releases/download/v${ version }`;
     const upstream = await fetchUpstreamChecksums(`${ baseURL }/sha256sum.txt`, 'sha256');
-    const platforms: readonly AssetPlatform[] = ['linux', 'wsl', 'darwin', 'windows'];
+    const platforms = ['linux', 'wsl', 'darwin', 'windows'] as const satisfies AssetPlatform[];
 
     return Promise.all(cartesian(platforms, ARCHES).map(async([platform, arch]) => {
       const executableName = `docker-${ platform }-${ arch }${ exeSuffix(platform) }`;
@@ -95,8 +95,9 @@ export class DockerCLI extends GlobalDependency(GitHubDependency) {
       const checksum = await downloadAndHash(url, {
         verify: { algorithm: 'sha256', expected: upstream[executableName] },
       });
+      const filename = exeName(platform === 'wsl' ? 'linux' : platform, 'docker');
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename, url, checksum };
     }));
   }
 }
@@ -132,7 +133,7 @@ export class DockerBuildx extends GlobalDependency(GitHubDependency) {
         verify: { algorithm: 'sha256', expected: upstream[executableName] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename: exeName(platform, 'docker-buildx'), url, checksum };
     }));
   }
 }
@@ -163,7 +164,7 @@ export class DockerCompose extends GlobalDependency(GitHubDependency) {
         verify: { algorithm: 'sha256', expected: sidecar[executableName] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename: exeName(platform, 'docker-compose'), url, checksum };
     }));
   }
 }
@@ -209,9 +210,6 @@ export class DockerProvidedCredHelper extends GlobalDependency(GitHubDependency)
     const codesign = context.platform === 'darwin';
 
     await Promise.all(assets.map((asset) => {
-      if (!asset.filename) {
-        throw new Error(`Asset for ${ this.name } does not have a filename.`);
-      }
       const destPath = path.join(context.binDir, asset.filename);
 
       return download(asset.url, destPath, { expectedChecksum: asset.checksum, codesign });
@@ -221,16 +219,13 @@ export class DockerProvidedCredHelper extends GlobalDependency(GitHubDependency)
   async getAssets(version: string): Promise<DependencyAsset[]> {
     const baseURL = `https://github.com/${ this.githubOwner }/${ this.githubRepo }/releases/download/v${ version }`;
     const upstream = await fetchUpstreamChecksums(`${ baseURL }/checksums.txt`, 'sha256');
-    const matrix: { platform: AssetPlatform, arch: GoArch, baseName: string }[] = [];
+    const matrix: Required<Pick<DependencyAsset, 'platform' | 'arch' | 'filename'>>[] = [];
 
     for (const asset of await this.currentAssets) {
       if (!asset.arch) {
         throw new Error(`Asset for ${ this.name } (${ asset.platform }) does not have an arch.`);
       }
-      if (!asset.filename) {
-        throw new Error(`Asset for ${ this.name } (${ asset.platform }/${ asset.arch }) does not have a filename.`);
-      }
-      matrix.push({ platform: asset.platform, arch: asset.arch, filename: asset.filename });
+      matrix.push(asset as Required<Pick<DependencyAsset, 'platform' | 'arch' | 'filename'>>);
     }
 
     return Promise.all(matrix.map(async({ platform, arch, filename }) => {
@@ -241,7 +236,7 @@ export class DockerProvidedCredHelper extends GlobalDependency(GitHubDependency)
         verify: { algorithm: 'sha256', expected: upstream[fullBinName] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename, url, checksum };
     }));
   }
 }
@@ -263,16 +258,16 @@ export class ECRCredHelper extends GlobalDependency(GitHubDependency) {
     const baseUrl = 'https://amazon-ecr-credential-helper-releases.s3.us-east-2.amazonaws.com';
 
     return Promise.all(cartesian(HOST_PLATFORMS, ARCHES).map(async([platform, arch]) => {
-      const binName = `${ baseName }${ exeSuffix(platform) }`;
-      const url = `${ baseUrl }/${ version }/${ platform }-${ arch }/${ binName }`;
+      const filename = exeName(platform, baseName);
+      const url = `${ baseUrl }/${ version }/${ platform }-${ arch }/${ filename }`;
       // Upstream publishes a per-binary `<bin>.sha256` sidecar in GNU format,
       // indexed by the bare binary name without the platform-prefixed path.
       const sidecar = await fetchUpstreamChecksums(`${ url }.sha256`, 'sha256');
       const checksum = await downloadAndHash(url, {
-        verify: { algorithm: 'sha256', expected: sidecar[binName] },
+        verify: { algorithm: 'sha256', expected: sidecar[filename] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename, url, checksum };
     }));
   }
 }
