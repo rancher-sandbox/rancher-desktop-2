@@ -36,7 +36,7 @@ ECRCredentialHelper:
   version: 0.13.0
 check-spelling:
   assets: []
-  version: 0.0.26
+  version: 0.0.27
 dockerBuildx:
   assets:
     - arch: amd64
