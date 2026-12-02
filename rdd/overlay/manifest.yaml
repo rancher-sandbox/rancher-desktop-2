@@ -29,24 +29,29 @@ entries:
 - path: /usr/local/bin/rancher-desktop-guest-agent
   source: build/guest/rancher-desktop-guest-agent
   mode: "0755"
+  profiles: [wsl]
+- path: /usr/local/bin/rdd-guest
+  source: build/guest/rdd-guest
+  mode: "0755"
+  profiles: [wsl]
 - path: /usr/local/bin/network-setup
   source: build/guest/network-setup
   mode: "0755"
+  profiles: [wsl]
 - path: /usr/local/bin/vm-switch
   source: build/guest/vm-switch
   mode: "0755"
+  profiles: [wsl]
 - path: /usr/local/bin/wsl-proxy
   source: build/guest/wsl-proxy
   mode: "0755"
+  profiles: [wsl]
 # Only rd-init.service runs this binary, and only the raw profile installs that
 # unit.
 - path: /usr/local/bin/rd-init
   source: build/guest/rd-init
   mode: "0755"
   profiles: [raw]
-- path: /usr/local/bin/rdd-guest
-  source: build/guest/rdd-guest
-  mode: "0755"
 
 # The provision script and its unit, which rdd's Lima template starts.
 - path: /usr/local/libexec/rancher-desktop/provision.sh

@@ -12,14 +12,15 @@ EXE := $(if $(shell sh -c 'command -v winver.exe'),.exe,)
 KUBE_VERSION := $(shell go$(EXE) list -m -f '{{.Version}}' 'k8s.io/kubernetes')
 KUBE_MAJOR_VERSION := $(shell echo $(KUBE_VERSION) | sed 's/v\([0-9]*\).*/\1/')
 KUBE_MINOR_VERSION := $(shell echo $(KUBE_VERSION) | sed "s/v[0-9]*\.\([0-9]*\).*/\1/")
-GIT_COMMIT := $(shell git$(EXE) rev-parse --short HEAD || echo 'local')
-GIT_DIRTY := $(shell git$(EXE) diff --quiet && echo 'clean' || echo 'dirty')
-GIT_VERSION := $(KUBE_VERSION)+rdd-$(shell git$(EXE) describe --tags --match='v*' --abbrev=14 "$(GIT_COMMIT)^{commit}" 2>/dev/null || echo v0.0.0-$(GIT_COMMIT))
-RDD_VERSION := $(shell git$(EXE) describe --match 'v[0-9]*' --dirty='.m' --always --tags)
+GIT_COMMIT ?= $(shell git$(EXE) rev-parse --short HEAD || echo 'local')
+GIT_DIRTY ?= $(shell git$(EXE) diff --quiet && echo 'clean' || echo 'dirty')
+GIT_VERSION ?= $(KUBE_VERSION)+rdd-$(shell git$(EXE) describe --tags --match='v*' --abbrev=14 "$(GIT_COMMIT)^{commit}" 2>/dev/null || echo v0.0.0-$(GIT_COMMIT))
+RDD_VERSION ?= $(shell git$(EXE) describe --match 'v[0-9]*' --dirty='.m' --always --tags)
 RDD_VERSION_TRIMMED := $(RDD_VERSION:v%=%)
 # A replace (a Lima fork) has its own version; a directory replace does not.
 LIMA_VERSION := $(shell go$(EXE) list -m -f '{{with .Replace}}{{or .Version $$.Version}}{{else}}{{.Version}}{{end}}' 'github.com/lima-vm/lima/v2')
-BUILD_DATE := $(shell date -u +'%Y-%m-%dT%H:%M:%SZ')
+# SOURCE_DATE_EPOCH is currently only supported on Linux (GNU date).
+BUILD_DATE := $(shell date -u $(if $(SOURCE_DATE_EPOCH),--date=@${SOURCE_DATE_EPOCH}) +'%Y-%m-%dT%H:%M:%SZ')
 PACKAGE := github.com/rancher-sandbox/rancher-desktop-daemon
 LDFLAGS := \
 	-X k8s.io/client-go/pkg/version.gitCommit=${GIT_COMMIT} \
@@ -41,6 +42,9 @@ LDFLAGS := \
 	-X $(PACKAGE)/pkg/version.BuildDate=${BUILD_DATE} \
 	-X github.com/lima-vm/lima/v2/pkg/version.Version=$(LIMA_VERSION) \
 	-s -w
+
+# Support for vendoring: if vendoring is enabled, this is set to `./vendor/`.
+VENDOR_PREFIX := $(if $(filter -mod=vendor,$(GOFLAGS)),./vendor/,)
 
 TAGS := sqlite_omit_load_extension
 # CGO_CFLAGS is part of every cgo package's build cache key, so bin/rdd, test
@@ -85,7 +89,9 @@ NERDCTL_BINARIES := $(addprefix $(NERDCTL_DIR)/bin/,buildctl buildkitd nerdctl)
 # overlay/root and the paths the distro's Dockerfile installed them at.
 GUEST_BIN := $(OVERLAY_BUILD)/guest
 GUEST_BINARIES := $(addprefix $(GUEST_BIN)/, \
-	rancher-desktop-guest-agent network-setup vm-switch wsl-proxy rd-init rdd-guest)
+	$(if $(filter windows,$(TARGET_OS)), \
+		rancher-desktop-guest-agent network-setup rdd-guest vm-switch wsl-proxy, \
+		rd-init))
 PORTS_SRC := $(shell find src/ports -name '*.go') src/ports/go.mod
 WSL_GUESTAGENT_SRC := $(shell find src/wsl-guestagent -name '*.go') src/wsl-guestagent/go.mod src/wsl-guestagent/go.sum $(PORTS_SRC)
 NETWORKING_SRC := $(shell find src/networking -name '*.go') src/networking/go.mod src/networking/go.sum $(PORTS_SRC)
@@ -101,7 +107,8 @@ OVERLAY_TOOL_SOURCES := $(filter-out %_test.go, \
 # produces the same tarball. The raw image still differs on every build,
 # because go-diskfs sets the ctime of each inode it creates to the current time
 # and its Chtimes leaves ctime alone.
-OVERLAY_MTIME := $(shell git$(EXE) log -1 --format=%ct 2>/dev/null || echo 0)
+OVERLAY_MTIME := $(if $(SOURCE_DATE_EPOCH),$(SOURCE_DATE_EPOCH),\
+	$(shell git$(EXE) log -1 --format=%ct 2>/dev/null || echo 0))
 
 # Compressing the overlaid image dominates this build, and the image size
 # matters only for a build we ship, so the default trades bytes for time. The
@@ -156,7 +163,7 @@ $(GUESTAGENT_BINARY): go.mod go.sum
 	WSLENV=${WSLENV}:CGO_ENABLED:GOOS:GOARCH \
 	CGO_ENABLED=0 GOOS=linux GOARCH=$(TARGET_ARCH) \
 	go$(EXE) build -ldflags="-s -w" -o $@ \
-		github.com/lima-vm/lima/v2/cmd/lima-guestagent
+		$(VENDOR_PREFIX)github.com/lima-vm/lima/v2/cmd/lima-guestagent
 
 $(GUESTAGENT_GZ): $(GUESTAGENT_BINARY)
 	gzip --to-stdout $< > $@
