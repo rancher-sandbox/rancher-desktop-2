@@ -1,4 +1,8 @@
 import childProcess from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import util from 'node:util';
 
 import { jest } from '@jest/globals';
 import semver from 'semver';
@@ -111,12 +115,48 @@ describe('build-utils', () => {
       // Mock the git describe command
       function execFile(command: string, args: string[], options: childProcess.ExecFileOptions): Promise<{ stdout: string; stderr: string }> {
         expect(command).toBe('git');
-        expect(args).toEqual(['describe', '--tags']);
+        expect(args).toEqual(['describe', '--tags', '--match', 'v[0-9]*']);
         expect(options).toHaveProperty('cwd');
         return Promise.resolve({ stdout: `v${ gitVersion }\n` }) as any;
       }
       const version = await buildUtils.computeVersion(execFile as any);
       expect(version).toBe(gitVersion);
+    });
+
+    it('should ignore non-version tags', async() => {
+      const tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'rd-version-'));
+
+      try {
+        const env = { ...process.env };
+
+        delete env.RD_MOCK_VERSION;
+        Object.assign(env, {
+          GIT_CONFIG_GLOBAL:   path.join(tmpDir, 'gitconfig'),
+          GIT_CONFIG_NOSYSTEM: '1',
+          XDG_CONFIG_HOME:     tmpDir,
+          GIT_AUTHOR_NAME:     'Test',
+          GIT_AUTHOR_EMAIL:    'test@example.com',
+          GIT_COMMITTER_NAME:  'Test',
+          GIT_COMMITTER_EMAIL: 'test@example.com',
+        });
+        jest.replaceProperty(process, 'env', env);
+        // Jest gives each test file its own copy of process.env. The replaceProperty call
+        // sets that copy for computeVersion, but child processes get the real environment,
+        // so pass `env` to git.
+        const git = (...args: string[]) => util.promisify(childProcess.execFile)('git', args, { cwd: tmpDir, env });
+
+        await git('init', '--quiet');
+        await git('commit', '--quiet', '--allow-empty', '--message=one');
+        await git('tag', 'v1.2.3');
+        await git('commit', '--quiet', '--allow-empty', '--message=two');
+        // A non-version tag on HEAD must not hide the version tag behind it.
+        await git('tag', 'backup/topic-0123456');
+        jest.spyOn(buildUtils, 'rootDir', 'get').mockReturnValue(tmpDir);
+
+        await expect(buildUtils.computeVersion()).resolves.toMatch(/^1\.2\.3-1-g[0-9a-f]+$/);
+      } finally {
+        await fs.promises.rm(tmpDir, { recursive: true, force: true });
+      }
     });
 
     it('should return package.json version when git command fails', async() => {

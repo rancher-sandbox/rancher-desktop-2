@@ -165,7 +165,7 @@ export default {
 
     // Try to use git to get the version, if available.
     try {
-      const { stdout } = await execFile('git', ['describe', '--tags'], { cwd: this.rootDir });
+      const { stdout } = await execFile('git', ['describe', '--tags', '--match', 'v[0-9]*'], { cwd: this.rootDir });
       const trimmedVersion = stdout.trim().replace(/^v/, '');
 
       if (semver.valid(trimmedVersion)) {
