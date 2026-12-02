@@ -21,7 +21,6 @@ type ContainerNamespaceApplyConfiguration struct {
 	// Metadata is a standard object metadata
 	*v1.ObjectMetaApplyConfiguration `json:"metadata,omitempty"`
 	// Status defines the observed state of the container namespace.
-	//
 	Status *ContainerNamespaceStatusApplyConfiguration `json:"status,omitempty"`
 }
 

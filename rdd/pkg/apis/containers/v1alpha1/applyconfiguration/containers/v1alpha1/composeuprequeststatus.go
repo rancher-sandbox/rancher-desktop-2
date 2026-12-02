@@ -20,7 +20,6 @@ type ComposeUpRequestStatusApplyConfiguration struct {
 	//
 	// Failed can only be True if Settled is also True.  The status of each
 	// condition is one of True, False, or Unknown.
-	//
 	Conditions []v1.ConditionApplyConfiguration `json:"conditions,omitempty"`
 }
 

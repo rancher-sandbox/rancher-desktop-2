@@ -31,7 +31,6 @@ type ComposeProjectApplyConfiguration struct {
 	// Metadata is a standard object metadata
 	*v1.ObjectMetaApplyConfiguration `json:"metadata,omitempty"`
 	// Status defines the observed state of ComposeProject
-	//
 	Status *ComposeProjectStatusApplyConfiguration `json:"status,omitempty"`
 }
 

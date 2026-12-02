@@ -10,22 +10,17 @@ package v1alpha1
 type ComposeUpRequestSpecApplyConfiguration struct {
 	// Namespace is the container namespace; refers to a [ContainerNamespace]
 	// object in the same Kubernetes namespace.  Immutable once created.
-	//
 	Namespace *string `json:"namespace,omitempty"`
 	// Name is the compose project name.  Immutable once created.
-	//
 	Name *string `json:"name,omitempty"`
 	// WorkingDir is the absolute path to the compose project directory on the
 	// host (i.e. where the RDD process runs).  Used to look up any files needed.
-	//
 	WorkingDir *string `json:"workingDir,omitempty"`
 	// Configs is the list of compose files used to create the project,
 	// relative to workingDir.  It must be a descendent of workingDir.
-	//
 	Configs []string `json:"configs,omitempty"`
 	// Env is the set of environment variables to use when bringing up the compose
 	// project.
-	//
 	Env map[string]string `json:"env,omitempty"`
 }
 

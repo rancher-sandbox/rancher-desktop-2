@@ -28,10 +28,8 @@ type ComposeUpRequestApplyConfiguration struct {
 	// Metadata is a standard object metadata
 	*v1.ObjectMetaApplyConfiguration `json:"metadata,omitempty"`
 	// Spec defines the identity of the compose project to bring up.
-	//
 	Spec *ComposeUpRequestSpecApplyConfiguration `json:"spec,omitempty"`
 	// Status defines the observed state of ComposeUpRequest
-	//
 	Status *ComposeUpRequestStatusApplyConfiguration `json:"status,omitempty"`
 }
 

@@ -12,31 +12,23 @@ import (
 // VolumeStatus describes the configuration the volume was created with.
 type VolumeStatusApplyConfiguration struct {
 	// Name of the volume.
-	//
 	Name *string `json:"name,omitempty"`
 	// Namespace of the volume. A `ContainerNamespace` object of the same name
 	// exists in the same Kubernetes namespace whenever the engine's name for
 	// it is a valid object name.
-	//
 	Namespace *string `json:"namespace,omitempty"`
 	// CreatedAt is the time the volume was created; unset if the engine
 	// reported no readable timestamp.
-	//
 	CreatedAt *v1.Time `json:"createdAt,omitempty"`
 	// Driver the volume uses.
-	//
 	Driver *string `json:"driver,omitempty"`
 	// MountPoint is where on the host the volume is mounted.
-	//
 	MountPoint *string `json:"mountpoint,omitempty"`
 	// Labels for the volume.
-	//
 	Labels map[string]string `json:"labels,omitempty"`
 	// Scope of the volume.
-	//
 	Scope *string `json:"scope,omitempty"`
 	// Options for the volume driver.
-	//
 	Options map[string]string `json:"options,omitempty"`
 }
 
