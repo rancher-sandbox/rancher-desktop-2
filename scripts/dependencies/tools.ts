@@ -183,42 +183,36 @@ export class CheckSpelling extends GlobalDependency(GitHubDependency) {
   }
 }
 
-export class DockerProvidedCredHelpers extends GlobalDependency(GitHubDependency) {
-  readonly name = 'dockerProvidedCredentialHelpers';
+export class DockerProvidedCredHelper extends GlobalDependency(GitHubDependency) {
+  readonly name: string;
   readonly githubOwner = 'docker';
   readonly githubRepo = 'docker-credential-helpers';
 
-  /** The credential helpers published for each platform. */
-  private static readonly helperNames: Record<AssetPlatform, string[]> = {
-    linux:   ['docker-credential-secretservice', 'docker-credential-pass'],
-    darwin:  ['docker-credential-osxkeychain'],
-    windows: ['docker-credential-wincred'],
-    wsl:     [],
-  };
+  constructor(name: string) {
+    super();
+    this.name = name;
+  }
 
   async download(context: DownloadContext): Promise<void> {
-    const version = context.dependencies[this.name].version;
-    const arch = context.goArch;
     const assets = selectAssets(context, this.name);
-    const expected = DockerProvidedCredHelpers.helperNames[context.goPlatform];
 
-    // selectAssets() returns [] rather than throwing, so we would silently skip
-    // a helper the manifest omits.
-    if (assets.length !== expected.length) {
-      throw new Error(
-        `Expected ${ expected.length } ${ this.name } assets for ` +
-        `${ context.goPlatform }/${ arch }, found ${ assets.length }.`,
-      );
+    if (!assets.length) {
+      const platformAssets = selectAssets(context, this.name, { platform: context.goPlatform });
+      // If there are assets for the platform, but not for the full context,
+      // there was probably a problem with the manifest that missed an arch.
+      if (platformAssets.length > 0) {
+        throw new Error(`No matching assets for ${ this.name } on ${ context.goPlatform }/${ context.goArch }, but found for the platform.`);
+      }
     }
+
     // starting with the 0.7.0 the upstream releases have a broken ad-hoc signature
     const codesign = context.platform === 'darwin';
 
     await Promise.all(assets.map((asset) => {
-      const fullBinName = path.basename(new URL(asset.url).pathname);
-      const baseName = fullBinName
-        .replace(`-v${ version }.${ context.goPlatform }-${ arch }`, '')
-        .replace(/\.exe$/, '');
-      const destPath = path.join(context.binDir, exeName(context, baseName));
+      if (!asset.filename) {
+        throw new Error(`Asset for ${ this.name } does not have a filename.`);
+      }
+      const destPath = path.join(context.binDir, asset.filename);
 
       return download(asset.url, destPath, { expectedChecksum: asset.checksum, codesign });
     }));
@@ -229,14 +223,19 @@ export class DockerProvidedCredHelpers extends GlobalDependency(GitHubDependency
     const upstream = await fetchUpstreamChecksums(`${ baseURL }/checksums.txt`, 'sha256');
     const matrix: { platform: AssetPlatform, arch: GoArch, baseName: string }[] = [];
 
-    for (const platform of HOST_PLATFORMS) {
-      for (const [baseName, arch] of cartesian(DockerProvidedCredHelpers.helperNames[platform], ARCHES)) {
-        matrix.push({ platform, arch, baseName });
+    for (const asset of await this.currentAssets) {
+      if (!asset.arch) {
+        throw new Error(`Asset for ${ this.name } (${ asset.platform }) does not have an arch.`);
       }
+      if (!asset.filename) {
+        throw new Error(`Asset for ${ this.name } (${ asset.platform }/${ asset.arch }) does not have a filename.`);
+      }
+      matrix.push({ platform: asset.platform, arch: asset.arch, filename: asset.filename });
     }
 
-    return Promise.all(matrix.map(async({ platform, arch, baseName }) => {
-      const fullBinName = `${ baseName }-v${ version }.${ platform }-${ arch }${ exeSuffix(platform) }`;
+    return Promise.all(matrix.map(async({ platform, arch, filename }) => {
+      const bareName = filename.replace(/\.exe$/, '');
+      const fullBinName = `${ bareName }-v${ version }.${ platform }-${ arch }${ exeSuffix(platform) }`;
       const url = `${ baseURL }/${ fullBinName }`;
       const checksum = await downloadAndHash(url, {
         verify: { algorithm: 'sha256', expected: upstream[fullBinName] },

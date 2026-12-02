@@ -2,9 +2,19 @@
  * @jest-environment node
  */
 
-import { DockerProvidedCredHelpers } from '../tools';
+import { jest } from '@jest/globals';
 
+import mockModules from '@/pkg/rancher-desktop/utils/testUtils/mockModules';
 import { DependencyManifest, DownloadContext, parseSha256Checksum } from '@/scripts/lib/dependencies';
+
+const modules = mockModules({
+  '@/scripts/lib/download': {
+    download:      jest.fn((_: DownloadContext) => Promise.reject(new Error('download should not be triggered'))),
+    downloadTarGZ: jest.fn(() => Promise.reject(new Error('downloadTarGZ should not be triggered'))),
+  },
+});
+
+const { DockerProvidedCredHelper } = await import('../tools');
 
 const sha = (hex: string) => parseSha256Checksum(`sha256:${ hex.padEnd(64, '0') }`);
 
@@ -25,28 +35,25 @@ function contextFor(manifest: DependencyManifest): DownloadContext {
   };
 }
 
-describe('DockerProvidedCredHelpers.download', () => {
-  it('throws when the manifest records no matching assets', async() => {
+describe('DockerProvidedCredHelper.download', () => {
+  it('does nothing when context does not match any assets', async() => {
     const context = contextFor({
-      dockerProvidedCredentialHelpers: { version: '0.9.7', assets: [] },
+      thing: { version: '0.9.7', assets: [] },
     });
 
-    await expect(new DockerProvidedCredHelpers().download(context)).rejects.toThrow(/expected 2 .*found 0/i);
+    await expect(new DockerProvidedCredHelper('thing').download(context)).resolves.toBeUndefined();
+    expect(modules['@/scripts/lib/download'].download).not.toHaveBeenCalled();
   });
 
-  it('throws when the manifest records only some of the expected helpers', async() => {
+  it('throws when context does not match any assets, but platform does', async() => {
     const context = contextFor({
-      dockerProvidedCredentialHelpers: {
+      thing: {
         version: '0.9.7',
-        assets:  [{
-          platform: 'linux',
-          arch:     'amd64',
-          url:      'https://example.test/docker-credential-pass-v0.9.7.linux-amd64',
-          checksum: sha('c3'),
-        }],
+        assets:  [
+          { platform: 'linux', arch: 'arm64', filename: 'f', url: 'https://example.com', checksum: sha('1') }],
       },
     });
 
-    await expect(new DockerProvidedCredHelpers().download(context)).rejects.toThrow(/expected 2 .*found 1/i);
+    await expect(new DockerProvidedCredHelper('thing').download(context)).rejects.toThrow(/No matching assets/);
   });
 });

@@ -37,7 +37,10 @@ const userTouchedDependencies: Dependency[] = [
   new tools.DockerCLI(),
   new tools.DockerBuildx(),
   new tools.DockerCompose(),
-  new tools.DockerProvidedCredHelpers(),
+  new tools.DockerProvidedCredHelper('dockerCredentialHelperSecretService'),
+  new tools.DockerProvidedCredHelper('dockerCredentialHelperPass'),
+  new tools.DockerProvidedCredHelper('dockerCredentialHelperOSXKeychain'),
+  new tools.DockerProvidedCredHelper('dockerCredentialHelperWinCred'),
   new tools.ECRCredHelper(),
 ];
 

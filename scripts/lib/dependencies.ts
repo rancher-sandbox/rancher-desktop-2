@@ -50,15 +50,18 @@ export interface DownloadContext {
 export type Version = string;
 
 export interface DependencyVersions {
-  'check-spelling':                string;
-  dockerCLI:                       string;
-  dockerBuildx:                    string;
-  dockerCompose:                   string;
-  dockerProvidedCredentialHelpers: string;
-  ECRCredentialHelper:             string;
-  electron:                        string;
-  helm:                            string;
-  wix:                             string;
+  'check-spelling':                    string;
+  dockerCLI:                           string;
+  dockerBuildx:                        string;
+  dockerCompose:                       string;
+  dockerCredentialHelperSecretService: string;
+  dockerCredentialHelperPass:          string;
+  dockerCredentialHelperOSXKeychain:   string;
+  dockerCredentialHelperWinCred:       string;
+  ECRCredentialHelper:                 string;
+  electron:                            string;
+  helm:                                string;
+  wix:                                 string;
 }
 
 export const DEP_VERSIONS_PATH = 'pkg/rancher-desktop/assets/dependencies.yaml';
