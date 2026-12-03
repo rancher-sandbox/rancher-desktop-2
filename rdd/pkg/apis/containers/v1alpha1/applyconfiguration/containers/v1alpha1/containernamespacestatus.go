@@ -8,10 +8,8 @@ package v1alpha1
 // ContainerNamespaceStatus defines the observed state of a ContainerNamespace.
 type ContainerNamespaceStatusApplyConfiguration struct {
 	// Name is the name of the container namespace.
-	//
 	Name *string `json:"name,omitempty"`
 	// Labels are the labels associated with the container namespace.
-	//
 	Labels map[string]string `json:"labels,omitempty"`
 }
 

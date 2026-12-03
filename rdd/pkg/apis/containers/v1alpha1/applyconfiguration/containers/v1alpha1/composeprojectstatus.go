@@ -13,24 +13,19 @@ import (
 type ComposeProjectStatusApplyConfiguration struct {
 	// Namespace is the container namespace; refers to a [ContainerNamespace]
 	// object in the same Kubernetes namespace.
-	//
 	Namespace *string `json:"namespace,omitempty"`
 	// Name is the compose project name.
-	//
 	Name *string `json:"name,omitempty"`
 	// WorkingDir is the absolute path to the compose project directory on the
 	// host (i.e. where the RDD process runs). May be unset.
-	//
 	WorkingDir *string `json:"workingDir,omitempty"`
 	// Configs is the list of compose files used to create the project,
 	// relative to WorkingDir. It is not guaranteed that this is sufficient to
 	// recreate the project. May be unset.
-	//
 	Configs []string `json:"configs,omitempty"`
 	// Containers tracks the containers that are part of the compose project.
 	// The name is the metadata.name of the container object (i.e. the
 	// container ID). The UID is also tracked.
-	//
 	Containers []ComposeProjectContainerApplyConfiguration `json:"containers,omitempty"`
 	// Conditions represent the state of the compose project.
 	// Known condition types include:
@@ -38,7 +33,6 @@ type ComposeProjectStatusApplyConfiguration struct {
 	// - "HasMembers": The compose project has at least one member.
 	//
 	// The status of each condition is one of True, False, or Unknown.
-	//
 	Conditions []v1.ConditionApplyConfiguration `json:"conditions,omitempty"`
 }
 

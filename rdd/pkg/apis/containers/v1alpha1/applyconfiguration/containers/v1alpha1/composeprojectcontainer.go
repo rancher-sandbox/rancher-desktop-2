@@ -14,10 +14,8 @@ import (
 type ComposeProjectContainerApplyConfiguration struct {
 	// Name is the metadata.name of the container object (i.e. the container
 	// ID).
-	//
 	Name *string `json:"name,omitempty"`
 	// UID is the UID of the container object.
-	//
 	UID *types.UID `json:"uid,omitempty"`
 }
 
