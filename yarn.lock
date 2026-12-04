@@ -14534,7 +14534,7 @@ __metadata:
     ts-loader: "npm:^9.6.2"
     tsx: "npm:4.23.15"
     typescript: "npm:6.0.3"
-    undici: "npm:8.14.0"
+    undici: "npm:8.14.1"
     unzipper: "npm:0.12.5"
     vue: "npm:3.5.46"
     vue-3-slider-component: "npm:1.0.2"
@@ -16555,10 +16555,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici@npm:8.14.0, undici@npm:^8.12.3, undici@npm:^8.7.0":
-  version: 8.14.0
-  resolution: "undici@npm:8.14.0"
-  checksum: 10c0/dac88ed300cffff8ed7ad14c7607668b89e87594dee4362a6d936b0764fad4ac63607a7b77b0f2758c66be6094aa3ce567f2162478f9fbf5ccf47b8f8e447e84
+"undici@npm:8.14.1":
+  version: 8.14.1
+  resolution: "undici@npm:8.14.1"
+  checksum: 10c0/ce604ad22d8387b49a97d4e264f7ced1ec8468129baed6da7a9787ee5c90738726d6f14cfc70b983e23c4911df9c6b2f5b4a321ee85520598c0f755e01692d76
   languageName: node
   linkType: hard
 
@@ -16573,6 +16573,13 @@ __metadata:
   version: 7.25.0
   resolution: "undici@npm:7.25.0"
   checksum: 10c0/02a0b45dc14eb91bc488948750232450fe52f27a6b08086d6ac6736bb47908d600fe3a96d346f12eab24729c782e5c2f693bc8e8eca6696d4e4c09b1ed4cb4ec
+  languageName: node
+  linkType: hard
+
+"undici@npm:^8.12.3, undici@npm:^8.7.0":
+  version: 8.14.0
+  resolution: "undici@npm:8.14.0"
+  checksum: 10c0/dac88ed300cffff8ed7ad14c7607668b89e87594dee4362a6d936b0764fad4ac63607a7b77b0f2758c66be6094aa3ce567f2162478f9fbf5ccf47b8f8e447e84
   languageName: node
   linkType: hard
 
