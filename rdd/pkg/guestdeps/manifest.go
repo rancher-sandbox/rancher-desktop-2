@@ -167,6 +167,10 @@ func (a Asset) validate() error {
 	if !isPathElement(a.Filename) {
 		return fmt.Errorf("asset %s has filename %q, want a single file name", a, a.Filename)
 	}
+	acceptedPlatforms := []string{"darwin", "linux", "windows", "wsl"}
+	if !slices.Contains(acceptedPlatforms, a.Platform) {
+		return fmt.Errorf("asset %s has platform %q, want one of %v", a, a.Platform, acceptedPlatforms)
+	}
 	return nil
 }
 
@@ -224,13 +228,13 @@ type Dependency struct {
 	Asset   Asset
 }
 
-// Select returns the asset of the named dependency that matches sel. Exactly
-// one must match; a manifest that grows a second matching asset fails the
-// build instead of letting the list order decide.
-func (m Manifest) Select(name string, sel Selector) (Dependency, error) {
+// Select returns the asset of the named dependency that matches sel.  May only
+// match up to one asset; if no assets match, then there must not be any
+// non-matching assets for the same platform.
+func (m Manifest) Select(name string, sel Selector) (*Dependency, error) {
 	entry, ok := m[name]
 	if !ok {
-		return Dependency{}, fmt.Errorf("no dependency %q in the manifest", name)
+		return nil, fmt.Errorf("no dependency %q in the manifest", name)
 	}
 	var matches []Asset
 	for _, asset := range entry.Assets {
@@ -238,9 +242,17 @@ func (m Manifest) Select(name string, sel Selector) (Dependency, error) {
 			matches = append(matches, asset)
 		}
 	}
-	if len(matches) != 1 {
-		return Dependency{}, fmt.Errorf("want exactly one %s asset for %s, found %d: %v",
+	if len(matches) > 1 {
+		return nil, fmt.Errorf("want exactly one %s asset for %s, found %d: %v",
 			name, sel, len(matches), matches)
+	} else if len(matches) == 0 {
+		// Check if any assets match ignoring arch; if yes, this is probably a bug.
+		relaxedSelector := Selector{Platform: sel.Platform}
+		if slices.ContainsFunc(entry.Assets, relaxedSelector.matches) {
+			return nil, fmt.Errorf("no %s asset matches %s, but some assets match on platform %s: %v", name, sel, sel.Platform, entry.Assets)
+		}
+		// This asset just doesn't apply to this platform.
+		return nil, nil
 	}
-	return Dependency{Name: name, Version: entry.Version, Asset: matches[0]}, nil
+	return &Dependency{Name: name, Version: entry.Version, Asset: matches[0]}, nil
 }

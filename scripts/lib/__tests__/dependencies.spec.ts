@@ -24,31 +24,31 @@ const manifest: DependencyManifest = {
   helm: {
     version: '4.2.0',
     assets:  [
-      { platform: 'linux', arch: 'amd64', url: 'https://get.helm.sh/helm-linux-amd64.tar.gz', checksum: sha('a1') },
-      { platform: 'darwin', arch: 'arm64', url: 'https://get.helm.sh/helm-darwin-arm64.tar.gz', checksum: sha('b2') },
+      { platform: 'linux', arch: 'amd64', filename: 'helm-linux-amd64.tar.gz', url: 'https://get.helm.sh/helm-linux-amd64.tar.gz', checksum: sha('a1') },
+      { platform: 'darwin', arch: 'arm64', filename: 'helm-darwin-arm64.tar.gz', url: 'https://get.helm.sh/helm-darwin-arm64.tar.gz', checksum: sha('b2') },
     ],
   },
   dockerProvidedCredentialHelpers: {
     version: '0.9.7',
     assets:  [
-      { platform: 'linux', arch: 'amd64', url: 'https://example.test/secretservice-amd64', checksum: sha('c3') },
-      { platform: 'linux', arch: 'amd64', url: 'https://example.test/pass-amd64', checksum: sha('d4') },
+      { platform: 'linux', arch: 'amd64', filename: 'secretservice-amd64', url: 'https://example.test/secretservice-amd64', checksum: sha('c3') },
+      { platform: 'linux', arch: 'amd64', filename: 'pass-amd64', url: 'https://example.test/pass-amd64', checksum: sha('d4') },
     ],
   },
   wix: {
     version: '3.14.1',
     assets:  [
-      { platform: 'windows', url: 'https://example.test/wix314-binaries.zip', checksum: sha('e5') },
+      { platform: 'windows', filename: 'wix314-binaries.zip', url: 'https://example.test/wix314-binaries.zip', checksum: sha('e5') },
     ],
   },
   distro: {
     version: '0.2.8',
     assets:  [
       {
-        platform: 'linux', arch: 'amd64', variant: 'raw', url: 'https://example.test/distro.amd64.raw.xz', checksum: sha('f6'),
+        platform: 'linux', arch: 'amd64', variant: 'raw', filename: 'distro.amd64.raw.xz', url: 'https://example.test/distro.amd64.raw.xz', checksum: sha('f6'),
       },
       {
-        platform: 'linux', arch: 'amd64', variant: 'tar', url: 'https://example.test/distro.amd64.tar.xz', checksum: sha('07'),
+        platform: 'linux', arch: 'amd64', variant: 'tar', filename: 'distro.amd64.tar.xz', url: 'https://example.test/distro.amd64.tar.xz', checksum: sha('07'),
       },
     ],
   },
@@ -107,10 +107,11 @@ describe('dependency manifest', () => {
   // Versions are quoted because YAML parses a bare `1.0` as a number, which the
   // version check rejects before any asset is parsed.
   it.each([
-    ['platform', 'helm:\n  version: "1.0"\n  assets:\n    - { platform: solaris, arch: amd64, url: u, checksum: sha256:abc }\n', /invalid platform "solaris"/],
-    ['arch', 'helm:\n  version: "1.0"\n  assets:\n    - { platform: linux, arch: ppc64, url: u, checksum: sha256:abc }\n', /invalid arch "ppc64"/],
-    ['url', 'helm:\n  version: "1.0"\n  assets:\n    - { platform: linux, arch: amd64, url: "not a url", checksum: sha256:abc }\n', /invalid url "not a url"/],
-    ['checksum', 'helm:\n  version: "1.0"\n  assets:\n    - { platform: linux, arch: amd64, url: "https://example.test/x", checksum: not-a-sha }\n', /Invalid sha256 checksum "not-a-sha"/],
+    ['platform', 'helm:\n  version: "1.0"\n  assets:\n    - { platform: solaris, arch: amd64, filename: f, url: u, checksum: sha256:abc }\n', /invalid platform "solaris"/],
+    ['arch', 'helm:\n  version: "1.0"\n  assets:\n    - { platform: linux, arch: ppc64, filename: f, url: u, checksum: sha256:abc }\n', /invalid arch "ppc64"/],
+    ['url', 'helm:\n  version: "1.0"\n  assets:\n    - { platform: linux, arch: amd64, filename: f, url: "not a url", checksum: sha256:abc }\n', /invalid url "not a url"/],
+    ['checksum', 'helm:\n  version: "1.0"\n  assets:\n    - { platform: linux, arch: amd64, filename: f, url: "https://example.test/x", checksum: not-a-sha }\n', /Invalid sha256 checksum "not-a-sha"/],
+    ['filename', 'helm:\n  version: "1.0"\n  assets:\n    - { platform: linux, arch: amd64, url: "https://example.test/x", checksum: sha256:abc }\n', /invalid filename undefined/],
   ])('rejects an asset with an invalid %s', async(_field, yaml, expected) => {
     const file = path.join(tmpDir, 'invalid.yaml');
 

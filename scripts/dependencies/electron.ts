@@ -108,14 +108,16 @@ export class Electron extends GlobalDependency(VersionedDependency) {
     const platforms = cartesian(['darwin', 'linux', 'win32'] as const, ['x64', 'arm64'] as const);
 
     return Promise.all(platforms.map(async([platform, arch]) => {
-      const archiveName = `electron-v${ version }-${ platform }-${ arch }.zip`;
-      const url = `${ baseURL }${ archiveName }`;
+      // The file name for the electron zip file must keep its version, platform,
+      // and architecture; that is used by electron-builder.
+      const filename = `electron-v${ version }-${ platform }-${ arch }.zip`;
+      const url = `${ baseURL }${ filename }`;
       const checksum = await downloadAndHash(url, {
-        verify: { algorithm: 'sha256', expected: checksums[archiveName] },
+        verify: { algorithm: 'sha256', expected: checksums[filename] },
       });
 
       return {
-        platform: GO_PLATFORM[platform], arch: GO_ARCH[arch], url, checksum,
+        platform: GO_PLATFORM[platform], arch: GO_ARCH[arch], filename, url, checksum,
       };
     }));
   };

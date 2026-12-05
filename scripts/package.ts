@@ -189,6 +189,10 @@ class Builder {
 
     config.afterPack = this.afterPack.bind(this);
 
+    if (process.env.ELECTRON_OVERRIDE_DIST_PATH) {
+      config.electronDist = process.env.ELECTRON_OVERRIDE_DIST_PATH;
+    }
+
     const options: CliOptions = {
       config,
       publish: 'never',
@@ -199,6 +203,8 @@ class Builder {
     if (electronPlatform) {
       if (process.argv.includes('--zip')) {
         options[electronPlatform] = ['zip'];
+      } else if (process.argv.includes('--dir')) {
+        options[electronPlatform] = ['dir'];
       } else {
         const rawTarget = config[electronPlatform]?.target ?? [];
         const target = Array.isArray(rawTarget) ? rawTarget : [rawTarget];
@@ -232,7 +238,7 @@ class Builder {
   async buildInstaller(config: CliOptions) {
     const appDir = path.join(buildUtils.distDir, `win${ buildUtils.archSuffix }-unpacked`);
 
-    if (config.win && !process.argv.includes('--zip')) {
+    if (config.win && !['--zip', '--dir'].some(arg => process.argv.includes(arg))) {
       // Only build installer if we're not asked not to.
       await buildInstaller(buildUtils.distDir, appDir, buildUtils.distDir);
     }

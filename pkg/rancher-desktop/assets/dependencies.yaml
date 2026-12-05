@@ -11,26 +11,32 @@ ECRCredentialHelper:
   assets:
     - arch: amd64
       checksum: sha256:4278f07192fe63b5432dec9d0e3326b2bc11296c8954b7afec1eb1a9b198e015
+      filename: docker-credential-ecr-login
       platform: linux
       url: https://amazon-ecr-credential-helper-releases.s3.us-east-2.amazonaws.com/0.13.0/linux-amd64/docker-credential-ecr-login
     - arch: arm64
       checksum: sha256:f0669e1666c6e1c70f9484df2cbd01c89b82f687f63dc55c50b05e8d20ebd2e1
+      filename: docker-credential-ecr-login
       platform: linux
       url: https://amazon-ecr-credential-helper-releases.s3.us-east-2.amazonaws.com/0.13.0/linux-arm64/docker-credential-ecr-login
     - arch: amd64
       checksum: sha256:a97b898374ac0a04242668fe0a3449a526867fe50c692a3184cd89c7ed92f23e
+      filename: docker-credential-ecr-login
       platform: darwin
       url: https://amazon-ecr-credential-helper-releases.s3.us-east-2.amazonaws.com/0.13.0/darwin-amd64/docker-credential-ecr-login
     - arch: arm64
       checksum: sha256:7dba29abf9897e7897d1f228e979c2150f6826b78d614232ca0d30a13ba42b8e
+      filename: docker-credential-ecr-login
       platform: darwin
       url: https://amazon-ecr-credential-helper-releases.s3.us-east-2.amazonaws.com/0.13.0/darwin-arm64/docker-credential-ecr-login
     - arch: amd64
       checksum: sha256:e66c610d73f9d109906c00556b1f9b4639f79923daf2fbea55b06410fc4e61e7
+      filename: docker-credential-ecr-login.exe
       platform: windows
       url: https://amazon-ecr-credential-helper-releases.s3.us-east-2.amazonaws.com/0.13.0/windows-amd64/docker-credential-ecr-login.exe
     - arch: arm64
       checksum: sha256:edaae71fd4f506787a823fecd8a5947b6a51a4d5518fb72279285bddbf748bdd
+      filename: docker-credential-ecr-login.exe
       platform: windows
       url: https://amazon-ecr-credential-helper-releases.s3.us-east-2.amazonaws.com/0.13.0/windows-arm64/docker-credential-ecr-login.exe
   version: 0.13.0
@@ -41,26 +47,32 @@ dockerBuildx:
   assets:
     - arch: amd64
       checksum: sha256:903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4
+      filename: docker-buildx
       platform: linux
       url: https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64
     - arch: arm64
       checksum: sha256:05c88e0f9152825e609a1cdb391faf14d5f94d23d071eaecb87bae69d98da8b8
+      filename: docker-buildx
       platform: linux
       url: https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-arm64
     - arch: amd64
       checksum: sha256:52f6c18ba57d1d103aaaecd9c38087af124909c83aa8aa66fd6f130fc6c0619d
+      filename: docker-buildx
       platform: darwin
       url: https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.darwin-amd64
     - arch: arm64
       checksum: sha256:7a7f10602f0826d36b046e8db012b4cbfaa4ba56f9d2a5d374fe5bb7ae864fc4
+      filename: docker-buildx
       platform: darwin
       url: https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.darwin-arm64
     - arch: amd64
       checksum: sha256:4a665d2c71f6f87a42313cb8847b8e834e2dfb1626a1b57fcdbaacf41a6c8387
+      filename: docker-buildx.exe
       platform: windows
       url: https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.windows-amd64.exe
     - arch: arm64
       checksum: sha256:2edf4093a6eefc56c140a00b781c332e0654591e5952d7f13a8dd8353a9a57e1
+      filename: docker-buildx.exe
       platform: windows
       url: https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.windows-arm64.exe
   version: 0.39.1
@@ -68,34 +80,42 @@ dockerCLI:
   assets:
     - arch: amd64
       checksum: sha256:2bbf47158c61af20394f6d7e7adf708e4bd668a2770dbe3166713ccda78ee575
+      filename: docker
       platform: linux
       url: https://github.com/rancher-sandbox/rancher-desktop-docker-cli/releases/download/v29.10.1/docker-linux-amd64
     - arch: arm64
       checksum: sha256:0e0e5f0ed46fb2304da8040850887a51bda26370e4b984643be243997fbc846d
+      filename: docker
       platform: linux
       url: https://github.com/rancher-sandbox/rancher-desktop-docker-cli/releases/download/v29.10.1/docker-linux-arm64
     - arch: amd64
       checksum: sha256:7fad0776857466092c5d3874f61d1f1cbd0b1790c10b36ba1228316542867f1f
+      filename: docker
       platform: wsl
       url: https://github.com/rancher-sandbox/rancher-desktop-docker-cli/releases/download/v29.10.1/docker-wsl-amd64
     - arch: arm64
       checksum: sha256:ce73e2898a3f3db24080d0bd56036fcceaeac0d18fd20c276ff0642ba7d7d705
+      filename: docker
       platform: wsl
       url: https://github.com/rancher-sandbox/rancher-desktop-docker-cli/releases/download/v29.10.1/docker-wsl-arm64
     - arch: amd64
       checksum: sha256:757723ff053d3f249396993e6aa79c9269d06d42564c58f606dd216e0e261032
+      filename: docker
       platform: darwin
       url: https://github.com/rancher-sandbox/rancher-desktop-docker-cli/releases/download/v29.10.1/docker-darwin-amd64
     - arch: arm64
       checksum: sha256:c75c90d0c5d9a338b4b8c081824cfd64aa3fa53a89cfb00ba7948d55a04ebd04
+      filename: docker
       platform: darwin
       url: https://github.com/rancher-sandbox/rancher-desktop-docker-cli/releases/download/v29.10.1/docker-darwin-arm64
     - arch: amd64
       checksum: sha256:c18cbf57cd80a74d4f54941f9cdfcba1623e95a2cf688eee853ca6bc11f11da7
+      filename: docker.exe
       platform: windows
       url: https://github.com/rancher-sandbox/rancher-desktop-docker-cli/releases/download/v29.10.1/docker-windows-amd64.exe
     - arch: arm64
       checksum: sha256:ae78db52eff4b87ce891da8c38a5effdfcf70175ceaec24f05366d580f8edfdc
+      filename: docker.exe
       platform: windows
       url: https://github.com/rancher-sandbox/rancher-desktop-docker-cli/releases/download/v29.10.1/docker-windows-arm64.exe
   version: 29.10.1
@@ -103,61 +123,84 @@ dockerCompose:
   assets:
     - arch: amd64
       checksum: sha256:cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359
+      filename: docker-compose
       platform: linux
       url: https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64
     - arch: arm64
       checksum: sha256:e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce
+      filename: docker-compose
       platform: linux
       url: https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64
     - arch: amd64
       checksum: sha256:59ddcb7f6a077b2b11b361fca4c62a1de20fd44054ec6c98188c9bb993db4fbb
+      filename: docker-compose
       platform: darwin
       url: https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-darwin-x86_64
     - arch: arm64
       checksum: sha256:775ddf9cfad37b21a29dd83707481d3806c2a83ed2139bc5f19543857d341d81
+      filename: docker-compose
       platform: darwin
       url: https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-darwin-aarch64
     - arch: amd64
       checksum: sha256:7a0e8c884521adfb5dbf7c6250f89172cd7f5cb68ce284c401cc3fe1a116f988
+      filename: docker-compose.exe
       platform: windows
       url: https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-windows-x86_64.exe
     - arch: arm64
       checksum: sha256:b20430bda14878cee26410c1aadd6e0282a44c26f81bad540d7c8c101b4b9139
+      filename: docker-compose.exe
       platform: windows
       url: https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-windows-aarch64.exe
   version: 5.8.1
-dockerProvidedCredentialHelpers:
+dockerCredentialHelperSecretService:
   assets:
     - arch: amd64
       checksum: sha256:66e48d8e318afa2cda54c2d3e51d42ee78ed06834b5b931abe4f88df640e11ae
+      filename: docker-credential-secretservice
       platform: linux
       url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-secretservice-v0.9.13.linux-amd64
     - arch: arm64
       checksum: sha256:3ad619667bc886e30df7d3d4d1c453cacd6b9eeda3e168749921c9c09e0013dc
+      filename: docker-credential-secretservice
       platform: linux
       url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-secretservice-v0.9.13.linux-arm64
+  version: 0.9.13
+dockerCredentialHelperPass:
+  assets:
     - arch: amd64
       checksum: sha256:511951c3f27b3bf4f80e50c44558ca406bbbfc048e58d8c17a088c9add1913d4
+      filename: docker-credential-pass
       platform: linux
       url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-pass-v0.9.13.linux-amd64
     - arch: arm64
       checksum: sha256:3d10c2a8100b8c279bd3114cf627575adf3e59acba660137ee56a171a682a44f
+      filename: docker-credential-pass
       platform: linux
       url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-pass-v0.9.13.linux-arm64
+  version: 0.9.13
+dockerCredentialHelperOSXKeychain:
+  assets:
     - arch: amd64
       checksum: sha256:6609c5ca7117b2863c59470e662bd055772ec682efbc5383b87b4093ebf47a42
+      filename: docker-credential-osxkeychain
       platform: darwin
       url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-osxkeychain-v0.9.13.darwin-amd64
     - arch: arm64
       checksum: sha256:72512a79a6f1757a0b104548614dedc9de26825efcb6a4ee3e719be25578ccc2
+      filename: docker-credential-osxkeychain
       platform: darwin
       url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-osxkeychain-v0.9.13.darwin-arm64
+  version: 0.9.13
+dockerCredentialHelperWinCred:
+  assets:
     - arch: amd64
       checksum: sha256:5d22527531c4234f8a0bca7f803cb4f8a0834a6a7913042f7bc6f462f0af2ac2
+      filename: docker-credential-wincred.exe
       platform: windows
       url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-wincred-v0.9.13.windows-amd64.exe
     - arch: arm64
       checksum: sha256:b74a94ac8d1a92211ece2f546274f0e12cd968330b755d7e3112343047f9a705
+      filename: docker-credential-wincred.exe
       platform: windows
       url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-wincred-v0.9.13.windows-arm64.exe
   version: 0.9.13
@@ -165,26 +208,32 @@ electron:
   assets:
     - arch: amd64
       checksum: sha256:9ce4b0e25ce95e743b2d8f04ebfbfd76027060ff8b47829de22334fbdbdd4cc4
+      filename: electron-v45.5.0-darwin-x64.zip
       platform: darwin
       url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-darwin-x64.zip
     - arch: arm64
       checksum: sha256:00d345b061064de7e6e2c02bec7ffa1adb7ef488fe4b673bd8ad3e059a182245
+      filename: electron-v45.5.0-darwin-arm64.zip
       platform: darwin
       url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-darwin-arm64.zip
     - arch: amd64
       checksum: sha256:36b44cd0c3d355ee74557bea2353e4539f96e1a09733a52a052bd093134a6142
+      filename: electron-v45.5.0-linux-x64.zip
       platform: linux
       url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-linux-x64.zip
     - arch: arm64
       checksum: sha256:f2bd21b4167dbf0d27968347127afa6703161fdb513b1f3c61da5de9289cac0a
+      filename: electron-v45.5.0-linux-arm64.zip
       platform: linux
       url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-linux-arm64.zip
     - arch: amd64
       checksum: sha256:20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd
+      filename: electron-v45.5.0-win32-x64.zip
       platform: windows
       url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-win32-x64.zip
     - arch: arm64
       checksum: sha256:5b00f9a9fb4dff9ce448b7ff33eae14af9318b3207f7a66170254cd541becd48
+      filename: electron-v45.5.0-win32-arm64.zip
       platform: windows
       url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-win32-arm64.zip
   version: 45.5.0
@@ -192,32 +241,39 @@ helm:
   assets:
     - arch: amd64
       checksum: sha256:d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983
+      filename: helm
       platform: linux
       url: https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz
     - arch: arm64
       checksum: sha256:df31cb61680ef728f82c770e5280dd565617bee6b039d37e85c677288be4bbb0
+      filename: helm
       platform: linux
       url: https://get.helm.sh/helm-v4.3.2-linux-arm64.tar.gz
     - arch: amd64
       checksum: sha256:9e0068e9ae18c441d27388190ee7f53ae65eba44bfe910b40bdac44c4b51fa71
+      filename: helm
       platform: darwin
       url: https://get.helm.sh/helm-v4.3.2-darwin-amd64.tar.gz
     - arch: arm64
       checksum: sha256:6f3421de3a8cc2ac578c8cfb33b8edde290dde2871bc1bab12e24f2e5caeaa90
+      filename: helm
       platform: darwin
       url: https://get.helm.sh/helm-v4.3.2-darwin-arm64.tar.gz
     - arch: amd64
       checksum: sha256:03af0db72f7ba1108065365a21e2a9e581a6fdf9fd8191156373e17aab75e4dc
+      filename: helm.exe
       platform: windows
       url: https://get.helm.sh/helm-v4.3.2-windows-amd64.tar.gz
     - arch: arm64
       checksum: sha256:d409f931b42c47b68c29a7bdad79cb264cf8889eaff0033d6a168ad070005096
+      filename: helm.exe
       platform: windows
       url: https://get.helm.sh/helm-v4.3.2-windows-arm64.tar.gz
   version: 4.3.2
 wix:
   assets:
     - checksum: sha256:6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31
+      filename: wix314-binaries.zip
       platform: windows
       url: https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
   version: v3.14.1

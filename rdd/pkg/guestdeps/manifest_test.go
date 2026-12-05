@@ -158,6 +158,15 @@ distro:
       url: https://example.test/distro.xz
       checksum: sha256:ac6c23589bc4a92a4c7d823d59b029576fa9bb18bc2c081e95f59fb184547795
 `},
+		"platform must be valid": {want: `has platform "haiku"`, content: `
+distro:
+  version: 0.2.7
+  assets:
+    - platform: haiku
+      filename: distro.xz
+      url: https://example.test/distro.xz
+      checksum: sha256:ac6c23589bc4a92a4c7d823d59b029576fa9bb18bc2c081e95f59fb184547795
+`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := LoadManifest(writeManifest(t, tc.content))
@@ -243,6 +252,21 @@ func TestSelectAssetWithoutAVariant(t *testing.T) {
 	assert.Equal(t, dep.Asset.URL, "https://example.test/config-1.0.0.tar.gz")
 }
 
+func TestSelectAssetNoMatch(t *testing.T) {
+	m := loadSample(t)
+
+	dep, err := m.Select("distro", Selector{Platform: "windows", Arch: "amd64"})
+	assert.NilError(t, err)
+	assert.Assert(t, dep == nil)
+}
+
+func TestSelectAssetMismatchArch(t *testing.T) {
+	m := loadSample(t)
+
+	_, err := m.Select("distro", Selector{Platform: "linux", Arch: "mips"})
+	assert.ErrorContains(t, err, "some assets match on platform linux")
+}
+
 func TestSelectRejectsAmbiguousAndMissingAssets(t *testing.T) {
 	m := loadSample(t)
 
@@ -251,7 +275,7 @@ func TestSelectRejectsAmbiguousAndMissingAssets(t *testing.T) {
 	assert.ErrorContains(t, err, "found 2")
 
 	_, err = m.Select("distro", Selector{Platform: "linux", Arch: "arm64", Variant: "tar"})
-	assert.ErrorContains(t, err, "found 0")
+	assert.ErrorContains(t, err, "no distro asset matches")
 
 	_, err = m.Select("nerdctl", Selector{Platform: "linux", Arch: "amd64"})
 	assert.ErrorContains(t, err, `no dependency "nerdctl"`)

@@ -183,7 +183,7 @@ distro:
 	var log bytes.Buffer
 	err := run(t.Context(), &log, manifestPath, filepath.Join(dir, "embedded"), filepath.Join(dir, "cache"), "linux", "arm64", nil)
 	assert.ErrorContains(t, err, manifestPath)
-	assert.ErrorContains(t, err, "found 0")
+	assert.ErrorContains(t, err, "no distro asset matches")
 }
 
 // A build that produced its own artifact stages it in place of the download.

@@ -36,8 +36,8 @@ export function cartesian<A extends string, B extends string>(
 }
 
 /** The host platforms most dependencies publish for. */
-const HOST_PLATFORMS: readonly AssetPlatform[] = ['linux', 'darwin', 'windows'];
-const ARCHES: readonly GoArch[] = ['amd64', 'arm64'];
+const HOST_PLATFORMS = ['linux', 'darwin', 'windows'] as const satisfies AssetPlatform[];
+const ARCHES = ['amd64', 'arm64'] as const satisfies GoArch[];
 
 export class Helm extends GlobalDependency(GitHubDependency) {
   readonly name = 'helm';
@@ -65,7 +65,7 @@ export class Helm extends GlobalDependency(GitHubDependency) {
         verify: { algorithm: 'sha256', expected: sidecar[archiveName] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename: exeName(platform, this.name), url, checksum };
     }));
   }
 }
@@ -87,7 +87,7 @@ export class DockerCLI extends GlobalDependency(GitHubDependency) {
   async getAssets(version: string): Promise<DependencyAsset[]> {
     const baseURL = `https://github.com/${ this.githubOwner }/${ this.githubRepo }/releases/download/v${ version }`;
     const upstream = await fetchUpstreamChecksums(`${ baseURL }/sha256sum.txt`, 'sha256');
-    const platforms: readonly AssetPlatform[] = ['linux', 'wsl', 'darwin', 'windows'];
+    const platforms = ['linux', 'wsl', 'darwin', 'windows'] as const satisfies AssetPlatform[];
 
     return Promise.all(cartesian(platforms, ARCHES).map(async([platform, arch]) => {
       const executableName = `docker-${ platform }-${ arch }${ exeSuffix(platform) }`;
@@ -95,8 +95,9 @@ export class DockerCLI extends GlobalDependency(GitHubDependency) {
       const checksum = await downloadAndHash(url, {
         verify: { algorithm: 'sha256', expected: upstream[executableName] },
       });
+      const filename = exeName(platform === 'wsl' ? 'linux' : platform, 'docker');
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename, url, checksum };
     }));
   }
 }
@@ -132,7 +133,7 @@ export class DockerBuildx extends GlobalDependency(GitHubDependency) {
         verify: { algorithm: 'sha256', expected: upstream[executableName] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename: exeName(platform, 'docker-buildx'), url, checksum };
     }));
   }
 }
@@ -163,7 +164,7 @@ export class DockerCompose extends GlobalDependency(GitHubDependency) {
         verify: { algorithm: 'sha256', expected: sidecar[executableName] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename: exeName(platform, 'docker-compose'), url, checksum };
     }));
   }
 }
@@ -183,42 +184,33 @@ export class CheckSpelling extends GlobalDependency(GitHubDependency) {
   }
 }
 
-export class DockerProvidedCredHelpers extends GlobalDependency(GitHubDependency) {
-  readonly name = 'dockerProvidedCredentialHelpers';
+export class DockerProvidedCredHelper extends GlobalDependency(GitHubDependency) {
+  readonly name: string;
   readonly githubOwner = 'docker';
   readonly githubRepo = 'docker-credential-helpers';
 
-  /** The credential helpers published for each platform. */
-  private static readonly helperNames: Record<AssetPlatform, string[]> = {
-    linux:   ['docker-credential-secretservice', 'docker-credential-pass'],
-    darwin:  ['docker-credential-osxkeychain'],
-    windows: ['docker-credential-wincred'],
-    wsl:     [],
-  };
+  constructor(name: string) {
+    super();
+    this.name = name;
+  }
 
   async download(context: DownloadContext): Promise<void> {
-    const version = context.dependencies[this.name].version;
-    const arch = context.goArch;
     const assets = selectAssets(context, this.name);
-    const expected = DockerProvidedCredHelpers.helperNames[context.goPlatform];
 
-    // selectAssets() returns [] rather than throwing, so we would silently skip
-    // a helper the manifest omits.
-    if (assets.length !== expected.length) {
-      throw new Error(
-        `Expected ${ expected.length } ${ this.name } assets for ` +
-        `${ context.goPlatform }/${ arch }, found ${ assets.length }.`,
-      );
+    if (!assets.length) {
+      const platformAssets = selectAssets(context, this.name, { platform: context.goPlatform });
+      // If there are assets for the platform, but not for the full context,
+      // there was probably a problem with the manifest that missed an arch.
+      if (platformAssets.length > 0) {
+        throw new Error(`No matching assets for ${ this.name } on ${ context.goPlatform }/${ context.goArch }, but found for the platform.`);
+      }
     }
+
     // starting with the 0.7.0 the upstream releases have a broken ad-hoc signature
     const codesign = context.platform === 'darwin';
 
     await Promise.all(assets.map((asset) => {
-      const fullBinName = path.basename(new URL(asset.url).pathname);
-      const baseName = fullBinName
-        .replace(`-v${ version }.${ context.goPlatform }-${ arch }`, '')
-        .replace(/\.exe$/, '');
-      const destPath = path.join(context.binDir, exeName(context, baseName));
+      const destPath = path.join(context.binDir, asset.filename);
 
       return download(asset.url, destPath, { expectedChecksum: asset.checksum, codesign });
     }));
@@ -227,22 +219,24 @@ export class DockerProvidedCredHelpers extends GlobalDependency(GitHubDependency
   async getAssets(version: string): Promise<DependencyAsset[]> {
     const baseURL = `https://github.com/${ this.githubOwner }/${ this.githubRepo }/releases/download/v${ version }`;
     const upstream = await fetchUpstreamChecksums(`${ baseURL }/checksums.txt`, 'sha256');
-    const matrix: { platform: AssetPlatform, arch: GoArch, baseName: string }[] = [];
+    const matrix: Required<Pick<DependencyAsset, 'platform' | 'arch' | 'filename'>>[] = [];
 
-    for (const platform of HOST_PLATFORMS) {
-      for (const [baseName, arch] of cartesian(DockerProvidedCredHelpers.helperNames[platform], ARCHES)) {
-        matrix.push({ platform, arch, baseName });
+    for (const asset of await this.currentAssets) {
+      if (!asset.arch) {
+        throw new Error(`Asset for ${ this.name } (${ asset.platform }) does not have an arch.`);
       }
+      matrix.push(asset as Required<Pick<DependencyAsset, 'platform' | 'arch' | 'filename'>>);
     }
 
-    return Promise.all(matrix.map(async({ platform, arch, baseName }) => {
-      const fullBinName = `${ baseName }-v${ version }.${ platform }-${ arch }${ exeSuffix(platform) }`;
+    return Promise.all(matrix.map(async({ platform, arch, filename }) => {
+      const bareName = filename.replace(/\.exe$/, '');
+      const fullBinName = `${ bareName }-v${ version }.${ platform }-${ arch }${ exeSuffix(platform) }`;
       const url = `${ baseURL }/${ fullBinName }`;
       const checksum = await downloadAndHash(url, {
         verify: { algorithm: 'sha256', expected: upstream[fullBinName] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename, url, checksum };
     }));
   }
 }
@@ -264,16 +258,16 @@ export class ECRCredHelper extends GlobalDependency(GitHubDependency) {
     const baseUrl = 'https://amazon-ecr-credential-helper-releases.s3.us-east-2.amazonaws.com';
 
     return Promise.all(cartesian(HOST_PLATFORMS, ARCHES).map(async([platform, arch]) => {
-      const binName = `${ baseName }${ exeSuffix(platform) }`;
-      const url = `${ baseUrl }/${ version }/${ platform }-${ arch }/${ binName }`;
+      const filename = exeName(platform, baseName);
+      const url = `${ baseUrl }/${ version }/${ platform }-${ arch }/${ filename }`;
       // Upstream publishes a per-binary `<bin>.sha256` sidecar in GNU format,
       // indexed by the bare binary name without the platform-prefixed path.
       const sidecar = await fetchUpstreamChecksums(`${ url }.sha256`, 'sha256');
       const checksum = await downloadAndHash(url, {
-        verify: { algorithm: 'sha256', expected: sidecar[binName] },
+        verify: { algorithm: 'sha256', expected: sidecar[filename] },
       });
 
-      return { platform, arch, url, checksum };
+      return { platform, arch, filename, url, checksum };
     }));
   }
 }
