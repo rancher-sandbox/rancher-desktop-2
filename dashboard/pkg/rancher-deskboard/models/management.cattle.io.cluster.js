@@ -5,6 +5,13 @@ import Cluster from '@shell/models/management.cattle.io.cluster';
 // status.info that Rancher's own controllers populate.
 export default class LocalCluster extends Cluster {
   get statusInfo() {
+    // When Rancher runs in this cluster, its controllers fill status.info.
+    // But status.version then has an empty platform, so the version branch
+    // below wouldn't show the architecture.
+    if (this.status?.info) {
+      return this.status.info;
+    }
+
     const version = this.status?.version;
 
     if (version) {
