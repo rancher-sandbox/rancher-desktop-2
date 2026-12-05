@@ -1,4 +1,4 @@
-# Based on rancher/ui-locales zh-hans.yaml at e538b156d5, Apache-2.0; see ui-locales.LICENSE.
+# Based on rancher/ui-locales zh-hans.yaml at e538b156d5 and 3bd884e13b, Apache-2.0; see ui-locales.LICENSE.
 generic:
   unified: 统一视图
   split: 分屏视图
@@ -18,6 +18,7 @@ generic:
   ascending: 升序
   and: ' 和 '
   back: 返回
+  byteLimitExceeded: '{name} 超出了 {byteLimit} 字节的文件大小限制'
   cancel: 取消
   confirm: 确认
   colorPicker: 颜色选择器
@@ -31,6 +32,7 @@ generic:
   copyValueToClipboard: 复制 {value} 到剪贴板
   copiedToClipboard: 文本已复制到剪贴板
   create: 创建
+  createNew: 新建…
   created: 创建时间
   custom: 自定义
   customize: 自定义
@@ -42,6 +44,7 @@ generic:
   download: 下载
   enabled: 已启用
   error: 错误
+  errorReadingFile: 读取文件出错
   here: 此处
   id: ID
   ignored: 已忽略
@@ -101,6 +104,7 @@ generic:
   type: 类型
   unknown: 未知
   upload: 上传
+  warning: 警告
   provisioning: —
   key: 键
   value: 值
@@ -121,7 +125,6 @@ generic:
       1d: 1天
       7d: 7天
       30d: 30天
-  tooltip: 工具提示
   completed: 已完成
   enable: 启用
   disable: 禁用
@@ -138,6 +141,7 @@ generic:
   tag: 标签
   placeholder: 例如：{text}
   moreInfo: 更多信息
+  hintFor: '{label} 提示'
   selectors:
     label: 选择器
     matchingResources:
@@ -153,7 +157,9 @@ generic:
     key: 第 {index} 行的键
     value: 第 {index} 行的值
     remove: 移除第 {index} 行
+    keyValueRemove: 移除第 {index} 行的键值对
     addKeyValue: 添加新的键值行
+    addBtnAriaLabel: 键值输入中的{label}
     readKeyValue: 从文件读取键值
     genericAddRow: 添加新行
     arrayList: 数组列表输入
@@ -175,35 +181,44 @@ graph:
   loading: 正在加载图表数据...
   rendering: 正在渲染图表...
 locale:
-  menu: 语言选择器菜单
+  menu: 语言选择器
   en-us: 英语
   zh-hans: 简体中文
   none: （无）
 nav:
   skipToContent: 跳转到主要内容
+  jumpTo:
+    placeholder: 跳转到...
+    tooltip: 开始输入以快速查找并跳转到特定部分（{shortcut}）
+    ariaLabel: 跳转到导航部分
+    noResults: 没有匹配的部分
+    popularHeading: 热门条目
+    recentHeading: 最近使用
   ariaLabel:
-    clusterIconKeyCombo: 集群键盘快捷键组合图标
     localClusterIcon: local 集群图标
     clusterProvIcon: 集群 {cluster} 的提供商图标
     topLevelMenu: 主菜单
     sideNav: 二级菜单
     homePage: 首页导航菜单
     cluster: 集群菜单项
-    harvesterCluster: Harvester 集群菜单项
-    seeAll: 查看所有集群菜单项
+    harvesterCluster: '[[Harvester]] 集群菜单项'
     multiClusterApps: 主菜单多集群应用菜单项
     configurationApps: 主菜单配置应用菜单项
     support: 支持页面链接
     about: 简介页面链接
     pinCluster: 固定/取消固定 {cluster} 集群
     collapseExpand: 折叠/展开菜单组
+    expand: 展开 {group} 菜单组
+    collapse: 折叠 {group} 菜单组
+    collapseAllSections: 折叠所有部分
     productAboutPage: 产品简介页面链接
   alt:
     mainMenuIcon: 主菜单图标
     mainMenuRancherLogo: 主菜单 Rancher 徽标
     userAvatar: 用户头像图片
-  expandCollapseAppBar: 展开/折叠应用栏
-  harvesterDashboard: Harvester 仪表板
+  expandAppBar: 展开应用栏
+  collapseAppBar: 折叠应用栏
+  harvesterDashboard: '[[Harvester]] 仪表板'
   backToRancher: 集群管理器
   tools: 工具
   clusterTools: 集群工具
@@ -224,8 +239,6 @@ nav:
   rotateCertificates: 轮换证书
   rotateEncryptionKeys: 轮换加密密钥
   takeSnapshot: 创建快照
-  seeAllClusters: 查看所有集群
-  seeAllClustersCollapsed: 查看全部
   keyComboTooltip: 切换集群并保留当前位置
   group:
     cluster: 集群
@@ -271,9 +284,7 @@ nav:
     Storagemigration: 存储迁移
   ns:
     all: 所有命名空间
-    clusterLevel: 仅集群资源
     namespace: '{name}'
-    namespaced: 仅命名空间资源
     orphan: 不在项目内
     project: 项目：{name}
     system: 仅系统命名空间
@@ -285,31 +296,60 @@ nav:
     legacy: 旧版应用
     configuration: 配置
     hci: HCI
+  pinClusterError: 无法保存您固定的集群
+  pinnedCluster:
+    explore: 浏览 {name}，或拖动它来调整已固定集群的顺序
+    exploreOnlyPinned: 浏览 {name}
+    blocked: 您无法浏览 {name}（{reason}），但可以拖动它来调整已固定集群的顺序
+    blockedOnlyPinned: 您无法浏览 {name}（{reason}）
   search:
-    placeholder: 过滤集群...
-    noResults: 没有匹配的集群
-    clusters: 集群
-    ariaLabel: 在主菜单中过滤集群
-  resourceSearch:
-    label: 资源类型搜索
-    prompt: 搜索 Kubernetes 资源/自定义资源类型
-    toolTip: 资源类型搜索 {key}
-    placeholder: 输入以搜索资源类型...
-    filteringDescription: 使用此输入框将立即过滤下方列表中的结果
+    clusters: |-
+      {count, plural,
+        other {集群}
+      }
+  switcher:
+    ariaLabel: 集群切换器
+    clusterSwitch: 切换集群
+    shortcutTooltip: 切换集群（{shortcut}）
+    jumpTo: 跳转到...
+    pinned: 已固定的集群
+    recent: 最近使用
+    allClusters: 所有集群
+    matches: 匹配项
+    managementCluster: 管理集群
+    noMatch: 没有匹配的集群
+    noClusters: 没有可显示的集群。
+    loadError: 无法加载您的集群。请关闭后重试。
+    aria:
+      search: 跳转到集群（搜索所有集群）
+      clusterList: 集群列表
+      searching: 正在搜索集群
+      results: |-
+        {count, plural,
+          other {# 个集群}
+        }
+      noResults: 没有匹配的集群
+      notReady: 未就绪
+      pinned: 已固定
+      pinnedCluster: '{cluster} 已固定'
+      unpinnedCluster: '{cluster} 已取消固定'
   header:
     setLoginPage: 设置为登录页面
     showHideBanner: 显示/隐藏横幅
+    pinCluster: 固定集群（{shortcut}）
+    unpinCluster: 取消固定集群（{shortcut}）
   userMenu:
     preferences: 偏好设置
     accountAndKeys: 账号和 API 密钥
+    whatsNew: 新功能
     logOut: 登出
     label: 用户菜单
     button:
       label: 打开用户菜单
   actionMenu:
-    label: 页面操作菜单
+    label: 页面操作
     button:
-      label: 打开页面操作菜单
+      label: 打开页面操作
   notifications:
     label: 通知中心
     button:
@@ -322,6 +362,7 @@ nav:
     resourceListNotListable: 无法列出资源类型 { resource }
     resourceListNotFound: 未找到资源类型 { resource }，无法显示列表
     resourceIdNotFound: 未找到 ID 为 { fqid } 的资源 { resource }，无法显示资源详细信息
+    didYouMean: 您是不是要找 <a href="{url}">{resource}</a>？
     reload: 重新加载
     separator: 或
 product:
@@ -385,24 +426,26 @@ about:
   title: 简介
   versions:
     downloadImages: 下载 {listName} 镜像列表
-    downloadCli: 下载 {os} 版 CLI
     githubRepo: 打开 {name} 组件的 GitHub 仓库
     title: 版本
     component: 组件
     version: 版本
-    cli: CLI
+    cli: Rancher CLI
     helm: Helm
     machine: Machine
     rancher: Rancher
     releaseNotes: 查看发行说明
-  os:
-    mac: macOS
-    windows: Windows
-    linux: Linux
   downloadImageList:
     title: 镜像列表
-  downloadCLI:
-    title: CLI 下载
+  cli:
+    title: Rancher CLI（旧版）
+    description: 此版本的 Rancher CLI 将在未来的版本中弃用，并且不会再获得新功能。目前它仍受到完整支持，现有的脚本和自动化可以继续正常工作，但我们建议从下方的新版 Rancher CLI 开始使用。
+    docsLink: 查看 Rancher CLI 文档
+    new:
+      title: 新版 Rancher CLI（AI 与智能体版）
+      badge: 新
+      description: 专为 AI、AI 智能体和自治 Kubernetes 打造的智能 CLI。
+      githubLink: 在 GitHub 上查看（rancher/rancher-cli）
   diagnostic:
     title: 诊断
     checkboxTooltip: 用前 10 个资源的响应时间补充诊断数据。这可能需要一些时间才能完成
@@ -428,6 +471,24 @@ about:
     modal:
       title: 未生成响应时间。
       body: 生成响应时间以提供更具体的信息。
+  licenses:
+    title: 开源许可证
+    description: 此仪表板基于其他开源软件构建。单击下方可查看第三方软件包及其许可证的完整列表。
+    viewLicenses: 查看许可证
+    page:
+      title: 开源许可证
+      hint: 单击许可证可查看其全文。
+      error: 加载许可证失败（{error}）。请稍后重试。
+    table:
+      package: 软件包
+      license: 许可证
+      viewFor: 查看 {name} 的 {license} 许可证文本
+    panel:
+      none: 此软件包没有可用的许可证内容。
+      declaredAs: 声明的许可证：{license}
+      rawLicense: 原始表达式：{expression}
+      author: 作者：{author}
+      textLabel: 许可证文本
 accountAndKeys:
   title: 账号和 API 密钥
   account:
@@ -480,6 +541,102 @@ addonConfigConfirmation:
 addProjectMemberDialog:
   title: 添加项目成员
 authConfig:
+  enableLimitReached: 已启用另一个外部提供商。Rancher Community 一次只允许配置一个外部身份认证提供商。请先禁用当前启用的提供商再添加其他提供商，或使用 Rancher Prime 同时启用多个提供商。
+  enableLimitReachedPrime: 已启用另一个外部提供商。multiple-auth-providers 功能开关已关闭，因此一次只能启用一个外部身份认证提供商。请先禁用当前启用的提供商再添加其他提供商，或在“全局设置 > 功能开关”中开启该开关以同时启用多个提供商。
+  list:
+    title: 身份认证提供商
+    description: 配置用户可用于登录 Rancher 的身份提供商。
+    create: 添加提供商
+    external: 外部提供商
+    local: 本地身份认证
+    customiseLogin: 自定义登录页面
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    empty:
+      title: 未配置外部提供商
+      description: 所有人都使用本地 Rancher 账号登录。连接身份提供商后，用户即可使用现有的公司凭证登录。
+      create: 添加提供商
+      learnMore: 外部身份认证的工作原理
+    prime:
+      title: 使用 SUSE Rancher Prime 同时启用多个身份认证提供商
+      description: Rancher Community 一次仅支持一个外部身份认证提供商，因此需要先禁用当前启用的提供商才能切换。使用 <primeUrl>SUSE Rancher Prime</primeUrl>，员工、承包商和合作伙伴可以分别通过各自已在使用的提供商登录，所有提供商同时启用。
+      action: 了解 SUSE Rancher Prime
+    primeFlagOff:
+      title: 通过 multiple-auth-providers 功能开关同时启用多个身份认证提供商
+      description: multiple-auth-providers 功能开关已关闭，因此一次只能启用一个外部身份认证提供商。请先禁用当前启用的提供商再进行切换，或开启该开关，让员工、承包商和合作伙伴分别通过各自已在使用的提供商登录，所有提供商同时启用。
+      action: 前往功能开关
+    disableLocal:
+      label: 禁用本地用户登录
+      description: 用户只能通过外部提供商登录。本地账号仍然保留，但不能用于登录。
+      risk: 本地登录已关闭。如果所有外部提供商都无法访问，将没有人能够登录，恢复访问需要通过命令行访问集群。
+    localRow:
+      title: 本地身份认证
+      chip: 内置
+      description: 管理员账号。仅在提供商不可用时使用。
+      descriptionDisabled: 账号仍然存在并保留其权限，但不能用于登录。
+      meta: Rancher 管理的账号
+      active: 已启用
+      disabled: 已禁用
+      manageUsers: 管理本地用户
+  access:
+    title: '{provider} - 访问权限'
+    type: 类型
+  create:
+    back: 身份认证提供商
+    unknownProvider: 此 Rancher 不支持 {provider} 提供商。
+    limitReached: 已启用另一个外部提供商。Rancher Community 一次只允许配置一个外部身份认证提供商。请先禁用当前启用的提供商再添加其他提供商，或使用 Rancher Prime 同时启用多个提供商。
+    limitReachedPrime: 已启用另一个外部提供商。multiple-auth-providers 功能开关已关闭，因此一次只能启用一个外部身份认证提供商。请先禁用当前启用的提供商再添加其他提供商，或在“全局设置 > 功能开关”中开启该开关以同时启用多个提供商。
+    provider:
+      title: 添加 {provider}
+    clone:
+      title: 克隆 {name}
+      notFound: '{name} 不是可以在此处克隆的身份认证提供商。'
+    name:
+      label: 名称
+      required: 名称为必填项。
+      invalid: 请使用小写字母、数字和连字符，并以字母或数字开头和结尾。
+      taken: '{name} 已被其他提供商使用。'
+    descriptionField:
+      label: 描述
+      placeholder: 例如：工程与支持部门。
+  add:
+    title: 添加身份认证提供商
+    subtitle: 选择要连接的提供商。Rancher 仅支持一个外部提供商，用户将使用它登录。如果以后要使用其他提供商，需要先删除此提供商，再配置新的提供商。
+    subtitleMultiple: 选择要连接的提供商。可以同时启用多个外部提供商，用户可以选择使用哪一个登录。
+    subtitlePrimeSingle: 选择要连接的提供商。multiple-auth-providers 功能开关已关闭，因此一次只能启用一个外部提供商。在“全局设置 > 功能开关”中开启该开关，即可同时启用多个提供商。
+    searchPlaceholder: 搜索提供商
+    filterLabel: 协议
+    filterAll: 全部
+    noResults: 没有与搜索匹配的提供商。
+    resultCount: |-
+      {count , plural,
+        =1 { {count} 个提供商与搜索匹配。 }
+        other { {count} 个提供商与搜索匹配。 }
+      }
+  disable:
+    action: 禁用
+    title: 禁用 {name}？
+    titleGeneric: 禁用此身份认证提供商？
+    loggedOut: 当前使用此提供商登录的所有用户都将被登出，并重定向到登录页面。
+    learnMore: 禁用提供商后如何恢复访问
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    irreversible: 此操作无法撤销。禁用会删除为此提供商存储的所有资源。
+    acknowledge: 我了解这些用户和权限将被删除
+    confirm: 禁用并删除
+  disableLast:
+    title: 禁用 {name}？
+    titleGeneric: 禁用此身份认证提供商？
+    soleProvider: 本地登录已关闭，且 {name} 是您唯一的外部提供商。现在禁用它将导致无法登录 Rancher。
+    remedy: 请先重新开启本地登录，再禁用该提供商。新的提供商配置完成并正常工作后，您可以再次关闭本地登录。
+    refusal: 在本地登录关闭期间，Rancher 不会禁用最后一个外部提供商。
+    locked: 此安装已锁定关闭本地登录，因此无法在此处重新开启。恢复访问需要通过命令行访问集群。
+    confirm: 重新开启本地登录
+  disableLocal:
+    title: 禁用本地用户登录？
+    effect: 从现在起，用户只能通过外部提供商登录。本地账号不会被删除并保留其权限，但不能用于登录。
+    recovery: 您可以随时在提供商列表中重新关闭此选项，但前提是您仍然能够登录。如果在此选项开启期间所有外部提供商都无法访问，恢复访问需要通过命令行访问集群。
+    soleRoute: 外部提供商将成为所有用户（包括管理员）唯一的登录方式。
+    acknowledge: 我了解本地账号将无法再登录
+    confirm: 禁用本地登录
   slo:
     sloTitle: 登出行为
     sloOptions:
@@ -487,7 +644,7 @@ authConfig:
       logoutAll: 登出 Rancher 和 {name}（包括在 {name} 中注册的所有其他应用）
       choose: 允许用户在额外的登出步骤中从上述选项中选择一个
   accessMode:
-    label: 配置允许哪些用户登录和使用 {vendor}
+    label: 配置允许哪些用户使用此提供商登录
     required: 只有授权用户和组能够访问
     restricted: 允许集群和项目的成员，以及授权用户和组访问
     unrestricted: 允许任何有效用户访问
@@ -625,6 +782,7 @@ authConfig:
     cert: 证书
     disabledStatusBitmask: 禁用状态位掩码
     groupDNAttribute: 组 DN 属性
+    groupIDAttribute: 组标识符属性
     groupMemberMappingAttribute: 组成员映射属性
     groupMemberUserAttribute: 组成员用户属性
     groupSearchBase:
@@ -634,6 +792,10 @@ authConfig:
       label: 主机名/IP
       placeholder: 例如：server1,server2
       hint: 可以使用逗号分隔列表来指定多个服务器
+    idAttribute:
+      tip: 在 Rancher 中用来标识用户或组的属性，用于替代其标识名称（Distinguished Name），这样即使在目录中移动或重命名该条目，其权限也会保留。留空则使用标识名称。
+      locked: 提供商启用期间无法更改此项。请先禁用该提供商再进行更改。
+      samlTip: 此属性的值需与身份提供商在 UID 字段（用户）或组字段（组）中发送的值一致，从而让搜索结果与已登录的主体相匹配。留空则用户使用登录属性，组使用组 DN 属性。
     loginAttribute: 登录属性
     nameAttribute: 名称属性
     nestedGroupMembership:
@@ -667,6 +829,7 @@ authConfig:
       tip: 启用后，Rancher 将使用 Service Account 而不是用户账号来搜索用户和组。
     tls: TLS
     userEnabledAttribute: 用户启用属性
+    userIDAttribute: 用户标识符属性
     userMemberAttribute: 用户成员属性
     userLoginFilter: 用户登录过滤器
     userSearchBase:
@@ -697,6 +860,16 @@ authConfig:
     okta: 配置 Okta 账号
     ping: 配置 Ping 账号
     shibboleth: 配置 Shibboleth 账号
+    genericsaml: 配置通用 SAML 提供商
+    nameIDFormat: NameID 格式
+    nameIDFormatOptions:
+      unspecified: 未指定
+      emailAddress: 电子邮件地址
+      transient: 临时
+      persistent: 持久
+    signatureMethod: 签名算法
+    allowIdpInitiated: 允许 IdP 发起的登录
+    forceAuthn: 强制重新进行身份认证
     showLdap: 配置 OpenLDAP 服务器
     userName: 用户名字段
     search:
@@ -814,9 +987,6 @@ authConfig:
     disabled: '{provider} 身份认证提供商当前已禁用。'
     enabled: '{provider} 身份认证提供商当前已启用。'
   testAndEnable: 测试并启用身份认证
-  noneEnabled: 本地身份认证始终处于启用状态，但您可以从下方列出的身份认证提供商中再选择一个。
-  localEnabled: '{vendor} 已配置为允许访问其本地数据库中的账号。'
-  manageLocal: 管理账号
 authGroups:
   actions:
     refresh: 刷新组成员身份
@@ -838,6 +1008,14 @@ assignTo:
 asyncButton:
   alt:
     iconAlt: 异步按钮图标
+  announcement:
+    waiting: 进行中
+    success: 成功
+    error: 失败
+    withLabel:
+      waiting: '{label}：进行中'
+      success: '{label}：成功'
+      error: '{label}：失败'
   registerApplication:
     action: 添加应用
     success: 已添加
@@ -956,6 +1134,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: 正在刷新&hellip;
+    successAnnouncement: 已刷新
+    errorAnnouncement: 刷新失败
   manual-refresh:
     action: ''
     actionIcon: refresh
@@ -965,6 +1146,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: 正在刷新&hellip;
+    successAnnouncement: 已刷新
+    errorAnnouncement: 刷新失败
   remove:
     action: 移除
     success: 已移除
@@ -1184,6 +1368,7 @@ catalog:
     windowsIncompatible: 仅 Linux
     versionWindowsIncompatible: 仅限 Linux 版本
     header: Chart
+    cannotListApps: 您没有列出已安装应用的权限，而查看 Chart 需要此权限
     noCharts:
       title: 没有可显示的 Chart
       message: <b>提示：</b>撤销您最后应用的过滤条件或<resetAllFilters>清除所有过滤条件</resetAllFilters>，并确保已配置正确的<repositoriesUrl>仓库</repositoriesUrl>。
@@ -1284,16 +1469,6 @@ catalog:
       requiresMissing: 此 Chart 需要另一个提供 {name} 的 Chart，但未找到。
       insufficientCpu: 这个 Chart 需要 {need, number} 个 CPU 核，但集群只有 {have, number} 个可用。
       insufficientMemory: 这个 Chart 需要 {need} 内存，但集群只有 {have} 可用。
-      legacy:
-        label: 这是一个{legacyType}应用，无法在此处修改
-        enableLegacy:
-          prompt: 您需要启用旧版功能才能编辑此应用
-          goto: 前往功能开关设置
-        navigate: 前往旧版应用
-        mcmNotSupported: 无法通过此 UI 管理旧版多集群应用
-        category:
-          legacy: 旧版
-          mcm: 多集群
     header:
       install: 安装 {name}
       installGeneric: 安装 Chart
@@ -1331,6 +1506,12 @@ catalog:
       chartOptions: 编辑选项
       valuesYaml: 编辑 YAML
       diff: 比较变化
+      chartDefaults:
+        label: Chart 值
+        hint: 编辑 Chart 默认值，下方叠加显示了您的覆盖值（如有），与 Helm 的解析方式完全一致。只有右侧显示的您的更改会被保存。要取消设置某个属性，请将其显式设置为“null”。
+      overrides:
+        label: 您的值
+        hint: 这些值将覆盖 Chart 默认值。只有这些值会被保存。
     slideIn:
       dock: 停靠到 Shell
     steps:
@@ -1359,6 +1540,8 @@ catalog:
         label: 值
         subtext: 更改应用的工作方式
         description: 配置 Helm 用来定义应用的值。
+        overridesDescription:
+          upgrade: 您在 {from} 中的值将叠加应用到 {to} 的默认值之上，与 helm upgrade 的行为一致。
         chartInfo:
           button: 查看 Chart 信息
           label: Chart 信息
@@ -1442,6 +1625,20 @@ catalog:
       enableLabel: 启用刷新间隔
     downloaded:
       label: 已下载
+    detail:
+      overview: 概述
+      source: 源
+      type: 类型
+      status: 状态
+      authentication: 身份认证
+      caBundle: CA 证书包
+      exponentialBackOff: 指数退避（最短/最长/重试次数）
+      charts:
+        label: 内容
+        view: 查看 Chart
+        none: 没有可用的内容
+      extensions:
+        view: 查看扩展
     error:
       refresh: 刷新仓库时出错
   tools:
@@ -1552,6 +1749,8 @@ compliance:
   testsToSkip: 要跳过的测试
   alerting: 告警
   detail:
+    noReport: 暂无可用的扫描报告。当前扫描状态：{state}。扫描完成后，报告将显示在此处。
+    noReportWithMessage: 暂无可用的扫描报告。当前扫描状态：{state} - {message}。扫描完成后，报告将显示在此处。
     subRow:
       noNodes: 无其他信息
 cluster:
@@ -1608,7 +1807,7 @@ cluster:
       label: vSphere
       note: <b>重要</b>：在附加配置标签页中配置 vSphere 云提供商和存储提供商选项。
     harvester:
-      label: Harvester
+      label: '[[Harvester]]'
   copyConfig: 将 KubeConfig 复制到剪贴板
   copiedConfig: 已将 KubeConfig 复制到剪贴板
   custom:
@@ -1769,6 +1968,11 @@ cluster:
           minimumAllocatable: 强烈建议选择可分配设备数量大于节点数（主机数量）的 vGPU，以避免集群更新后出现“无法调度”错误。
         errors:
           notAllocatable: '[{vGpu}] vGPU 设备不可分配；需要：{allocated}，可分配：{allocatable}'
+      hostDevices:
+        warnings:
+          minimumAllocatable: 强烈建议选择可分配设备数量大于节点数（主机数量）的 PCI 设备，以避免集群更新后出现“无法调度”错误。共享同一 IOMMU 组的设备必须全部一起选择。
+        errors:
+          notAllocatable: '[{hostDevice}] PCI 设备不可分配；需要：{allocated}，可分配：{allocatable}'
       volume:
         title: 卷
         volume: 卷
@@ -1776,6 +1980,50 @@ cluster:
         addVolume: 添加卷
         addVMImage: 添加虚拟机镜像
         storageClass: 存储类
+      storageOptions:
+        profile:
+          label: 存储性能配置
+          tip: “高性能”会禁用主机缓存、使用原生 AIO，并为磁盘分配专用 I/O 线程。选择“自定义”可自行设置每个选项。
+          default: 默认
+          highPerformance: 高性能
+          custom: 自定义
+        highPerformanceTip: 此磁盘将不使用主机缓存，并使用原生 AIO 和专用 I/O 线程。
+        cache:
+          label: 缓存模式
+          tip: 主机缓存磁盘 I/O 的方式。“无”最适合块存储上的高吞吐量虚拟机，“WriteBack”侧重性能，“WriteThrough”侧重持久性。
+          default: 默认（Hypervisor）
+          none: 无（不使用主机缓存）
+          writeback: WriteBack
+          writethrough: WriteThrough
+        io:
+          label: I/O 模式
+          tip: QEMU 提交 I/O 的方式。“原生”（Linux AIO）开销最低，需要将缓存模式设为“无”。“线程”使用主机线程池。
+          default: 默认（Hypervisor）
+          native: 原生（AIO）
+          threads: 线程
+          nativeTip: 原生 I/O 模式需要禁用主机缓存，因此缓存模式已设为“无”。
+        dedicatedIOThread:
+          label: 专用 I/O 线程
+          tip: 为此磁盘分配独立的 I/O 线程，而不是与其他磁盘共享。适用于 I/O 负载较重的磁盘。
+        busWarning: 此磁盘使用 {bus} 总线。专用 I/O 线程（以及“高性能”配置）需要使用 virtio 总线。
+      vmStorageOptions:
+        title: 存储性能
+        description: 这些选项适用于虚拟机的所有卷。
+        blockMultiQueue:
+          label: Virtio 块设备多队列
+          tip: 为每个 vCPU 分配一个队列来分散磁盘 I/O，使其在多个 CPU 上处理。
+        ioThreadsPolicy:
+          label: I/O 线程策略
+          tip: “共享”为所有磁盘使用一个 I/O 线程。“自动”将磁盘分散到一个线程池中。“补充池”使用固定数量的线程。
+          default: 禁用（默认）
+          shared: 共享
+          auto: 自动
+          supplementalPool: 补充池
+          sharedTip: 有卷请求了专用 I/O 线程，因此将使用“共享”策略。
+        ioThreadCount:
+          label: I/O 线程数
+          tip: 补充池中的 I/O 线程数量。
+          invalid: 使用“补充池”策略时，I/O 线程数必须至少为 1。
       reservedMemory: 预留内存
       sshUser: SSH 用户名
       userData:
@@ -1787,7 +2035,7 @@ cluster:
       kubeconfigContent:
         label: Kubeconfig 内容
       placeholder: 命名空间/名称
-      cluster: 导入的 Harvester 集群
+      cluster: 导入的 [[Harvester]] 集群
       enableTpm: 启用 TPM
       enableCpuPinning: 启用 CPU 绑定
       cpuPinningTooltip: 启用 CPU 绑定可以为 Harvester 虚拟机带来更好的性能并降低延迟
@@ -1795,24 +2043,24 @@ cluster:
       secureBoot: 安全启动
       enableEfi: 以 EFI 模式启动
       installGuestAgent: 安装客户机代理
-      tokenExpirationWarning: 警告：Harvester 云凭证使用的底层身份认证令牌可能有过期时间 - 请参阅以下<a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">知识库文章</a>，了解其对管理操作可能产生的影响。
+      tokenExpirationWarning: 警告：[[Harvester]] 云凭证使用的底层身份认证令牌可能有过期时间 - 请参阅以下<a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">知识库文章</a>，了解其对管理操作可能产生的影响。
   description:
     label: 集群描述
     placeholder: 输入可以描述该集群的文本
   harvester:
-    importNotice: 导入 Harvester 集群的方式：
+    importNotice: 导入 [[Harvester]] 集群的方式：
     warning:
-      label: 这是一个 Harvester 集群 - 请启用 Harvester 功能开关以对其进行管理
+      label: 这是一个 [[Harvester]] 集群 - 请启用 [[Harvester]] 功能开关以对其进行管理
       state: 警告
       cloudProvider:
-        incompatible: 由于当前的 Harvester 版本与所选的 RKE2 Kubernetes 版本不兼容，因此您无法选择 Harvester 云提供商。请单击<a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">此处</a>查看支持的 Kubernetes 版本。
+        incompatible: 由于当前的 [[Harvester]] 版本与所选的 RKE2 Kubernetes 版本不兼容，因此您无法选择 [[Harvester]] 云提供商。请单击<a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">此处</a>查看支持的 Kubernetes 版本。
     clusterWarning: |-
       还有 {count, plural,
-      =1 {1 个 Harvester 集群未显示}
-      other {# 个 Harvester 集群未显示}
+      =1 {1 个 [[Harvester]] 集群未显示}
+      other {# 个 [[Harvester]] 集群未显示}
       }
     registration:
-      step1: 1. 前往目标 Harvester UI 的<code>高级设置</code>页面。
+      step1: 1. 前往目标 [[Harvester]] UI 的<code>高级设置</code>页面。
       step2: 2. 找到<code>cluster-registration-url</code>设置项，并点击<code><i class="icon icon-actions" ></i></code> -> <code>编辑设置</code>按钮。
       step3: 3. 输入以下注册 URL，并点击<code>保存</code>。
       step4: 注册 URL
@@ -1836,7 +2084,7 @@ cluster:
         toolTip: 用于登录选中的操作系统镜像的 SSH 用户名。
     kubeconfigSecret:
       nameRequired: 集群名称为必填项。
-      error: 生成 Harvester kubeconfig Secret 时出错：{err}
+      error: 生成 [[Harvester]] kubeconfig Secret 时出错：{err}
   haveOneOwner: 至少有一名成员需要具有所有者角色。
   import:
     warningBanner: 不要导入已连接到另一个 Rancher 实例的集群，避免损坏数据。
@@ -1844,9 +2092,19 @@ cluster:
     commandInstructionsInsecure: 如果您看到&quot;certificate signed by unknown authority&quot;错误，您的 {vendor} 安装了自签名或不受信任的 SSL 证书。您可以运行下面的命令来绕过证书验证：
     clusterRoleBindingInstructions: 如果您在创建资源时遇到权限错误，您的用户可能没有绑定 <code>cluster-admin</code> 角色。您可以运行这个命令来绑定该角色：
     clusterRoleBindingCommand: kubectl create clusterrolebinding cluster-admin-binding --clusterrole cluster-admin --user <your username from your kubeconfig>
+  registration:
+    serverUrlMissing:
+      import: <code>server-url</code> 设置项未设置，因此 {vendor} 无法在以下命令中包含其 URL。请将 <code>&lt;SERVER_URL&gt;</code> 替换为此集群可以访问 {vendor} 的 URL，或请管理员在全局设置中设置 <code>server-url</code>。
+      custom: <code>server-url</code> 设置项未设置，因此 {vendor} 无法生成注册命令。请让管理员在全局设置中设置 <code>server-url</code>。
   explore: 浏览
   importAction: 导入已有集群
   manageAction: 管理
+  pinAction: 固定
+  unpinAction: 取消固定
+  kubeConfig:
+    error:
+      title: 无法生成 KubeConfig
+      noClusters: 无法从当前选择中解析出任何集群。请刷新页面后重试。
   kubernetesVersion:
     label: Kubernetes 版本
     current: （当前）
@@ -1855,7 +2113,6 @@ cluster:
     manual: （手动升级）
     deprecatedPatches: 显示已弃用的 Kubernetes 补丁版本
     deprecatedPatchWarning: 建议为每个 Kubernetes 次要版本使用最新的补丁版本，已弃用的补丁版本可能对迁移有用。
-  legacyWarning: 旧版功能开关已启用，但 Kubernetes 1.21+ 并不支持所有旧版功能。
   log:
     connecting: 正在连接…
     noData: 没有制备日志条目。
@@ -2299,15 +2556,12 @@ cluster:
     desiredNodeGroupWarning: 没有可用于运行 Cluster Agent 的节点。要让集群变为活动状态，至少需要有 1 个可用的节点。
     haveArgInfo: 所选 Kubernetes 版本的配置信息不可用。此页面中可用的选项将受到限制，您可能需要使用 YAML 编辑器。
     cloudProviderAddConfig: 在 Kubernetes 1.27 或更高版本上，<b>Amazon</b> 云提供商需要额外配置。详情请参阅<a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/amazon" target="_blank" rel="noopener noreferrer nofollow">文档</a>。
-    cloudProviderUnsupportedAzure: 在 Kubernetes 1.30 或更高版本中，<b>Azure</b> 云提供商已被移除。有关更多信息，请参阅<a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">文档</a>。
-    cloudProviderMigrateAzure: 在 Kubernetes 1.30 或更高版本中，<b>Azure</b> 云提供商已被移除。要升级 Kubernetes，应先将集群迁移到外部提供商。<br> 有关更多信息，请参阅<a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">文档</a>。
     machinePoolError: |-
       {count, plural,
         =1 { {pool_name}：在预期值列表中找不到为 {fields} 提供的值。在 Rancher 之外制备的集群，或者提供商的选项发生变化时，可能会出现这种情况。 }
         other { {pool_name}：在预期值列表中找不到为 {fields} 提供的值。在 Rancher 之外制备的集群，或者提供商的选项发生变化时，可能会出现这种情况。 }
       }
     rke1DeprecationMessage: Rancher Kubernetes Engine (RKE / RKE1) 已终止生命周期，不再支持这些集群。我们建议将 RKE1 集群迁移到 RKE2，以确保持续获得支持和安全更新。点击<a href="https://www.suse.com/support/kb/doc/?id=000021518" target="_blank" rel="noopener noreferrer nofollow">此处</a>了解有关迁移的更多信息。
-    nginxDeprecated: NGINX 控制器已弃用，并将在后续版本中移除
   rke1Unsupported: 不再支持 RKE1 集群
   architecture:
     label:
@@ -2336,6 +2590,15 @@ cluster:
       validation:
         isAutoscalerMaxGreaterThanMin: 最大主机数量必须大于或等于最小主机数量。
       etcdControlPlaneWarning: 我们不建议在具有 etcd 或控制平面角色的主机池上使用自动扩缩器。如果您想覆盖当前值，可以修改 YAML。
+      pause:
+        pausedBanner: 此池的自动扩缩已暂停。系统会保留这些值，并在您从集群的“主机池”标签页恢复自动扩缩时重新应用这些值。
+        pauseAction: 暂停自动扩缩器
+        resumeAction: 恢复自动扩缩器
+        rangeTooltip: 最小值 {min}，最大值 {max}
+        unconfiguredTooltip: 此池未配置自动扩缩。请在池配置中设置主机数量范围。
+        clusterPausedTooltip: 整个集群的自动扩缩已暂停。
+        lastPoolTooltip: 这是唯一一个仍在自动扩缩的池。暂停它将卸载自动扩缩器。
+        error: 更新主机池的自动扩缩时出错
     name:
       label: 池名称
       notNamed: （未命名）
@@ -2437,7 +2700,7 @@ cluster:
     googlegke: Google GKE
     gke: GKE
     googlekubernetesengine: Google GKE（不支持的 Kev1）
-    harvester: Harvester
+    harvester: '[[Harvester]]'
     huaweicce: 华为 CCE
     import: 通用
     imported: 已导入
@@ -2598,6 +2861,7 @@ cluster:
         label: 自动备份
       snapshotScheduleCron:
         label: Cron 时间表
+        validationError: 请使用有效的 cron 表达式，例如 0 */5 * * *（每 5 小时）或 @daily。五个字段依次为分钟、小时、日、月和星期（0-6，星期日为 0）。
       snapshotRetention:
         label: 本地快照保留数量
         tooltip: 每次备份会为每个 etcd 节点记录 1 个快照。如果您指定保留 3 个快照，而您有 3 个 etcd 节点，那么您只会保留 1 个完整备份。
@@ -2668,7 +2932,8 @@ cluster:
     enableIngress: 安装 Ingress 控制器以启用外部路由
     nginx:
       header: Ingress-NGINX
-      content: 仅当您的工作负载尚未准备好迁移到 Traefik 时才选择此项。
+      contentUnsupported: Ingress-NGINX 在 Kubernetes 1.37 或更高版本中不可用。请改为选择 Traefik。
+      content: 仅当您的工作负载尚未准备好迁移到 Traefik 时才选择此项。Kubernetes 1.37 或更高版本不支持独立的 Ingress-NGINX。
     dual:
       header: 双模式
       content: 使用此模式安全地测试流量并将其从 Ingress-NGINX 迁移到 Traefik。
@@ -2694,11 +2959,15 @@ cluster:
     banners:
       transitioning:
         label: Rancher 正在过渡到以 Traefik 作为默认提供商。虽然 Ingress-NGINX 仍可用于迁移，但我们建议将工作负载迁移到 Traefik，以确保长期的兼容性和支持。
+      nginxUpgradeBlocked:
+        label: Kubernetes 1.37 或更高版本无法使用独立的 Ingress-NGINX。请选择 Traefik 或双模式。我们强烈建议在升级前以双模式运行并确认您的工作负载正常。请查看我们的<docsUrl>迁移文档</docsUrl>。
+      nginxUpgradeWarning:
+        label: 升级到 Kubernetes 1.37 或更高版本后，将无法切换回独立的 Ingress-NGINX。
       disabled:
         label: 如果没有 Ingress 控制器，将无法通过外部 URL 或主机名访问此集群中的服务。您需要手动配置替代的路由方案来暴露您的工作负载。
       selected:
         ingress-nginx:
-          label: Ingress-NGINX 现已弃用，并将在未来的版本中移除。为避免服务中断，请开始将您的 Ingress 资源迁移到 Traefik。请查看我们的<docsUrl>迁移文档</docsUrl>。
+          label: Ingress-NGINX 已于 2026 年 3 月结束生命周期，不再接收修复。它在 Kubernetes 1.37 或更高版本中不可用。为避免服务中断，请开始将您的 Ingress 资源迁移到 Traefik。请查看我们的<docsUrl>迁移文档</docsUrl>。
         traefik:
           label: 切换到 Traefik 之前，请查看我们的<docsUrl>迁移文档</docsUrl>，确保您的 Ingress 资源已更新为支持 Traefik 的配置要求。
         dual:
@@ -2727,9 +2996,16 @@ cluster:
   rotateCertificates:
     label: 轮换证书
     modalTitle: 轮换集群证书
+    description: 系统将签发新证书，受影响的服务将重启。轮换完成前，集群将显示为“Updating”状态。
     services: 服务
-    allServices: 轮换所有服务证书
-    selectService: 轮换单个服务证书
+    placeholder: 选择一个或多个服务
+    reset: 重置
+    more: +{count} 个
+    deselect: 取消选择 {service}
+    selectionSummary: 已选择 {count} 个服务（共 {total} 个）。只有这些服务会重启。
+    rotate: 轮换证书
+    allServices: 所有服务
+    selectedServices: 所选服务
   toggle:
     v1: RKE1
     v2: RKE2/K3s
@@ -2742,7 +3018,9 @@ clusterIndexPage:
     pods: Pod
     ram: 内存
     used: 已用
+    usedTooltip: 当前已使用的量（包括系统使用的部分）在总容量中的占比。
     reserved: 已预留
+    reservedTooltip: Pod 已请求的量在可供 Pod 使用的量中的占比；可供 Pod 使用的量即总容量减去为系统预留的部分。
     allocated: 已分配
     units:
       cores: |-
@@ -2752,9 +3030,15 @@ clusterIndexPage:
   header: 集群仪表板
   resourceGauge:
     totalResources: 资源总数
+  resourceStatus:
+    unhealthy:
+      title: 其他不健康的工作负载
+      empty: 没有其他不健康的工作负载
   sections:
     capacity:
       label: 容量
+      countedNodes: '{total} 个节点中的 {counted} 个。已封锁的节点，以及不运行工作负载的控制平面或 etcd 节点，均不计入。'
+      reportingNodes: “已用”仅涵盖 {counted} 个节点中的 {reporting} 个，因此数值偏低。其余节点未上报指标。
     events:
       label: 事件
       resource:
@@ -2823,9 +3107,27 @@ copyToClipboard:
   error: 复制出错
 codeMirror:
   escapeText: 按 Shift+Escape 使编辑器失去焦点
+  leaveEditor: 按 Escape 键，然后按 Tab 键离开编辑器
+  foldLine: 折叠行
+  unfoldLine: 展开行
+  search:
+    find: 查找
+    next: 下一个
+    previous: 上一个
+    all: 全选
+    matchCase: 区分大小写
+    regexp: 正则表达式
+    byWord: 全字匹配
+    replaceField: 替换
+    replace: 替换
+    replaceAll: 全部替换
+    close: 关闭搜索
+    clear: 清除搜索
+    count: '{current} / {total}'
   keymap:
     tooltip: 按键映射偏好设置。
     indicatorToolip: 按键映射：{name}
+    hideIndicator: 隐藏按键映射：{name}
 cruResource:
   backToForm: 返回表单编辑
   backBody: 您将丢失对 YAML 所做的所有更改。
@@ -2889,6 +3191,12 @@ drivers:
     activate: 激活 { name } 驱动失败
 detailText:
   copyAriaLabel: 将 {item} 的值复制到剪贴板
+  paste:
+    ariaLabel: 从剪贴板粘贴 {item} 的值
+    action: 粘贴
+    waiting: 正在粘贴...
+    success: 已粘贴！
+    error: 粘贴出错
   collapse: 隐藏
   binary: <二进制数据：{n, number} 字节>
   empty: <空白>
@@ -2953,6 +3261,9 @@ etcdInfoBanner:
   hasLeader: etcd 有一个领导者：
   leaderChanges: 领导者变化的次数：
   failedProposals: 失败的提案数量：
+fileSelectorTextArea:
+  dropHint: 或将文件拖放到上方的文本区域
+  dropToReplace: 将文件拖放到此处会替换现有的所有内容
 fleet:
   settings:
     label: 持续交付
@@ -3099,21 +3410,21 @@ fleet:
   clusters:
     harvester: |-
       还有 {count, plural,
-      =1 {1 个 Harvester 集群未显示，因为它不能与持续交付一起使用}
-      other {# 个 Harvester 集群未显示，因为它们不能与持续交付一起使用}
+      =1 {1 个 [[Harvester]] 集群未显示，因为它不能与持续交付一起使用}
+      other {# 个 [[Harvester]] 集群未显示，因为它们不能与持续交付一起使用}
       }
   tokens:
     harvester: |-
       {count, plural,
-      =1 {1 个令牌未显示，因为它属于不能与持续交付一起使用的 Harvester 集群}
-      other {# 个令牌未显示，因为它们属于不能与持续交付一起使用的 Harvester 集群}
+      =1 {1 个令牌未显示，因为它属于不能与持续交付一起使用的 [[Harvester]] 集群}
+      other {# 个令牌未显示，因为它们属于不能与持续交付一起使用的 [[Harvester]] 集群}
       }
   bundles:
     resources: 资源
     harvester: |-
       {count, plural,
-      =1 {1 个 Bundle 未显示，因为它属于不能与持续交付一起使用的 Harvester 集群}
-      other {# 个 Bundle 未显示，因为它们属于不能与持续交付一起使用的 Harvester 集群}
+      =1 {1 个 Bundle 未显示，因为它属于不能与持续交付一起使用的 [[Harvester]] 集群}
+      other {# 个 Bundle 未显示，因为它们属于不能与持续交付一起使用的 [[Harvester]] 集群}
       }
   fleetSummary:
     noClusters:
@@ -3127,6 +3438,13 @@ fleet:
       unknown: 未知
       notReady: 未就绪
       waitApplied: 等待应用
+      notready: 未就绪
+      waitapplied: 等待应用
+      errapplied: 应用出错
+      modified: 已修改
+      outofsync: 不同步
+      pending: 等待中
+      waitingfordependency: 等待依赖
   clusterTargets:
     advancedConfigs: 已定义高级目标配置，请查看 YAML 文件了解更多详情。
     targetMode:
@@ -3231,7 +3549,10 @@ fleet:
       description1: 默认使用根文件夹。Fleet 将递归扫描所有文件夹和子文件夹以查找 fleet.yaml 文件。
       description2: 您可以提供多个不同的目录，也可以添加子路径来指定不同的 YAML 配置文件路径。
       ariaLabel: 输入 Git 仓库的路径
+      inputAriaLabel: 输入 Git 仓库的路径 {index}
+      removeBtn: 移除路径 {index}
       placeholder: 例如：/directory/in/your/repo
+      addBtnAriaLabel: 为 Git 仓库添加路径
       addLabel: 添加路径
       enableBundles: 手动指定配置文件子路径（Fleet 不会递归扫描子文件夹来查找 fleet.yaml 文件）
       subpaths:
@@ -3563,6 +3884,7 @@ fleet:
     state: 状态
     cluster: 集群
     error: 错误
+    message: 消息
     ready: 就绪
     errors: 错误
   workspaces:
@@ -3572,10 +3894,75 @@ fleet:
     timeout: 工作空间创建超时。工作空间可能已创建，建议在创建另一个工作空间之前检查工作空间页面。
     remove:
       warning: 删除工作空间也会删除工作空间中的所有资源，其中包括 GitRepo 和集群。<br><br>删除的集群将从 {vendor} 中移除，如果 {vendor} 管理该集群的生命周期，其底层基础设施也将被删除。
+    moved:
+      removed: 更改工作空间会清除之前的选择。以下项目在 {workspace} 工作空间中不可用，已被取消选择：{names}。
+      cluster: 集群 {name}
+      clusterGroup: 集群组 {name}
+      secret: Secret {name}
+      configMap: ConfigMap {name}
   restrictions:
     addTitle: allowedTargetNamespaces
     addLabel: 添加
+    deprecationWarning: GitRepoRestriction 已弃用，并将在未来的版本中移除。请改用<policiesLink>策略</policiesLink>。
+    deprecationWarningTargetNamespaces: GitRepoRestriction 已弃用，并将在未来的版本中移除。限制允许的目标命名空间依赖于 GitRepoRestriction，在 SUSE Continuous Delivery 策略中没有对应功能。
+    migrationGuide: 请参阅 <docsLink>SUSE Continuous Delivery 策略迁移指南</docsLink>。
     banner: '{count, plural, =0 { 在这里添加命名空间会创建一个 GitRepoRestriction。} other { 只有 Git Repo Restriction 的 <code>allowedTargetNamespaces</code> 在此处管理。如需对 Git Repo Restriction 进行其他更改，请前往} }'
+  policy:
+    name:
+      label: 策略名称
+    serviceAccounts:
+      title: Service Account
+      require:
+        label: 要求 Service Account
+        description: 强制要求在目标资源上指定 ServiceAccount。
+      allowNamespaceCreation:
+        title: 命名空间创建
+        label: 允许创建命名空间
+        description: 在要求 Service Account 的情况下，Fleet 不会在下游集群上创建命名空间，因此目标命名空间必须已经存在。仅当命名空间的创建已通过其他方式加以管控时才允许此操作。
+        link: Fleet 文档中的命名空间创建说明
+      restrict:
+        all: 允许所有 Service Account
+        selected: 仅允许选定的 Service Account
+        description: 限制 GitRepo、HelmOp 和 Bundle 资源可以引用的 Service Account 范围。
+      allowed:
+        title: 选择允许的 Service Account
+        label: 允许的 Service Account
+    gitRepo:
+      title: GitRepo 策略
+      defaultServiceAccount:
+        label: 默认 Service Account
+        description: 此设置将应用于未提供 Service Account 的 GitRepo 应用 Bundle。
+      defaultSecret:
+        label: 默认客户端 Secret
+        description: 此设置将应用于未提供客户端 Secret 的 GitRepo 应用 Bundle。
+      restrict:
+        all: 允许所有客户端 Secret
+        selected: 仅允许选定的客户端 Secret
+        description: 限制 GitRepo 可以引用的 clientSecretName 值范围。
+      allowed:
+        title: 选择允许的客户端 Secret
+        label: 允许的客户端 Secret
+    helmOp:
+      title: HelmOps 策略
+      defaultServiceAccount:
+        label: 默认 Service Account
+        description: 此设置将应用于未提供 Service Account 的 HelmOps 应用 Bundle。
+      defaultSecret:
+        label: 默认 Helm Secret
+        description: 此设置将应用于未提供 Helm Secret 的 HelmOps 应用 Bundle。
+      restrict:
+        all: 允许所有 Helm Secret
+        selected: 仅允许选定的 Helm Secret
+        description: 限制 HelmOps 可以引用的凭证 Secret 名称范围。
+      allowed:
+        title: 选择允许的 Helm Secret
+        label: 允许的 Helm Secret
+    defaultServiceAccountNotAllowed: 所选的默认 Service Account 必须是策略中允许的 Service Account。
+    defaultSecretNotAllowed: 所选的默认 Secret 必须是策略中允许的 Secret。
+    placeholder:
+      serviceAccount: 选择或输入 Service Account 名称
+      secret: 选择或输入 Secret 名称
+      allowList: 选择或输入名称
   configMaps:
     label: ConfigMap
   secrets:
@@ -4150,6 +4537,7 @@ labelSelect:
 labeledSelect:
   startTyping: 开始输入以定义一个条目
   pressEnter: 按回车键添加 "{input}"
+  keptSearch: 上次搜索：{search}
   clearSelected: 清除所选
   deselect: 取消选择 {option}
   loading: 正在加载...
@@ -4197,6 +4585,56 @@ landing:
       lastVisited: 转到上次访问的页面
       custom: 转到集群：
   welcomeToRancher: 欢迎使用 {vendor}
+releaseWelcome:
+  close: 关闭
+  title: 欢迎使用 {vendor}
+  subtitleCommunity: '{vendor} 已启动并正常运行。以下是此版本的新功能。'
+  subtitlePrime: '{vendor} 已启动并正常运行。'
+  registerLead: 要激活您的订阅权益，请注册此系统，前往
+  registrationPage: 注册页面
+  newTab: （在新标签页中打开）
+  loading: 正在加载版本内容
+  reopenHint: 您可以随时从右上角的用户菜单重新打开此窗口。
+  whatsNew:
+    title: 此版本的新功能
+    version: '{version}'
+    releaseNotes: 发行说明
+    features:
+      tables:
+        title: 全面增强的表格
+        description: 整个 UI 中的表格现在更加智能，支持高级过滤、可自定义的列，并且在大型列表上的性能大幅提升。
+      navigation:
+        title: 改进的导航
+        description: 使用新的切换器跳转到任意集群，侧边菜单也经过重新组织，更加简洁。
+      rancher-cli:
+        title: 新版 CLI
+        description: 一款全新的实验性 Rancher Manager CLI，旨在同时满足终端编程智能体和管理员用户的需求。
+      workload-search:
+        title: 工作负载搜索
+        description: 工作负载概述现已提供搜索栏，帮助您快速找到特定资源。
+  prime:
+    title: 准备好投入生产了吗？选择 Prime。
+    description: 包含社区版的全部功能，另外还提供 24×7 企业级支持、来自可信镜像仓库的加固镜像、更长的生命周期以及完整的 SUSE 云原生套件：
+    products:
+      manager: Rancher Manager
+      distributions: RKE2、k3k 和 K3s
+      fleet: SUSE Continuous Integration & Delivery
+      security: SUSE Security
+      storage: SUSE Storage
+      virtualization: SUSE Virtualization
+      observability: SUSE Observability
+      appCollection: Application Collection
+    explore: 探索 SUSE Rancher Prime
+  registration:
+    title: 注册以激活您的 Prime 权益
+    description: 在 SUSE Customer Center 注册后即可解锁：
+    benefits:
+      support: 24×7 支持：直接从您的账号提交支持工单
+      appCollection: Application Collection：经过精选和签名、可直接部署的应用
+      images: 来自 Prime 可信镜像仓库的加固镜像
+      academy: Rancher Academy：为您的团队提供免费认证课程
+    supportHandbook: 支持手册
+    open: 打开 SUSE Customer Center
 logging:
   clusterFlow:
     noOutputsBanner: 选定的命名空间中没有集群输出。
@@ -4392,6 +4830,7 @@ logging:
   s3:
     keyId: 来自 Secret 的密钥 ID
     secretKey: 来自 Secret 的秘密密钥
+    region: 区域
     endpoint: 端点
     bucket: 存储桶
     path: 路径
@@ -4483,7 +4922,7 @@ login:
   login: 登录
   howdy: 您好！
   welcome: 欢迎使用 {vendor}
-  landscapeAlt: 风景图片
+  logoAlt: '{vendor} 徽标'
   loggedOut: 您已登出当前账号。
   loggedOutSessionIdle: 由于会话已过期，您已登出 Rancher。请重新登录以继续。
   loggedOutFromSso: 您已登出 Rancher，但可能仍登录着您的单点登录身份提供商。
@@ -4500,7 +4939,6 @@ login:
   clientError: 无效的用户名或密码，请重试。
   userUnauthorized: 您无权使用此系统。
   specificError: 登录时发生错误：{msg}
-  useLocal: 使用本地用户
   loginWithProvider: 使用 {provider} 登录
   username: 用户名
   password: 密码
@@ -4509,6 +4947,20 @@ login:
   loginWithLocal: 使用本地用户登录
   useProvider: 使用 {provider} 用户
   useNonLocal: 使用非本地用户
+  providers:
+    heading: 选择登录方式
+    or: 或
+    choose: 选择其他身份认证提供商
+    chooseDifferent: 选择其他提供商
+    menu: 身份认证提供商
+    useLocal: 以本地用户身份登录
+    meta: '{vendor} · {protocol}'
+    remember: 在此设备上记住我的选择
+    rememberHint: 适用于您选择的任何提供商。仅保存在此浏览器中。
+    local:
+      name: 本地账号
+      description: 使用用户名和密码登录 Rancher。
+      meta: 用户名和密码
   remember:
     label: 记住用户名
   cli:
@@ -4880,6 +5332,7 @@ nameNsDescription:
     placeholder: ''
   workspace:
     label: 工作空间
+    placeholder: 选择工作空间
   description:
     label: 描述
     placeholder: 输入可以描述该资源的文本
@@ -5065,6 +5518,8 @@ node:
     nodeTaint: 污点
     scaleDown: 缩容池
     scaleUp: 扩容池
+    scaleDownAriaLabel: 缩容主机池 {name}
+    scaleUpAriaLabel: 扩容主机池 {name}
     poolDescription:
       noSize: 没有大小
       noLocation: 没有位置
@@ -5085,7 +5540,6 @@ node:
         cpu: CPU
         memory: 内存
         pods: Pod
-        running: 运行中
       diskPressure: 磁盘压力
       kubelet: kubelet
       memoryPressure: 内存压力
@@ -5125,6 +5579,13 @@ notificationCenter:
   title: 通知
   ariaLabel: 通知 {title}：按 Enter 键进行交互
 persistentVolume:
+  detail:
+    source: 源
+    reclaimPolicy: 回收策略
+    storageClass: 存储类
+    claim:
+      label: 持久卷申领
+      none: 此卷未绑定到 PersistentVolumeClaim。
   age: 存活时间：
   claim: 持久卷申领：
   pluginConfiguration:
@@ -5217,7 +5678,7 @@ persistentVolume:
       disk-csi-azure-com: Azure 磁盘 (CSI)
       file-csi-azure-com: Azure 文件 (CSI)
       driver-longhorn-io: Longhorn (CSI)
-      driver-harvesterhci-io: Harvester (CSI)
+      driver-harvesterhci-io: '[[Harvester]] (CSI)'
       lvm-driver-harvesterhci-io: LVM
       nfs-csi-k8s-io: NFS (CSI)
       ebs-csi-aws-com: AWS Elastic Block Store (CSI)
@@ -5444,6 +5905,10 @@ persistentVolume:
       label: 只读
 persistentVolumeClaim:
   name: 持久卷申领名称
+  detail:
+    pods:
+      label: Pod
+      none: 找不到挂载此 PersistentVolumeClaim 的 Pod。
   accessModes: 访问模式
   accessModesOptions:
     singleNodeRW: 单节点读/写
@@ -5503,6 +5968,7 @@ plugins:
   currentInstalledVersionBlockedByKubeVersion: 此版本与当前 Kubernetes 版本 ({ kubeVersion }  Vs  { kubeVersionToCheck }) 不兼容。
   closePluginPanel: 关闭插件描述面板
   viewVersionDetails: 查看扩展 {name} 版本 {version} 的详情/Readme
+  upgradeableTo: 可升级到 { version }
   labels:
     isDeveloper: 开发者加载
     primeOnly: 仅限 Prime
@@ -5536,6 +6002,7 @@ plugins:
     kubeVersion: 无法加载扩展。已安装的版本与当前 Rancher 的 Kubernetes 版本不兼容
     load: 加载此扩展的代码时出错
     developerPkg: 此扩展已在内部加载，因此我们不会加载外部版本
+    extendedProductMissing: 此扩展会向一个不可用的产品添加页面。请安装提供该产品的扩展，或检查该扩展是否已正常加载
   success:
     title: 已加载扩展 {name}
     message: 扩展加载成功
@@ -5551,7 +6018,8 @@ plugins:
     actions: 操作
     noActions: 没有可用操作
     detail: 详情
-    versions: 版本
+    versions: 最新版本
+    showAllVersions: 显示全部
     versionError: 无法加载版本信息
     requiresRancherPrime: 需要 Rancher Prime
     requiresRancherVersion: 需要 Rancher {required}
@@ -5754,6 +6222,7 @@ prefs:
 principal:
   loading: 正在加载&hellip;
   error: 无法获取主体信息
+  unresolved: '{vendor} 无法查找此用户或组的名称，因此改为显示其主体 ID。'
   name: 名称
   loginName: 用户名
   type: 类型
@@ -5913,6 +6382,8 @@ promptForceRemove:
 promptScaleMachineDown:
   attemptingToRemove: 您正在尝试删除 {count} 个{type}
   attemptingToScaleDown: 您正在尝试缩容 {type}
+  machineAlreadyDeleted: 主机 {name} 已在删除中或已被重新创建。主机池未缩容。
+  machineDeleteAnnotationMissing: 无法将主机 {name} 标记为删除。主机池未缩容。
   retainedMachine1: 控制平面和 Etcd 角色要求至少一台主机。
   retainedMachine2: <b>{ name }</b> 会保留
   scaling: |-
@@ -5946,10 +6417,19 @@ promptRemove:
   promptConfirmation: 缩容时不再提示确认。
 promptRemoveApp:
   removeCrd: 删除与此应用关联的 CRD
+promptRemoveOperation:
+  attemptingToRemove: 您正在尝试删除{kind}操作
+  kind:
+    etcdSnapshotSave: 快照
+    etcdSnapshotRestore: 快照还原
+    encryptionKeyRotation: 加密密钥轮换
+    certificateRotation: 证书轮换
+  inProgress:
+    warning: 此操作正在进行中。现在删除可能会导致集群处于不稳定状态。
+    acknowledge: 我了解如果此操作被中断，可能需要还原此集群
 promptRestore:
   title: 还原快照
   name: 名称
-  date: 日期
   fromS3: 从 S3 还原
   label: 快照
   placeholder: 选择要还原的快照
@@ -5978,10 +6458,19 @@ promptRedeploy:
   attemptingToRedeploy: 您正在尝试重新部署 {type} {names}<br><br>重新部署将重启所选的工作负载，并可能导致暂时停机。
 promptRotateEncryptionKey:
   title: 轮换加密密钥
-  description: 上次备份 {name} 的备份时间为 {date}
-  warning: 在继续操作前，请确保已成功完成集群的 ETCD 备份。
+  description: 轮换会使用新密钥重新加密此集群中的每个 Secret。在控制平面节点逐个重启期间，集群将显示为“Updating”状态，这可能需要几分钟。
+  warning:
+    noBackup: 未找到此集群的 etcd 快照。请先创建快照，待其完成后再轮换密钥，以便在轮换失败时还原集群。
+    outdated: |-
+      {days, plural,
+        other {最新快照是 # 天前创建的。}
+      }如果轮换失败，此后所做的更改将无法还原。
+  snapshotInfo:
+    title: 最新 etcd 快照
+    viewSnapshots: 查看快照
+    taken: 创建时间
+  rotateKeys: 轮换密钥
   error:
-    noBackup: 未找到备份
     unableToResolveTargetCluster: 无法解析用于加密密钥轮换的目标集群
 rancherAlertingDrivers:
   msTeams: 启用 Microsoft Teams 通知
@@ -6200,7 +6689,11 @@ resourceDetail:
     managedWarning: |-
       此 {type} 由 {hasName, select,
         no { {managedBy} 应用}
-        yes { {managedBy} 应用 {appName}}} 管理。在此处所做的更改可能会在下次 {managedBy} 运行时被覆盖。
+        yes { {managedBy} 应用 {appName}}
+        other { {managedBy} 应用}} 管理。在此处所做的更改可能会在下次 {managedBy} 运行时被覆盖。
+    fleetManaged: 此资源由 <b>{name}</b> 管理。要进行永久更改，请更新源仓库中的配置。在此处所做的任何手动更改都将在下次同步时被覆盖。
+    fleetManagedLink: 在 {name} 中查看
+    fleetManagedBadge: 托管
 resourceList:
   head:
     create: 创建
@@ -6210,6 +6703,7 @@ resourceList:
   nsFilteringGeneric: 请使用上方的过滤器选择有效的命名空间或项目选项。
   nsFilterToolTip: 仅限于过滤项目和命名空间
   stateFilterApplied: 已应用状态过滤器：
+  nameFilterApplied: 已应用名称过滤条件：
   clearStateFilter: 清除过滤器
 resourceLoadingIndicator:
   loading: 正在加载
@@ -6265,6 +6759,8 @@ secret:
   authentication: 身份认证
   githubApp:
     label: GitHub 应用
+  helmRelease:
+    dataNotEditable: Helm Release Secret 的数据由 Helm 管理，无法在此处查看或编辑。您仍然可以编辑标签、注解和描述。
   certificate:
     certificate: 证书
     certificates: 证书
@@ -6564,8 +7060,12 @@ sortableTable:
     lastPageBtn: 结果最后一页图标
     sortingIconDesc: 表头降序排序图标
     sortingIconAsc: 表头升序排序图标
-  genericGroupCheckbox: 表格分组选择复选框
-  genericRowCheckbox: 条目 {item} 的表格行选择复选框
+  genericGroupCheckbox: 选择所有行
+  genericRowCheckbox: 选择 {item}
+  genericRowCheckboxNoItem: 选择行
+  selectAllResources: 选择所有{resource}
+  expandColumnHeader: 展开
+  actionsColumnHeader: 操作
   tableActionsLabel: 更多操作 - { resource }
   tableActionsImgAlt: 更多操作图标
   bulkActions:
@@ -6590,6 +7090,7 @@ sortableTable:
       other {第 {from} - {to} 个，共 {count} 个{pluralLabel}}}
   search: 过滤
   searchLabel: 过滤表格结果
+  clearFilter: 清除表格结果的过滤条件
   in: 在
   addFilter: 添加过滤器
   filteringDescription: 使用此输入框将立即过滤下表中的结果
@@ -6891,13 +7392,158 @@ storageClass:
     title: （已弃用）
     warning: '{provisioner} 树内插件已弃用。您可以在<a target="_blank" rel="noopener noreferrer nofollow" href="https://kubernetes-csi.github.io/docs/drivers.html">这里</a>查找 CSI 驱动。'
   harvesterhci:
-    title: Harvester (CSI)
+    title: '[[Harvester]] (CSI)'
     warning:
-      unSatisfiesVersion: 请升级您的 Harvester CSI 驱动版本来使用此功能。(csi-driver >= v0.1.15)
+      unSatisfiesVersion: 请升级您的 [[Harvester]] CSI 驱动版本来使用此功能。(csi-driver >= v0.1.15)
     hostStorageClass:
       label: 主机存储类
-      placeholder: 主机 Harvester 集群上的存储类名称
-      tooltip: 默认使用宿主 Harvester 集群上的默认存储类。
+      placeholder: 主机 [[Harvester]] 集群上的存储类名称
+      tooltip: 默认使用宿主 [[Harvester]] 集群上的默认存储类。
+tableViews:
+  tabs:
+    all: 全部
+    label: 已保存的视图
+    newView: 添加视图
+    count: '{name}（{count}）'
+  view:
+    label: 视图
+    unsaved: 您有未保存的更改...
+    unsavedShort: 未保存的更改
+    discard: 放弃更改
+    saveChanges: 保存更改
+    saveAsNew: 将更改保存为新视图
+    groupBy: 分组依据
+    columnsConfiguration: 列配置
+    columnsDefault: 默认
+    columnsCount: '{shown} / {total}'
+    reset: 重置为默认
+  tab:
+    menu: 视图选项
+    rename: 重命名视图
+    duplicate: 复制视图
+    shareView: 分享视图
+    importView: 导入视图
+    copySuffix: （副本）
+    delete: 删除视图
+    setDefault: 设为默认视图
+    newViewName: 未命名
+    deleted: 视图已删除
+    deletedMessage: 已成功删除“{name}”视图。
+    deletedSharedMessage: “{name}”视图已取消发布并删除。
+    undo: 撤销
+    shared: 已发布
+    share: 发布
+    unshare: 取消发布
+  bulk:
+    selected: 已选择 {count} 项
+    deleteSelected: 删除所选项
+  query:
+    fields:
+      pinned: 已固定
+      clusterId: 集群 ID
+    placeholder: 在所有列或仅在特定列中过滤（例如 state:error）
+    clear: 清除过滤条件
+    inUse: '{count} 个使用中'
+    label: 标签
+    suggestions: 过滤建议
+    loadingValues: 正在加载值…
+    suggestionsAvailable: |-
+      {count, plural,
+      other {有 {count} 条可用建议}
+      }
+    connective:
+      and: 两者都须匹配
+      or: 任一匹配即可
+      not: 排除这些
+    problem:
+      emptyValue: <b>{label}</b> 没有要匹配的值。
+      trailingOperator: 查询以 <b>{text}</b> 结尾。
+      leadingJoiner: <b>{text}</b> 前面没有可连接的内容。
+      consecutiveOperators: <b>{text}</b> 紧跟在另一个运算符之后。
+      danglingNegation: 单独使用 <b>{text}</b> 无法否定任何内容。
+      unbalancedQuote: 有引号未闭合。
+      noTerms: 没有可用于过滤的条件。
+    unsupported: |-
+      {count, plural,
+      one {此列表无法按 <b>{fields}</b> 过滤，因此已忽略查询中的该部分。}
+      other {此列表无法按 <b>{fields}</b> 过滤，因此已忽略查询中的相应部分。}
+      }
+  columns:
+    selectAll: 选择所有列
+    reset: 重置为默认
+    locked: 此列无法隐藏
+    reorder: 拖动以调整顺序
+    moveKeys: 按 {modifier}+上方向键或 {modifier}+下方向键可移动此列
+    moved: '{label} 已移至第 {position} 位（共 {total} 位）'
+    allShown: 已显示全部 {count} 列
+    resetDone: 已将列重置为默认设置
+  group:
+    none: 无
+    resetDone: 分组已重置为{label}
+    empty: （无）
+    by:
+      namespace: 命名空间
+      project: 项目
+      node: 节点
+      role: 角色
+      cluster: 集群
+      device: 设备
+      pool: 池
+      provider: 提供商
+      workspace: 工作空间
+      type: 类型
+  publish:
+    title: 发布
+    body: 发布此视图，使其对所有用户可见。
+  filterWarning: 其中包含过滤条件的名称和值，可能会泄露资源名称或命名空间名称等信息。
+  share:
+    title: 分享视图
+    intro: 复制此文本并分享。任何拥有此文本的人都可以通过<b>导入视图</b>导入该视图。文本保存的是视图的当前状态（包括未保存的更改）：列、分组、排序和过滤条件。
+    label: 视图
+  import:
+    title: 导入视图
+    intro: 粘贴他人分享给您的视图文本。它会替换此视图的设置（包括所有未保存的更改），替换后的设置将作为可保存或放弃的更改。
+    introNew: 粘贴他人分享给您的视图文本。它会作为新视图添加，其设置将作为可保存或放弃的更改。
+    placeholder: 在此处粘贴视图
+    import: 导入
+    invalid: 这不是分享的视图。请检查是否已复制完整的文本。
+    otherTable: 此视图是从 {list} 列表分享的。请在该列表中打开“导入视图”进行导入。
+    otherPage: 此视图是从另一个页面上的 {list} 列表分享的。请在该列表中打开“导入视图”进行导入。
+  export:
+    label: 导出视图全部内容
+    title: 导出视图全部内容
+    intro: 您即将从 <b>{name}</b> 视图<b>导出全部 {count, number} 项</b>。根据您在下方选择的格式（例如 CSV），导出内容的结构将与当前的视图设置（如有）保持一致（例如所选的分组方式和/或列配置）。
+    introSlow: 您即将从 <b>{name}</b> 视图<b>导出全部 {count, number} 项</b>，根据您的网络连接情况，这可能需要一段时间。根据您在下方选择的格式（例如 CSV），导出内容的结构将与当前的视图设置（如有）保持一致（例如所选的分组方式和/或列配置）。
+    introUncounted: 您即将从 <b>{name}</b> 视图<b>导出全部项</b>。根据您在下方选择的格式（例如 CSV），导出内容的结构将与当前的视图设置（如有）保持一致（例如所选的分组方式和/或列配置）。
+    choose: <b>请选择导出格式</b>以继续...
+    selectionTitle: 导出为...
+    selectionIntro: |-
+      您即将<b>导出 {count, plural,
+      other {{count, number} 个所选项}
+      }</b>。根据您在下方选择的格式（例如 CSV），导出内容的结构将与当前的视图设置（如有）保持一致（例如所选的分组方式和/或列配置）。
+    selectionIntroSlow: 您即将<b>导出 {count, number} 个所选项</b>，根据您的网络连接情况，这可能需要一段时间。根据您在下方选择的格式（例如 CSV），导出内容的结构将与当前的视图设置（如有）保持一致（例如所选的分组方式和/或列配置）。
+    download: 下载
+    format:
+      yaml: YAML
+      json: JSON
+      csv: CSV
+    notification:
+      title: 正在导出
+      message: 正在将 {name} 视图中的所有项导出为 {format}...
+      doneTitle: 导出完成
+      doneMessage: '{name} 视图已导出到 {file}。'
+      failedTitle: 导出失败
+      failedMessage: 无法导出 {name} 视图。
+      selectionMessage: 正在将 {count, number} 个所选{type}导出为 {format}...
+      selectionDoneMessage: |-
+        {count, plural,
+        other {{count, number} 个所选{type}}
+        }已导出到 {file}。
+      selectionFailedMessage: |-
+        {count, plural,
+        other {所选的 {count, number} 个{type}}
+        }无法导出。
+      items: '{count, plural, other {项}}'
 tableHeaders:
   assuredConcurrencyShares: 确保并发份额
   autoscaler: 自动扩缩器
@@ -6906,6 +7552,7 @@ tableHeaders:
   accessModes: 访问模式
   address: 地址
   age: 存活时间
+  badge: 徽章
   apiGroup: API 组
   apikey: API 密钥
   available: 可用
@@ -6937,9 +7584,11 @@ tableHeaders:
   completions: 完成数
   count: 数量
   createdAt: 创建于
+  customResources: 资源
   customVerbs: 自定义动词
   description: 描述
   cpu: CPU
+  cpuUsed: 已用 CPU
   currentReplicas: 当前副本数
   date: 日期
   data: 数据
@@ -6956,6 +7605,7 @@ tableHeaders:
   effect: 效果
   endpoints: 端点
   expires: 过期时间
+  explore: 浏览
   firstSeen: 首次出现时间
   firstSeenTooltip: 首次记录该事件的时间
   flow: 流
@@ -6978,6 +7628,8 @@ tableHeaders:
   iP: IP
   image: 镜像
   imageSize: 大小
+  httpRouteGateways: 网关
+  httpRouteHostnames: 主机名
   ingressClass: IngressClass
   ingressDefaultBackend: 默认
   ingressTarget: 目标
@@ -7006,6 +7658,7 @@ tableHeaders:
   maxReplicas: 最大副本数
   missingPL: 缺少 PL
   memory: 内存
+  memoryUsed: 已用内存
   monitored: 已监控
   name: 名称
   nameDisplay: 显示名称
@@ -7043,7 +7696,6 @@ tableHeaders:
   publicPorts: 公共端口
   queues: 队列
   queueLengthLimit: 队列长度限制
-  ram: 内存（RAM）
   rbac:
     create: 创建
     delete: 删除
@@ -7185,6 +7837,8 @@ user:
       userDescription:
         label: 描述
         placeholder: 例如：这是 John Smith 的账号
+    roleUpdateFailed:
+      orphaned: 用户 "{username}" 已创建，但无法为其分配角色，且无法自动删除这个不完整的账号。请打开用户列表查看或删除该账号。
   list:
     errorRefreshingGroupMemberships: 刷新组成员名单时出错
   retention:
@@ -7203,12 +7857,14 @@ user:
         disableAfter:
           checkbox: 在一段不活跃期（自上次登录以来的时长）后禁用用户账号
           input:
+            labelDisable: 不活跃期 - 禁用用户账号
             label: 不活跃期
             tooltip: 使用时长单位（例如 30h 表示 30 小时）
         deleteAfter:
           checkbox: 在一段不活跃期（自上次登录以来的时长）后删除用户账号
           input:
             label: 不活跃期
+            labelDelete: 不活跃期 - 删除用户账号
             tooltip: 使用时长单位（例如 30h 表示 30 小时）
             subLabel: 如果禁用期已启用，此值必须大于禁用期
         cron:
@@ -7311,6 +7967,10 @@ validation:
       valuesMustBeDefined: '{group} {rules} 的规则 [{index}] - 如果运算符是“In”或“NotIn”，必须定义值'
   port: 端口号的取值范围是 1 到 65535。
   path: '"{key}" 必须是绝对路径'
+  pemCertificate: '"{key}" 必须是 PEM 编码的证书'
+  pemPrivateKey: '"{key}" 必须是 PEM 编码的私钥'
+  sshPublicKey: '"{key}" 必须是 SSH 公钥，例如 "ssh-ed25519 AAAA..."'
+  dataKey: '"{key}" 只能包含字母数字字符、"-"、"_" 或 "."'
   prometheusRule:
     noEdit: 名称中的字符无效，可能无法编辑此 PrometheusRule。
     groups:
@@ -7361,6 +8021,7 @@ validation:
       url: 服务器 URL 必须是一个 URL。
       awsStyleEndpoint: 端点 URL 必须是有效的基于域名的端点，且不能以协议开头（例如 https:// 或 http://）
   genericUrl: 字段必须是有效的 URL
+  url: '"{key}" 必须是有效的 URL'
   stringLength:
     between: '"{key}" 的长度必须是 {min} 到 {max} {max, plural, =1 {个字符} other {个字符}}'
     exactly: '"{key}" 的长度必须是 {count, plural, =1 {# 个字符} other {# 个字符}}'
@@ -7374,15 +8035,12 @@ validation:
       interval: '"{key}" 必须是以数字后跟单位（如 1h, 2m, 30s）的格式'
   tab: 此选项卡中的一个或多个字段包含表单验证错误
   version: 无效的版本号
-carousel:
-  previous: 上一张
-  next: 下一张
-  controlItem: 转到第 {number} 张幻灯片
 wizard:
   previous: 上一步
   finish: 完成
   next: 下一步
   step: 步骤 {number}
+  stepList: 向导步骤
   edit: 编辑
   create: 创建
   view: 查看
@@ -7466,6 +8124,14 @@ workloadDashboard:
     byState: 按状态
     byType: 按类型
     byNamespace: 按命名空间
+  search:
+    ariaLabel: 在所选命名空间中查找工作负载...
+    placeholder: 在所选命名空间中查找工作负载...
+    startTyping: 开始输入以搜索
+    minCharacters: 请至少输入 {count} 个字符进行搜索
+    noMatch: 没有匹配的工作负载
+    searching: 正在搜索...
+    moreResults: + 还有 {count} 个 {type}
   errors:
     noAccess: 无权访问 {type}
     fetchType: 获取 {type} 失败
@@ -7689,6 +8355,7 @@ workload:
       status: 状态
       volumeClaimTemplates: 卷申领模板
       upgrading: 扩缩容和升级策略
+      availability: 可用性
   cronSchedule: 时间表
   detail:
     services: 服务
@@ -7700,6 +8367,12 @@ workload:
     cannotFindIngresses: 找不到将流量转发到在该工作负载中选择 Pod 的 Service 的 Ingress。
     ingressListCaption: 以下 Ingress 将流量转发到从该工作负载中选择 Pod 的 Service：
     cannotViewIngressesBecauseCannotViewServices: 没有查看 Service 的权限，因此无法找到相关的 Ingress。
+    httpRoutes: HTTPRoute
+    cannotFindHttpRoutes: 找不到任何将流量转发到选择此工作负载中 Pod 的 Service 的 HTTPRoute。
+    httpRouteListCaption: 以下 HTTPRoute 将流量转发到选择此工作负载中 Pod 的 Service：
+    cannotViewHttpRoutesBecauseCannotViewServices: 由于没有查看 Service 的权限，无法找到相关的 HTTPRoute。
+    storage: 存储
+    cannotFindStorage: 找不到此工作负载挂载的任何 PersistentVolumeClaim。
     pods:
       title: Pod
   detailTop:
@@ -7791,7 +8464,9 @@ workload:
   validation:
     containers: 容器
     containerImage: 容器 {name} - “容器镜像”是必填项。
+    containerName: 容器 - “容器名称”为必填项。
     localhostProfile: 容器 {name} - 当 SeccompProfile 类型为 Localhost 时，“容器 Localhost 配置文件”为必填项。
+    volumeMountPath: 容器 {name} - “挂载点”为必填项。
   replicas: 副本数量
   showTabs: 显示高级选项
   scheduling:
@@ -7799,6 +8474,8 @@ workload:
     activeDeadlineSecondsTip: 系统尝试将 Pod 标记为失败并终止其关联容器之前，Pod 可保持活动的时长。
     affinity:
       addNodeSelector: 添加节点选择器
+      nodeSelectorTitle: node-selector-{i}
+      podSelectorTitle: pod-selector-{i}
       anyNode: 在任何可用节点上运行 Pod
       affinityTitle: 在已有匹配这些选择器的 Pod 的节点上运行 Pod
       antiAffinityTitle: 在没有匹配这些选择器的 Pod 的节点上运行 Pod
@@ -8046,8 +8723,10 @@ model:
       freeipa: FreeIPA
       googleoauth: Google
       genericoidc: 通用 OIDC
+      genericsaml: 通用 SAML
       keycloakoidc: Keycloak
       cognito: Amazon Cognito
+      oidc: OIDC
   cluster:
     name: 集群名称
   ingress:
@@ -8418,7 +9097,8 @@ typeLabel:
     }
   harvesterhci.io.management.cluster: |-
     {count, plural,
-      other { Harvester 集群 }
+      one { [[Harvester]] 集群 }
+      other { [[Harvester]] 集群 }
     }
   harvesterhci.io.cloudtemplate: |-
     {count, plural,
@@ -8826,6 +9506,7 @@ action:
   clone: 克隆
   disable: 禁用
   download: 下载 YAML
+  downloadExport: 导出为...
   edit: 编辑配置
   editYaml: 编辑 YAML
   enable: 启用
@@ -8934,6 +9615,7 @@ advancedSettings:
     ui-dashboard-index: '{appName} UI 的 HTML 索引位置。'
     ui-offline-preferred: 控制 UI 资产是由服务器容器在本地提供，还是从 ui-dashboard-index 设置中定义的远程 URL 提供。`动态` 选项将在 {appName} 的生产版本中使用本地资产。
     ui-pl: 自有品牌公司名称。
+    ui-appco-enabled: 决定 SUSE Application Collection 功能的可见性，具体包括在持续交付中创建应用 Bundle 的选项，以及用于创建 Application Collection 仓库的预配置选项。
     auth-user-info-max-age-seconds: 在同步身份认证提供商组成员身份之前，用户身份认证令牌的最长存活时间。
     auth-user-info-resync-cron: 重新同步身份认证提供商组成员身份的默认 cron 时间表。
     cluster-template-enforcement: 非管理员只能通过预先批准的 RKE 模板启动集群。
@@ -8942,6 +9624,7 @@ advancedSettings:
     auth-token-max-ttl-minutes: 除受 "auth-user-session-ttl-minutes" 控制的令牌（用户会话令牌）外，所有令牌的最大 TTL（单位：分钟）。如果设置为 0，则令牌永不过期。
     kubeconfig-generate-token: 请求 kubeconfig 时自动为用户生成令牌。
     kubeconfig-default-token-ttl-minutes: 应用于所有 kubeconfig 令牌的 TTL（单位：分钟）。如果设置为 0，则令牌永不过期。
+    kubeconfig-prefer-rancher-proxy: 对于启用了授权集群端点（ACE）的集群，下载的 Kubeconfig 文件中首选的当前上下文。
     rke-metadata-config: 配置 RKE 元数据刷新参数。
     ui-banners: 分类横幅用于在页眉、页脚或两者中显示自定义的固定横幅。
     custom-notifications: 编辑自定义通知
@@ -8952,6 +9635,7 @@ advancedSettings:
     agent-tls-mode: Rancher 证书验证。在 `strict` 模式下，Agent（system、cluster、fleet 等）只信任所用证书由 `cacerts` 设置中的 CABundle 签名的 Rancher 安装实例。当模式为 system-store 时，Agent 将信任由操作系统信任存储中的 CABundle 签名的任何证书。
     k3s-based-upgrader-uninstall-concurrency: 定义 Rancher 可以同时从导入的或使用节点驱动的 K3s 或 RKE2 集群中卸载旧版 `rancher-k3s-upgrader` 或 `rancher-rke2-upgrader` 应用的最大集群数量。
     system-agent-upgrader-install-concurrency: 定义 Rancher 可以同时安装升级 system-agent 所需资源的最大集群数量。
+    delete-machine-on-failure-after: 定义 Rancher 在多少秒后删除制备失败的基础设施主机。设置为 0 可禁用自动删除失败的主机。
     imported-cluster-version-management: 为导入的 RKE2/K3s 集群（以及 RKE2/K3s 类型的 local 集群）启用版本管理。每个集群的版本管理设置会在集群级别覆盖此全局设置。对于集群级别版本管理设置为“system-default”的现有集群，更改此开关将在下一次协调时（默认每 5 分钟一次，或在集群被编辑时，以先发生者为准）触发集群 Agent 的重新部署。
     imported-cluster-day2-ops-enabled: 控制导入的 RKE2/K3s 集群是否默认启用 Day 2 运维操作（etcd 快照、还原、加密密钥轮换）。这会影响所有使用默认配置的集群，并且可以在集群级别覆盖。
   warnings:
@@ -8959,6 +9643,9 @@ advancedSettings:
   editHelp:
     ui-banners: 此设置使用包含 3 个根参数的 JSON 对象，分别是 <code>banner</code>、<code>showHeader</code> 和 <code>showFooter</code>。<code>banner</code> 是包含 <code>textColor</code>、<code>background</code> 和 <code>text</code> 的对象，其中 <code>textColor</code> 和 <code>background</code> 的值可以是任何有效的 CSS 颜色值。
   enum:
+    kubeconfig-prefer-rancher-proxy:
+      'false': ACE（授权集群端点）
+      'true': Rancher 代理
     ui-default-landing:
       ember: 集群管理器
       vue: 集群浏览器
@@ -8977,6 +9664,15 @@ advancedSettings:
     agent-tls-mode:
       strict: 严格
       system-store: 系统存储
+    ui-appco-enabled:
+      'true': 是
+      'false': 否
+      none: 无（默认）
+  enumDescription:
+    ui-appco-enabled:
+      'true': 始终显示这些功能。
+      'false': 始终隐藏这些功能。适用于无法访问 Application Collection 镜像仓库的离线安装环境。
+      none: 继承 system-catalog 设置的行为。如果该目录为“bundled”（仅提供内置的 Chart），则隐藏这些功能，否则显示这些功能。
   provisioning:
     header: 集群制备
 featureFlags:
@@ -8997,65 +9693,12 @@ featureFlags:
     wait: 这可能需要一些时间
 performance:
   label: UI 性能设置
+  removedSettingsBanner: 从 Rancher v2.16 起，ui-sql-cache 功能始终处于启用状态。受影响的性能设置已被移除
   settingName: 性能
-  deprecatedInactivitySetting: <i class="mr-5">“闲置状态”</i>设置现已弃用，请改用 <i class="mr-5">auth-user-session-idle-ttl-minutes</i>&nbsp;<a href="{settingsPageUrl}">设置</a>。
-  deprecatedForSSP: <i class="mr-5">“{setting}”</i>设置现已弃用，并将在未来版本中移除。
-  incrementalLoad:
-    label: 增量加载
-    setting: 您可以配置一个阈值，超过该阈值时将使用增量加载。
-    description: 启用后，资源会更快显示，但加载整个资源集可能需要稍长的时间。此设置仅适用于来自 Kubernetes API 的资源
-    checkboxLabel: 启用增量加载
-    inputLabel: 资源阈值
-    incompatibleDescription: 增量加载与命名空间/项目过滤和服务端分页不兼容。启用此选项将禁用它们。
-  manualRefresh:
-    label: 手动刷新
-    setting: 您可以配置一个阈值，超过该阈值时将启用手动刷新。
-    buttonTooltip: 刷新列表
-    description: 启用后，列表数据不会自动更新，用户必须手动触发列表视图刷新。此设置仅适用于来自 Kubernetes API 的资源
-    checkboxLabel: 启用列表数据的手动刷新
-    inputLabel: 资源阈值
-    incompatibleDescription: 手动刷新与命名空间/项目过滤和服务端分页不兼容。启用此选项将禁用它们。
   websocketNotification:
     label: WebSocket 通知
     description: 启用后，UI 检测到断开连接时不会出现 WebSocket 通知。
     checkboxLabel: 禁用 WebSocket 通知
-  gc:
-    label: 资源垃圾回收
-    description: UI 会在本地缓存 Kubernetes 资源，以避免重新获取。在某些情况下，这可能导致浏览器中存储大量数据。启用此设置可定期移除这些数据。
-    checkboxLabel: 启用垃圾回收
-    whenRun:
-      description: 更新垃圾回收的运行时机
-      intervalCheckBox:
-        label: 定期运行垃圾回收
-      interval:
-        inputLabel: 运行间隔
-      route:
-        description: 在页面切换时运行垃圾回收
-        inputLabel: 页面切换
-    howRun:
-      description: 更新垃圾回收的运行方式
-      age:
-        description: 资源类型必须在此时间段内未被访问过，才会被纳入垃圾回收。
-        inputLabel: 资源存活时间
-      count:
-        description: 资源类型必须超过此数量，才会被纳入垃圾回收。
-        inputLabel: 资源数量
-  nsFiltering:
-    label: 要求命名空间/项目过滤
-    description: 要求用户选择命名空间和/或项目。这会限制查看列表时获取的资源数量，有助于提高资源较多的系统中 UI 的响应速度。
-    checkboxLabel: 启用“要求命名空间/项目过滤”
-    incompatibleDescription: “要求命名空间/项目过滤”与手动刷新和增量加载不兼容。启用此选项将禁用它们。
-  advancedWorker:
-    label: Websocket Web Worker
-    description: 推送到 UI 的资源更新通过 WebSocket 传入，并在 UI 线程中处理。启用此选项可在单独线程的 Web Worker 中处理集群 WebSocket 更新。这有助于提高资源频繁变化的系统中 UI 的响应速度。
-    checkboxLabel: 启用高级 Websocket Web Worker
-  inactivity:
-    title: 闲置状态
-    checkboxLabel: 启用闲置会话过期
-    inputLabel: 闲置超时时间（分钟）
-    information: 要更改自动登出行为，请在设置页面中编辑授权和/或会话令牌超时值（<code>auth-user-session-ttl-minutes</code> 和 <code>auth-token-max-ttl-minutes</code>）。
-    description: 启用后，如果用户闲置时间超过指定的超时时间，UI 将不再刷新页面内容，用户必须重新加载页面才能继续。
-    authUserTTL: 此超时时间不能超过用户会话超时时间 auth-user-session-ttl-minutes，当前为 {current} 分钟。
   serverPagination:
     label: 服务端分页
     description: 默认情况下，列表会获取所有资源，并在浏览器本地进行分页（根据排序和过滤设置生成页面）。服务端分页将此操作从浏览器移到服务器上。这可以提升 UI 性能，尤其是在资源较多的系统中。
@@ -9106,6 +9749,7 @@ branding:
   directoryName: 品牌资产目录名称
   logos:
     home: 产品主页
+    logoLabel: Rancher 徽标
     label: 徽标
     tip: 上传徽标以替换顶层导航标题中的 Rancher 徽标。图片的高度应为 21 像素，最大宽度为 200 像素。最大文件大小为 20KB。支持的格式：JPEG、PNG、SVG。
     lightPreview: 浅色主题预览
@@ -9170,6 +9814,8 @@ resourceQuota:
   helpText: 配置整个命名空间可用的资源量。
   helpTextDetail: 整个命名空间可以使用的资源量。
   helpTextHarvester: VM 需要预留额外的内存。
+  invalidAnnotation: 此命名空间上的 {annotation} 注解格式不正确，因此无法读取其资源配额。保存后将使用下方的限制替换它。
+  invalidAnnotationDetail: 此命名空间上的 {annotation} 注解格式不正确。无法读取其资源配额，因此不显示任何限制。
   custom: 自定义
   resourceIdentifier:
     placeholder: 例如：configmaps
@@ -9434,6 +10080,7 @@ component:
           rows:
             services: 服务
             ingresses: Ingress
+            httpRoutes: HTTPRoute
             referredToBy: 被引用于
             refersTo: 引用
         podsCard:
@@ -9448,6 +10095,15 @@ component:
           rows:
             conditions: 状况
             events: 事件
+        statusBreakdownCard:
+          ariaLabel:
+            count: '{count} {label}，{color}'
+          color:
+            error: 错误
+            warning: 警告
+            info: 信息
+            success: 成功
+            disabled: 已禁用
         extrasCard:
           title: 更多
           message: 考虑安装更多<extensionsLink>扩展</extensionsLink>和/或<clusterToolsLink>集群工具</clusterToolsLink>来丰富您的 Rancher 体验。
@@ -9491,9 +10147,28 @@ component:
         namespace: 命名空间
         project: 项目
         type: 类型
+        ready: 就绪
+        restarts: 重启次数
+        podRestarts: Pod 重启次数
+        endpoints: 端点
+        podIp: Pod IP
+        workload: 工作负载
+        node: 节点
+        loadError: 无法加载此资源的详细信息
+        externalIp: 外部 IP
+        internalIp: 内部 IP
+        version: 版本
+        os: 操作系统
+        cpu: CPU
+        memory: 内存
+        pods: Pod
         ariaLabel:
           showDetails: 显示名为 { name } 的 { resource } 的资源信息
           actionMenu: 资源操作 - { resource }
+          loading: 正在加载资源信息
+          loadingUsage: 正在加载使用情况
+  resourceStatusWidget:
+    loadError: 无法加载状态
   cron:
     expressionEditor:
       label:
@@ -9562,6 +10237,8 @@ component:
         weekdaysAt0830: 在每小时的第 30 分钟，每 1 小时，从上午 08:00 开始，星期一至星期五
         marchToMayHourly: 每小时，仅在三月、四月和五月
         every4Hours9to17: 在整点（第 0 分钟），每 4 小时，在上午 09:00 到下午 05:00 之间
+  rcSection:
+    invalidFields: 此部分中的某些字段无效
 autoscaler:
   card:
     title: 自动扩缩器

@@ -17,6 +17,7 @@ generic:
   ascending: 昇順
   and: ' と '
   back: 戻る
+  byteLimitExceeded: '{name} はファイルサイズの上限（{byteLimit} バイト）を超えています'
   cancel: キャンセル
   confirm: 確認
   colorPicker: カラーピッカー
@@ -30,6 +31,7 @@ generic:
   copyValueToClipboard: '{value} をクリップボードにコピー'
   copiedToClipboard: テキストをクリップボードにコピーしました
   create: 作成
+  createNew: 新規作成…
   created: 作成日時
   custom: カスタム
   customize: カスタマイズ
@@ -41,6 +43,7 @@ generic:
   download: ダウンロード
   enabled: 有効
   error: エラー
+  errorReadingFile: ファイルの読み取りエラー
   here: こちら
   id: ID
   ignored: 無視
@@ -100,6 +103,7 @@ generic:
   type: 種類
   unknown: 不明
   upload: アップロード
+  warning: 警告
   provisioning: —
   key: キー
   value: 値
@@ -120,7 +124,6 @@ generic:
       1d: 1d
       7d: 7d
       30d: 30d
-  tooltip: ツールチップ
   completed: 完了
   enable: 有効にする
   disable: 無効化
@@ -137,6 +140,7 @@ generic:
   tag: タグ
   placeholder: 例：{text}
   moreInfo: 詳細情報
+  hintFor: '{label}のヒント'
   selectors:
     label: セレクター
     matchingResources:
@@ -152,7 +156,9 @@ generic:
     key: '{index} 行目のキー'
     value: '{index} 行目の値'
     remove: '{index} 行目を削除'
+    keyValueRemove: '{index} 行目のキーと値のペアを削除'
     addKeyValue: キーと値の行を新しく追加
+    addBtnAriaLabel: '{label}（キーと値の入力）'
     readKeyValue: ファイルからキーと値を読み込む
     genericAddRow: 新しい行を追加
     arrayList: 配列リストの入力
@@ -174,35 +180,44 @@ graph:
   loading: チャートデータを読み込んでいます...
   rendering: チャートを描画しています...
 locale:
-  menu: 言語選択メニュー
+  menu: 言語選択
   en-us: 英語
   zh-hans: 简体中文
   none: （なし）
 nav:
   skipToContent: メインコンテンツへスキップ
+  jumpTo:
+    placeholder: 移動先...
+    tooltip: 入力を始めると、特定のセクションをすばやく見つけて移動できます（{shortcut}）
+    ariaLabel: ナビゲーションセクションに移動
+    noResults: 一致するセクションがありません
+    popularHeading: よく使われる項目
+    recentHeading: 最近使用した項目
   ariaLabel:
-    clusterIconKeyCombo: クラスターのキーボードショートカットの組み合わせアイコン
     localClusterIcon: ローカルクラスターのアイコン
     clusterProvIcon: クラスター {cluster} のプロバイダーアイコン
     topLevelMenu: メインメニュー
     sideNav: セカンダリメニュー
     homePage: ホームページのナビゲーションメニュー
     cluster: クラスターのメニュー項目
-    harvesterCluster: Harvester クラスターのメニュー項目
-    seeAll: すべてのクラスターを表示するメニュー項目
+    harvesterCluster: '[[Harvester]] クラスターのメニュー項目'
     multiClusterApps: メインメニューのマルチクラスターアプリのメニュー項目
     configurationApps: メインメニューの設定アプリのメニュー項目
     support: サポートページへのリンク
     about: バージョン情報ページへのリンク
     pinCluster: クラスター {cluster} をピン留め/ピン留め解除
     collapseExpand: メニューグループの折りたたみ/展開
+    expand: メニューグループ「{group}」を展開
+    collapse: メニューグループ「{group}」を折りたたむ
+    collapseAllSections: すべてのセクションを折りたたむ
     productAboutPage: 製品のバージョン情報ページへのリンク
   alt:
     mainMenuIcon: メインメニューのアイコン
     mainMenuRancherLogo: メインメニューの Rancher ロゴ
     userAvatar: ユーザーのアバター画像
-  expandCollapseAppBar: アプリケーションバーの展開/折りたたみ
-  harvesterDashboard: Harvester ダッシュボード
+  expandAppBar: アプリケーションバーを展開
+  collapseAppBar: アプリケーションバーを折りたたむ
+  harvesterDashboard: '[[Harvester]] ダッシュボード'
   backToRancher: クラスターマネージャー
   tools: ツール
   clusterTools: クラスターツール
@@ -223,8 +238,6 @@ nav:
   rotateCertificates: 証明書をローテーション
   rotateEncryptionKeys: 暗号化キーをローテーション
   takeSnapshot: スナップショットを作成
-  seeAllClusters: すべてのクラスターを表示
-  seeAllClustersCollapsed: すべて表示
   keyComboTooltip: 現在の場所を維持したままクラスターを切り替えます
   group:
     cluster: クラスター
@@ -270,9 +283,7 @@ nav:
     Storagemigration: ストレージ移行
   ns:
     all: すべてのネームスペース
-    clusterLevel: クラスターリソースのみ
     namespace: '{name}'
-    namespaced: ネームスペースに属するリソースのみ
     orphan: プロジェクトに属していません
     project: プロジェクト：{name}
     system: システムネームスペースのみ
@@ -284,31 +295,60 @@ nav:
     legacy: レガシーアプリ
     configuration: 設定
     hci: HCI
+  pinClusterError: ピン留めしたクラスターを保存できませんでした
+  pinnedCluster:
+    explore: '{name} を探索するか、ドラッグしてピン留めしたクラスターの並び順を変更します'
+    exploreOnlyPinned: '{name} を探索'
+    blocked: '{name} は探索できません（{reason}）が、ドラッグしてピン留めしたクラスターの並び順を変更できます'
+    blockedOnlyPinned: '{name} は探索できません（{reason}）'
   search:
-    placeholder: クラスターを絞り込む...
-    noResults: 一致するクラスターがありません
-    clusters: クラスター
-    ariaLabel: メインメニューのクラスターを絞り込む
-  resourceSearch:
-    label: リソースタイプの検索
-    prompt: Kubernetes リソース/カスタムリソースのタイプを検索
-    toolTip: リソースタイプの検索 {key}
-    placeholder: 入力してリソースタイプを検索...
-    filteringDescription: この入力欄を使用すると、下のリスト内の結果がすぐに絞り込まれます
+    clusters: |-
+      {count, plural,
+        other {クラスター}
+      }
+  switcher:
+    ariaLabel: クラスター切り替え
+    clusterSwitch: クラスター切り替え
+    shortcutTooltip: クラスター切り替え（{shortcut}）
+    jumpTo: 移動先...
+    pinned: ピン留めしたクラスター
+    recent: 最近使用した項目
+    allClusters: すべてのクラスター
+    matches: 一致した項目
+    managementCluster: 管理クラスター
+    noMatch: 一致するクラスターがありません
+    noClusters: 表示するクラスターがありません。
+    loadError: クラスターを読み込めませんでした。閉じてからもう一度お試しください。
+    aria:
+      search: クラスターに移動（すべてのクラスターを検索）
+      clusterList: クラスター一覧
+      searching: クラスターを検索中
+      results: |-
+        {count, plural,
+          other {# 件のクラスター}
+        }
+      noResults: 一致するクラスターがありません
+      notReady: 準備未完了
+      pinned: ピン留め済み
+      pinnedCluster: '{cluster} をピン留めしました'
+      unpinnedCluster: '{cluster} のピン留めを解除しました'
   header:
     setLoginPage: ログインページに設定
     showHideBanner: バナーの表示/非表示
+    pinCluster: クラスターをピン留め（{shortcut}）
+    unpinCluster: クラスターのピン留めを解除（{shortcut}）
   userMenu:
     preferences: 環境設定
     accountAndKeys: アカウントと API キー
+    whatsNew: 新機能
     logOut: ログアウト
     label: ユーザーメニュー
     button:
       label: ユーザーメニューを開く
   actionMenu:
-    label: ページアクションメニュー
+    label: ページアクション
     button:
-      label: ページアクションメニューを開く
+      label: ページアクションを開く
   notifications:
     label: 通知センター
     button:
@@ -321,6 +361,7 @@ nav:
     resourceListNotListable: リソースタイプ { resource } を一覧表示できません
     resourceListNotFound: リソースタイプ { resource } が見つからないため、リストを表示できません
     resourceIdNotFound: ID が { fqid } のリソース { resource } が見つからないため、リソースの詳細を表示できません
+    didYouMean: <a href="{url}">{resource}</a> のことですか？
     reload: 再読み込み
     separator: または
 product:
@@ -384,24 +425,26 @@ about:
   title: バージョン情報
   versions:
     downloadImages: '{listName} のイメージリストをダウンロード'
-    downloadCli: '{os} 用 CLI をダウンロード'
     githubRepo: '{name} コンポーネントの GitHub リポジトリを開く'
     title: バージョン
     component: コンポーネント
     version: バージョン
-    cli: CLI
+    cli: Rancher CLI
     helm: Helm
     machine: Machine
     rancher: Rancher
     releaseNotes: リリースノートを表示
-  os:
-    mac: macOS
-    windows: Windows
-    linux: Linux
   downloadImageList:
     title: イメージリスト
-  downloadCLI:
-    title: CLI ダウンロード
+  cli:
+    title: Rancher CLI（レガシー）
+    description: このバージョンの Rancher CLI は今後のリリースで非推奨となり、新機能は追加されなくなります。現時点では引き続き完全にサポートされているため、既存のスクリプトや自動化はそのまま動作しますが、以下の新しい Rancher CLI から始めることをお勧めします。
+    docsLink: Rancher CLI のドキュメントを表示
+    new:
+      title: 新しい Rancher CLI（AI & エージェント版）
+      badge: 新規
+      description: AI、AI エージェント、自律型 Kubernetes のために構築されたインテリジェントな CLI。
+      githubLink: GitHub で表示（rancher/rancher-cli）
   diagnostic:
     title: 診断
     checkboxTooltip: 上位 10 件のリソースの応答時間を診断データに追加します。完了までしばらく時間がかかる場合があります
@@ -427,6 +470,24 @@ about:
     modal:
       title: 応答時間はまだ生成されていません。
       body: より具体的な情報を提供するには、応答時間を生成してください。
+  licenses:
+    title: オープンソースライセンス
+    description: このダッシュボードは、他のオープンソースソフトウェアを基盤として構築されています。以下をクリックすると、サードパーティパッケージとそのライセンスの全一覧を表示できます。
+    viewLicenses: ライセンスを表示
+    page:
+      title: オープンソースライセンス
+      hint: ライセンスをクリックすると全文が表示されます。
+      error: ライセンスを読み込めませんでした（{error}）。後でもう一度お試しください。
+    table:
+      package: パッケージ
+      license: ライセンス
+      viewFor: '{name} の {license} ライセンステキストを表示'
+    panel:
+      none: このパッケージには利用可能なライセンス内容がありません。
+      declaredAs: 宣言されたライセンス：{license}
+      rawLicense: 元の式：{expression}
+      author: 作成者：{author}
+      textLabel: ライセンステキスト
 accountAndKeys:
   title: アカウントと API キー
   account:
@@ -479,6 +540,102 @@ addonConfigConfirmation:
 addProjectMemberDialog:
   title: プロジェクトメンバーを追加
 authConfig:
+  enableLimitReached: 別の外部プロバイダーがすでに有効になっています。Rancher Community では、一度に設定できる外部認証プロバイダーは 1 つだけです。別のプロバイダーを追加するにはアクティブなプロバイダーを無効にするか、Rancher Prime を使用して複数のプロバイダーを併用してください。
+  enableLimitReachedPrime: 別の外部プロバイダーがすでに有効になっています。multiple-auth-providers 機能フラグがオフのため、一度に有効にできる外部認証プロバイダーは 1 つだけです。別のプロバイダーを追加するにはアクティブなプロバイダーを無効にするか、グローバル設定 > 機能フラグでこのフラグをオンにして複数のプロバイダーを併用してください。
+  list:
+    title: 認証プロバイダー
+    description: Rancher へのログインに使用できる ID プロバイダーを設定します。
+    create: プロバイダーを追加
+    external: 外部プロバイダー
+    local: ローカル認証
+    customiseLogin: ログイン画面をカスタマイズ
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    empty:
+      title: 外部プロバイダーが設定されていません
+      description: 現在は全員がローカルの Rancher アカウントでログインしています。ID プロバイダーを接続すると、既存の会社の認証情報を使用できるようになります。
+      create: プロバイダーを追加
+      learnMore: 外部認証の仕組み
+    prime:
+      title: SUSE Rancher Prime で複数の認証プロバイダーを同時に使用
+      description: Rancher Community で一度に使用できる外部認証プロバイダーは 1 つだけのため、切り替えるにはアクティブなプロバイダーを無効にしてください。<primeUrl>SUSE Rancher Prime</primeUrl> では、従業員、契約社員、パートナーがそれぞれ普段使用しているプロバイダーからサインインでき、すべてのプロバイダーを同時に有効にできます。
+      action: SUSE Rancher Prime の詳細を見る
+    primeFlagOff:
+      title: multiple-auth-providers 機能フラグで複数の認証プロバイダーを同時に使用
+      description: multiple-auth-providers 機能フラグがオフのため、一度にアクティブにできる外部認証プロバイダーは 1 つだけです。切り替えるにはアクティブなプロバイダーを無効にしてください。または、このフラグをオンにすると、従業員、契約社員、パートナーがそれぞれ普段使用しているプロバイダーからサインインでき、すべてのプロバイダーを同時に有効にできます。
+      action: 機能フラグに移動
+    disableLocal:
+      label: ローカルユーザーでのログインを無効にする
+      description: ユーザーは外部プロバイダー経由でのみサインインします。ローカルアカウントは残りますが、サインインには使用できません。
+      risk: ローカルログインはオフです。すべての外部プロバイダーに到達できなくなると、誰もサインインできなくなり、復旧にはクラスターへのコマンドラインアクセスが必要になります。
+    localRow:
+      title: ローカル認証
+      chip: 組み込み
+      description: 管理者用のアカウントです。プロバイダーが利用できない場合にのみ使用してください。
+      descriptionDisabled: アカウントは引き続き存在し、権限も保持されますが、ログインには使用できません。
+      meta: Rancher で管理されるアカウント
+      active: アクティブ
+      disabled: 無効
+      manageUsers: ローカルユーザーを管理
+  access:
+    title: '{provider} - アクセス'
+    type: 種類
+  create:
+    back: 認証プロバイダー
+    unknownProvider: '{provider} は、この Rancher でサポートされているプロバイダーではありません。'
+    limitReached: 別の外部プロバイダーがすでに有効になっています。Rancher Community では、一度に設定できる外部認証プロバイダーは 1 つだけです。別のプロバイダーを追加するにはアクティブなプロバイダーを無効にするか、Rancher Prime を使用して複数のプロバイダーを併用してください。
+    limitReachedPrime: 別の外部プロバイダーがすでに有効になっています。multiple-auth-providers 機能フラグがオフのため、一度に有効にできる外部認証プロバイダーは 1 つだけです。別のプロバイダーを追加するにはアクティブなプロバイダーを無効にするか、グローバル設定 > 機能フラグでこのフラグをオンにして複数のプロバイダーを併用してください。
+    provider:
+      title: '{provider}を追加'
+    clone:
+      title: '{name} を複製'
+      notFound: '{name} は、ここから複製できる認証プロバイダーではありません。'
+    name:
+      label: 名前
+      required: 名前は必須です。
+      invalid: 小文字の英字、数字、ダッシュを使用し、先頭と末尾は英字または数字にしてください。
+      taken: '{name} は別のプロバイダーですでに使用されています。'
+    descriptionField:
+      label: 説明
+      placeholder: 例：エンジニアリングおよびサポート。
+  add:
+    title: 認証プロバイダーを追加
+    subtitle: 接続するプロバイダーを選択してください。Rancher がサポートする外部プロバイダーは 1 つだけのため、ユーザーはこのプロバイダーでログインします。後で別のプロバイダーを使用するには、このプロバイダーを削除して新しいプロバイダーを設定します。
+    subtitleMultiple: 接続するプロバイダーを選択してください。複数の外部プロバイダーを同時に有効にでき、ユーザーはログインに使用するプロバイダーを選択できます。
+    subtitlePrimeSingle: 接続するプロバイダーを選択してください。multiple-auth-providers 機能フラグがオフのため、一度に有効にできる外部プロバイダーは 1 つだけです。複数のプロバイダーを併用するには、グローバル設定 > 機能フラグでこのフラグをオンにしてください。
+    searchPlaceholder: プロバイダーを検索
+    filterLabel: プロトコル
+    filterAll: すべて
+    noResults: 検索に一致するプロバイダーはありません。
+    resultCount: |-
+      {count , plural,
+        =1 { 検索に一致するプロバイダーは {count} 件です。 }
+        other { 検索に一致するプロバイダーは {count} 件です。 }
+      }
+  disable:
+    action: 無効化
+    title: '{name} を無効にしますか？'
+    titleGeneric: この認証プロバイダーを無効にしますか？
+    loggedOut: このプロバイダーで現在サインインしているユーザーはすべてログアウトされ、ログイン画面にリダイレクトされます。
+    learnMore: プロバイダーを無効化した後のアクセスの復元
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    irreversible: この操作は元に戻せません。無効化すると、このプロバイダー用に保存されているすべてのリソースが削除されます。
+    acknowledge: これらのユーザーと権限が削除されることを理解しました
+    confirm: 無効化して削除
+  disableLast:
+    title: '{name} を無効にしますか？'
+    titleGeneric: この認証プロバイダーを無効にしますか？
+    soleProvider: ローカルログインはオフになっており、{name} が唯一の外部プロバイダーです。今これを無効化すると、Rancher にログインする手段がなくなります。
+    remedy: ローカルログインをオンに戻してから、プロバイダーを無効化してください。新しいプロバイダーを設定して動作を確認したら、再びオフにできます。
+    refusal: ローカルログインがオフの間、Rancher は最後の外部プロバイダーを無効化しません。
+    locked: このインストールではローカルログインがオフに固定されているため、ここからオンに戻すことはできません。アクセスを復元するには、クラスターへのコマンドラインアクセスが必要です。
+    confirm: ローカルログインをオンに戻す
+  disableLocal:
+    title: ローカルユーザーでのログインを無効にしますか？
+    effect: 今後、ユーザーは外部プロバイダー経由でのみサインインします。ローカルアカウントは削除されず権限も保持されますが、サインインには使用できなくなります。
+    recovery: この設定はプロバイダー一覧からいつでもオフに戻せます。ただし、それができるのはサインインできる間だけです。この設定がオンのときにすべての外部プロバイダーに到達できなくなると、復旧にはクラスターへのコマンドラインアクセスが必要になります。
+    soleRoute: 管理者を含むすべてのユーザーにとって、外部プロバイダーが唯一のサインイン手段になります。
+    acknowledge: ローカルアカウントでサインインできなくなることを理解しました
+    confirm: ローカルログインを無効化
   slo:
     sloTitle: ログアウトの動作
     sloOptions:
@@ -486,7 +643,7 @@ authConfig:
       logoutAll: Rancher と {name} からログアウトする（{name} に登録されている他のすべてのアプリケーションを含む）
       choose: 追加のログアウト手順で、上記のいずれかをユーザーが選択できるようにする
   accessMode:
-    label: '{vendor} にログインして使用できるユーザーを設定'
+    label: このプロバイダーでログインできるユーザーを設定
     required: アクセスを承認済みのユーザーとグループのみに制限する
     restricted: クラスターとプロジェクトのメンバー、および承認済みのユーザーとグループを許可する
     unrestricted: すべての有効なユーザーを許可する
@@ -624,6 +781,7 @@ authConfig:
     cert: 証明書
     disabledStatusBitmask: 無効ステータスのビットマスク
     groupDNAttribute: グループ DN 属性
+    groupIDAttribute: グループ識別子属性
     groupMemberMappingAttribute: グループメンバーマッピング属性
     groupMemberUserAttribute: グループメンバーユーザー属性
     groupSearchBase:
@@ -633,6 +791,10 @@ authConfig:
       label: ホスト名/IP
       placeholder: 例：server1,server2
       hint: 複数のサーバーはカンマ区切りのリストで指定できます
+    idAttribute:
+      tip: 識別名の代わりに、Rancher でユーザーまたはグループを識別する値を持つ属性です。これにより、ディレクトリ内でエントリーを移動または名前変更しても権限が維持されます。識別名を使用する場合は空のままにしてください。
+      locked: プロバイダーが有効な間は変更できません。変更するには、プロバイダーを無効にしてください。
+      samlTip: ID プロバイダーがユーザーの場合は UID フィールド、グループの場合はグループフィールドで送信する値と一致する値を持つ属性です。これにより、検索結果がログイン済みのプリンシパルと一致します。空のままにすると、ユーザーにはログイン属性、グループにはグループ DN 属性が使用されます。
     loginAttribute: ログイン属性
     nameAttribute: 名前属性
     nestedGroupMembership:
@@ -666,6 +828,7 @@ authConfig:
       tip: 有効にすると、Rancher はユーザーアカウントではなくサービスアカウントを使用してユーザーとグループを検索します。
     tls: TLS
     userEnabledAttribute: ユーザー有効属性
+    userIDAttribute: ユーザー識別子属性
     userMemberAttribute: ユーザーメンバー属性
     userLoginFilter: ユーザーログインフィルター
     userSearchBase:
@@ -696,6 +859,16 @@ authConfig:
     okta: Okta アカウントを設定
     ping: Ping アカウントを設定
     shibboleth: Shibboleth アカウントを設定
+    genericsaml: 汎用 SAML プロバイダーを設定
+    nameIDFormat: NameID 形式
+    nameIDFormatOptions:
+      unspecified: 未指定
+      emailAddress: メールアドレス
+      transient: 一時的
+      persistent: 永続的
+    signatureMethod: 署名アルゴリズム
+    allowIdpInitiated: IdP 起点のログインを許可する
+    forceAuthn: 再認証を強制する
     showLdap: OpenLDAP サーバーを設定
     userName: ユーザー名フィールド
     search:
@@ -813,9 +986,6 @@ authConfig:
     disabled: '{provider} 認証プロバイダーは現在無効です。'
     enabled: '{provider} 認証プロバイダーは現在有効です。'
   testAndEnable: 認証をテストして有効化
-  noneEnabled: ローカル認証は常に有効ですが、以下の一覧から別の認証プロバイダーを追加で選択できます。
-  localEnabled: '{vendor} は、ローカルデータベース内のアカウントへのアクセスを許可するように設定されています。'
-  manageLocal: アカウントを管理
 authGroups:
   actions:
     refresh: グループメンバーシップを更新
@@ -837,6 +1007,14 @@ assignTo:
 asyncButton:
   alt:
     iconAlt: 非同期ボタンのアイコン
+  announcement:
+    waiting: 進行中
+    success: 成功しました
+    error: 失敗しました
+    withLabel:
+      waiting: '{label}：進行中'
+      success: '{label}：成功しました'
+      error: '{label}：失敗しました'
   registerApplication:
     action: アプリケーションを追加
     success: 追加しました
@@ -955,6 +1133,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: 更新中&hellip;
+    successAnnouncement: 更新しました
+    errorAnnouncement: 更新に失敗しました
   manual-refresh:
     action: ''
     actionIcon: refresh
@@ -964,6 +1145,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: 更新中&hellip;
+    successAnnouncement: 更新しました
+    errorAnnouncement: 更新に失敗しました
   remove:
     action: 削除
     success: 削除しました
@@ -1183,6 +1367,7 @@ catalog:
     windowsIncompatible: Linux のみ
     versionWindowsIncompatible: Linux 専用バージョン
     header: チャート
+    cannotListApps: チャートの表示に必要な、インストール済みアプリを一覧表示する権限がありません
     noCharts:
       title: 表示するチャートがありません
       message: <b>ヒント：</b>最後に適用したフィルターを元に戻すか、<resetAllFilters>すべてのフィルターをクリア</resetAllFilters>して、適切な<repositoriesUrl>リポジトリ</repositoriesUrl>が設定されていることを確認してください。
@@ -1278,16 +1463,6 @@ catalog:
       requiresMissing: このチャートには {name} を提供する別のチャートが必要ですが、見つかりませんでした。
       insufficientCpu: このチャートには {need, number} 個の CPU コアが必要ですが、クラスターで利用可能なのは {have, number} 個のみです。
       insufficientMemory: このチャートには {need} のメモリが必要ですが、クラスターで利用可能なのは {have} のみです。
-      legacy:
-        label: これは{legacyType}アプリであり、ここでは変更できません
-        enableLegacy:
-          prompt: このアプリを編集するには、レガシー機能を有効にする必要があります
-          goto: 機能フラグの設定に移動
-        navigate: レガシーアプリに移動
-        mcmNotSupported: レガシーマルチクラスターアプリはこの UI から管理できません
-        category:
-          legacy: レガシー
-          mcm: マルチクラスター
     header:
       install: '{name} をインストール'
       installGeneric: チャートをインストール
@@ -1325,13 +1500,19 @@ catalog:
       chartOptions: オプションを編集
       valuesYaml: YAML を編集
       diff: 変更を比較
+      chartDefaults:
+        label: チャートの値
+        hint: チャートのデフォルト値を編集します。上書きがある場合は、Helm が解決するのとまったく同じ方法で下に重ねて表示されます。右側に表示される変更内容のみが保存されます。プロパティの設定を解除するには、明示的に「null」に設定してください。
+      overrides:
+        label: ユーザー指定の値
+        hint: これらの値はチャートのデフォルト値を上書きします。保存されるのはこれらの値のみです。
     slideIn:
       dock: シェルにドッキング
     steps:
       basics:
         label: メタデータ
         subtext: アプリのメタデータを設定
-        description: このプロセスでは、{existing, select, true {アプリ} false {チャート} }を{action, select, install {作成} upgrade {アップグレード} downgrade {アップグレード} editVersion {更新} }できます。まず、{vendor} がアプリの管理に使用する基本情報を設定します。
+        description: このプロセスでは、{existing, select, true {アプリ} false {チャート} other {チャート} }を{action, select, install {作成} upgrade {アップグレード} downgrade {アップグレード} editVersion {更新} other {更新} }できます。まず、{vendor} がアプリの管理に使用する基本情報を設定します。
         nsCreationDescription: アプリを新しいネームスペースにインストールするには、ネームスペースフィールドに名前を入力して選択してください。
         createNamespace: ネームスペース <code>{namespace}</code> が作成されます。
         requiresImagePullSecret: このチャートでは、イメージを正常にプルするためにイメージプル Secret が必要です。
@@ -1353,6 +1534,8 @@ catalog:
         label: 値
         subtext: アプリの動作を変更
         description: アプリの定義に使用される Helm の値を設定します。
+        overridesDescription:
+          upgrade: helm upgrade と同様に、{from} のユーザー指定の値が {to} のデフォルト値の上に適用されます。
         chartInfo:
           button: チャート情報を表示
           label: チャート情報
@@ -1436,6 +1619,20 @@ catalog:
       enableLabel: 更新間隔を有効にする
     downloaded:
       label: ダウンロード日時
+    detail:
+      overview: 概要
+      source: ソース
+      type: 種類
+      status: ステータス
+      authentication: 認証
+      caBundle: CA 証明書バンドル
+      exponentialBackOff: 指数バックオフ（最小 / 最大 / 再試行回数）
+      charts:
+        label: コンテンツ
+        view: チャートを表示
+        none: 利用可能なコンテンツがありません
+      extensions:
+        view: 拡張機能を表示
     error:
       refresh: リポジトリの更新中にエラーが発生しました
   tools:
@@ -1546,6 +1743,8 @@ compliance:
   testsToSkip: スキップするテスト
   alerting: アラート
   detail:
+    noReport: スキャンレポートはまだありません。現在のスキャン状態：{state}。スキャンが完了すると、ここにレポートが表示されます。
+    noReportWithMessage: スキャンレポートはまだありません。現在のスキャン状態：{state} - {message}。スキャンが完了すると、ここにレポートが表示されます。
     subRow:
       noNodes: 追加情報はありません
 cluster:
@@ -1602,7 +1801,7 @@ cluster:
       label: vSphere
       note: <b>重要：</b>vSphere のクラウドプロバイダーとストレージプロバイダーのオプションは、アドオンの設定タブで設定してください。
     harvester:
-      label: Harvester
+      label: '[[Harvester]]'
   copyConfig: KubeConfig をクリップボードにコピー
   copiedConfig: KubeConfig をクリップボードにコピーしました
   custom:
@@ -1763,6 +1962,11 @@ cluster:
           minimumAllocatable: クラスターの更新後に「スケジュール不可」エラーが発生しないように、割り当て可能なデバイス数がノード数（マシン数）より多い vGPU を選択することを強くお勧めします。
         errors:
           notAllocatable: '[{vGpu}] vGPU デバイスを割り当てできません。必要：{allocated}、割り当て可能：{allocatable}'
+      hostDevices:
+        warnings:
+          minimumAllocatable: クラスターの更新後に「スケジュール不可」エラーが発生しないように、割り当て可能なデバイス数がノード数（マシン数）より多い PCI デバイスを選択することを強くお勧めします。同じ IOMMU グループを共有するデバイスは、すべて一緒に選択する必要があります。
+        errors:
+          notAllocatable: '[{hostDevice}] PCI デバイスを割り当てできません。必要：{allocated}、割り当て可能：{allocatable}'
       volume:
         title: ボリューム
         volume: ボリューム
@@ -1770,6 +1974,50 @@ cluster:
         addVolume: ボリュームを追加
         addVMImage: VM イメージを追加
         storageClass: ストレージクラス
+      storageOptions:
+        profile:
+          label: ストレージパフォーマンスプロファイル
+          tip: 「高パフォーマンス」はホストキャッシュを無効にし、ネイティブ AIO を使用して、ディスクに専用の I/O スレッドを割り当てます。各オプションを自分で設定するには「カスタム」を選択してください。
+          default: デフォルト
+          highPerformance: 高パフォーマンス
+          custom: カスタム
+        highPerformanceTip: このディスクはホストキャッシュを使用せず、ネイティブ AIO と専用の I/O スレッドを使用します。
+        cache:
+          label: キャッシュモード
+          tip: ホストがディスク I/O をキャッシュする方法です。「なし」はブロックストレージ上の高スループットのゲストに最適で、「WriteBack」はパフォーマンスを、「WriteThrough」は耐久性を重視します。
+          default: デフォルト（ハイパーバイザー）
+          none: なし（ホストキャッシュなし）
+          writeback: WriteBack
+          writethrough: WriteThrough
+        io:
+          label: I/O モード
+          tip: QEMU が I/O を送信する方法です。「ネイティブ」（Linux AIO）はオーバーヘッドが最も小さく、キャッシュモード「なし」が必要です。「スレッド」はホストのスレッドプールを使用します。
+          default: デフォルト（ハイパーバイザー）
+          native: ネイティブ（AIO）
+          threads: スレッド
+          nativeTip: ネイティブ I/O モードではホストキャッシュを無効にする必要があるため、キャッシュモードは「なし」に設定されます。
+        dedicatedIOThread:
+          label: 専用 I/O スレッド
+          tip: 共有の I/O スレッドではなく、このディスク専用の I/O スレッドを割り当てます。I/O の多いディスクに有効です。
+        busWarning: このディスクは {bus} バスを使用しています。専用 I/O スレッド、つまり高パフォーマンスプロファイルには virtio バスが必要です。
+      vmStorageOptions:
+        title: ストレージパフォーマンス
+        description: これらのオプションは、仮想マシンのすべてのボリュームに適用されます。
+        blockMultiQueue:
+          label: Virtio ブロックマルチキュー
+          tip: vCPU ごとに 1 つのキューにディスク I/O を分散し、複数の CPU で処理されるようにします。
+        ioThreadsPolicy:
+          label: I/O スレッドポリシー
+          tip: 「共有」はすべてのディスクに 1 つの I/O スレッドを使用します。「自動」はディスクをスレッドプールに分散します。「補助プール」は固定数のスレッドを使用します。
+          default: 無効（デフォルト）
+          shared: 共有
+          auto: 自動
+          supplementalPool: 補助プール
+          sharedTip: ボリュームが専用 I/O スレッドを要求しているため、「共有」ポリシーが使用されます。
+        ioThreadCount:
+          label: I/O スレッド数
+          tip: 補助プール内の I/O スレッドの数です。
+          invalid: 「補助プール」ポリシーでは、I/O スレッド数は 1 以上である必要があります。
       reservedMemory: 予約メモリ
       sshUser: SSH ユーザー
       userData:
@@ -1781,7 +2029,7 @@ cluster:
       kubeconfigContent:
         label: Kubeconfig の内容
       placeholder: ネームスペース/名前
-      cluster: インポートされた Harvester クラスター
+      cluster: インポートされた [[Harvester]] クラスター
       enableTpm: TPM を有効にする
       enableCpuPinning: CPU ピン留めを有効にする
       cpuPinningTooltip: CPU ピン留めを有効にすると、Harvester 仮想マシンのパフォーマンスが向上し、レイテンシーが低減します
@@ -1789,24 +2037,24 @@ cluster:
       secureBoot: セキュアブート
       enableEfi: EFI モードで起動する
       installGuestAgent: ゲストエージェントをインストールする
-      tokenExpirationWarning: 警告：Harvester のクラウド認証情報は、有効期限が設定されている可能性のある認証トークンを内部で使用しています。管理操作への影響については、次の<a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">ナレッジベース記事</a>を参照してください。
+      tokenExpirationWarning: 警告：[[Harvester]] のクラウド認証情報は、有効期限が設定されている可能性のある認証トークンを内部で使用しています。管理操作への影響については、次の<a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">ナレッジベース記事</a>を参照してください。
   description:
     label: クラスターの説明
     placeholder: このクラスターをわかりやすく説明する任意のテキスト
   harvester:
-    importNotice: Harvester クラスターのインポート方法：
+    importNotice: '[[Harvester]] クラスターのインポート方法：'
     warning:
-      label: これは Harvester クラスターです。管理するには Harvester 機能フラグを有効にしてください
+      label: これは [[Harvester]] クラスターです。管理するには [[Harvester]] 機能フラグを有効にしてください
       state: 警告
       cloudProvider:
-        incompatible: 現在の Harvester バージョンは選択した RKE2 Kubernetes バージョンと互換性がないため、Harvester クラウドプロバイダーを選択できません。サポートされている Kubernetes バージョンを確認するには、<a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">こちら</a>をクリックしてください。
+        incompatible: 現在の [[Harvester]] バージョンは選択した RKE2 Kubernetes バージョンと互換性がないため、[[Harvester]] クラウドプロバイダーを選択できません。サポートされている Kubernetes バージョンを確認するには、<a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">こちら</a>をクリックしてください。
     clusterWarning: |-
       {count, plural,
-      =1 {表示されていない Harvester クラスターが 1 個あります}
-      other {表示されていない Harvester クラスターが # 個あります}
+      =1 {表示されていない [[Harvester]] クラスターが 1 個あります}
+      other {表示されていない [[Harvester]] クラスターが # 個あります}
       }
     registration:
-      step1: 1. 対象の Harvester UI の <code>Advanced / Settings</code> ページに移動します。
+      step1: 1. 対象の [[Harvester]] UI の <code>Advanced / Settings</code> ページに移動します。
       step2: 2. <code>cluster-registration-url</code> 設定を見つけ、<code><i class="icon icon-actions" ></i></code> -> <code>Edit Setting</code> ボタンをクリックします。
       step3: 3. 次の登録 URL を入力し、<code>Save</code> ボタンをクリックします。
       step4: 登録 URL
@@ -1830,7 +2078,7 @@ cluster:
         toolTip: 選択した OS イメージへのログインに使用する SSH ユーザーです。
     kubeconfigSecret:
       nameRequired: クラスター名は必須です。
-      error: Harvester の kubeconfig Secret の生成中にエラーが発生しました：{err}
+      error: '[[Harvester]] の kubeconfig Secret の生成中にエラーが発生しました：{err}'
   haveOneOwner: オーナーロールを持つメンバーが少なくとも 1 人必要です。
   import:
     warningBanner: 別の Rancher インスタンスにすでに接続されているクラスターはインポートしないでください。データが破損します。
@@ -1838,9 +2086,19 @@ cluster:
     commandInstructionsInsecure: '&quot;certificate signed by unknown authority&quot; エラーが発生した場合、{vendor} のインストールでは自己署名または信頼されていない SSL 証明書が使用されています。代わりに次のコマンドを実行して、証明書の検証をバイパスしてください：'
     clusterRoleBindingInstructions: 一部のリソースの作成時に権限エラーが発生した場合、ユーザーに <code>cluster-admin</code> ロールがない可能性があります。次のコマンドを使用して適用してください：
     clusterRoleBindingCommand: kubectl create clusterrolebinding cluster-admin-binding --clusterrole cluster-admin --user <your username from your kubeconfig>
+  registration:
+    serverUrlMissing:
+      import: <code>server-url</code> が設定されていないため、{vendor} は以下のコマンドに URL を含めることができません。<code>&lt;SERVER_URL&gt;</code> を、このクラスターから {vendor} に到達できる URL に置き換えるか、グローバル設定で <code>server-url</code> を設定するよう管理者に依頼してください。
+      custom: <code>server-url</code> が設定されていないため、{vendor} は登録コマンドを生成できません。グローバル設定で <code>server-url</code> を設定するよう管理者に依頼してください。
   explore: 探索
   importAction: 既存のものをインポート
   manageAction: 管理
+  pinAction: ピン留め
+  unpinAction: ピン留め解除
+  kubeConfig:
+    error:
+      title: KubeConfig を生成できません
+      noClusters: 現在の選択からクラスターを解決できませんでした。ページを更新して、もう一度お試しください。
   kubernetesVersion:
     label: Kubernetes バージョン
     current: （現在）
@@ -1849,7 +2107,6 @@ cluster:
     manual: （手動でアップグレード）
     deprecatedPatches: 非推奨の Kubernetes パッチバージョンを表示する
     deprecatedPatchWarning: Kubernetes の各マイナーバージョンでは、最新のパッチバージョンを使用することをお勧めします。非推奨のパッチバージョンは、移行の目的で役立つ場合があります。
-  legacyWarning: レガシー機能フラグが有効になっていますが、Kubernetes 1.21 以降ではすべてのレガシー機能がサポートされているわけではありません。
   log:
     connecting: 接続中…
     noData: プロビジョニングログのエントリはありません。
@@ -2293,15 +2550,12 @@ cluster:
     desiredNodeGroupWarning: クラスターエージェントを実行できるノードが 0 個です。少なくとも 1 つのノードが利用可能になるまで、クラスターはアクティブになりません。
     haveArgInfo: 選択した Kubernetes バージョンの設定情報は利用できません。この画面で利用できるオプションは限られるため、YAML エディターの使用をお勧めします。
     cloudProviderAddConfig: Kubernetes 1.27 以降では、<b>Amazon</b> クラウドプロバイダーに追加の設定が必要です。詳細については、<a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/amazon" target="_blank" rel="noopener noreferrer nofollow">ドキュメント</a>を参照してください。
-    cloudProviderUnsupportedAzure: Kubernetes 1.30 以降では、<b>Azure</b> クラウドプロバイダーは削除されています。詳細については、<a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">ドキュメント</a>を参照してください。
-    cloudProviderMigrateAzure: Kubernetes 1.30 以降では、<b>Azure</b> クラウドプロバイダーは削除されています。Kubernetes をアップグレードするには、先にクラスターを外部プロバイダーに移行する必要があります。<br>詳細については、<a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">ドキュメント</a>を参照してください。
     machinePoolError: |-
       {count, plural,
         =1 { {pool_name}：{fields} に指定された値は、想定される値のリストに見つかりませんでした。これは、Rancher の外部でプロビジョニングされたクラスターの場合や、プロバイダーのオプションが変更された場合に発生することがあります。 }
         other { {pool_name}：{fields} に指定された値は、想定される値のリストに見つかりませんでした。これは、Rancher の外部でプロビジョニングされたクラスターの場合や、プロバイダーのオプションが変更された場合に発生することがあります。 }
       }
     rke1DeprecationMessage: Rancher Kubernetes Engine（RKE / RKE1）はサポート終了を迎えており、これらのクラスターはサポートされなくなりました。継続的なサポートとセキュリティ更新を確保するため、RKE1 クラスターを RKE2 に移行することをお勧めします。移行の詳細については<a href="https://www.suse.com/support/kb/doc/?id=000021518" target="_blank" rel="noopener noreferrer nofollow">こちら</a>をご覧ください。
-    nginxDeprecated: NGINX コントローラーは非推奨であり、今後のバージョンで削除されます
   rke1Unsupported: RKE1 クラスターはサポートされなくなりました
   architecture:
     label:
@@ -2330,6 +2584,15 @@ cluster:
       validation:
         isAutoscalerMaxGreaterThanMin: 最大マシン数は最小マシン数以上である必要があります。
       etcdControlPlaneWarning: etcd またはコントロールプレーンのロールを持つマシンプールでオートスケーラーを使用することはお勧めしません。現在の値を上書きする場合は、YAML を変更してください。
+      pause:
+        pausedBanner: このプールのオートスケーリングは一時停止されています。これらの値は保持され、クラスターの「マシンプール」タブで再開すると再び適用されます。
+        pauseAction: オートスケーラーを一時停止
+        resumeAction: オートスケーラーを再開
+        rangeTooltip: 最小 {min}、最大 {max}
+        unconfiguredTooltip: このプールにはオートスケーリングが設定されていません。プールの設定でマシン数の範囲を設定してください。
+        clusterPausedTooltip: クラスター全体でオートスケーリングが一時停止されています。
+        lastPoolTooltip: オートスケーリングが有効なプールはこれだけです。一時停止すると、オートスケーラーがアンインストールされます。
+        error: マシンプールのオートスケーリングの更新中にエラーが発生しました
     name:
       label: プール名
       notNamed: （名前なし）
@@ -2431,7 +2694,7 @@ cluster:
     googlegke: Google GKE
     gke: GKE
     googlekubernetesengine: Google GKE（サポート対象外の Kev1）
-    harvester: Harvester
+    harvester: '[[Harvester]]'
     huaweicce: Huawei CCE
     import: 汎用
     imported: インポート済み
@@ -2592,6 +2855,7 @@ cluster:
         label: 自動バックアップ
       snapshotScheduleCron:
         label: cron スケジュール
+        validationError: 0 */5 * * *（5 時間ごと）や @daily など、有効な cron 式を使用してください。5 つのフィールドは、分、時、日、月、曜日（0-6、日曜日は 0）です。
       snapshotRetention:
         label: ローカルスナップショットの保持数
         tooltip: 各バックアップは etcd ノードごとに 1 つのスナップショットを記録します。3 つのスナップショットを指定し、etcd ノードが 3 つある場合、保持される完全なバックアップは 1 つだけです。
@@ -2662,7 +2926,8 @@ cluster:
     enableIngress: Ingress コントローラーをインストールして外部ルーティングを有効にする
     nginx:
       header: Ingress-NGINX
-      content: ワークロードが Traefik にまだ対応していない場合にのみ選択してください。
+      contentUnsupported: Ingress-NGINX は Kubernetes 1.37 以降では使用できません。代わりに Traefik を選択してください。
+      content: ワークロードが Traefik にまだ対応していない場合にのみ選択してください。スタンドアロンの Ingress-NGINX は Kubernetes 1.37 以降ではサポートされていません。
     dual:
       header: デュアルモード
       content: Ingress-NGINX から Traefik へのトラフィックを安全にテストおよび移行する場合に使用します。
@@ -2688,11 +2953,15 @@ cluster:
     banners:
       transitioning:
         label: Rancher はデフォルトプロバイダーを Traefik に移行しています。Ingress-NGINX は移行目的で引き続き利用できますが、長期的な互換性とサポートを確保するため、ワークロードを Traefik に移行することをお勧めします。
+      nginxUpgradeBlocked:
+        label: Kubernetes 1.37 以降では、スタンドアロンの Ingress-NGINX を使用できません。Traefik またはデュアルモードを選択してください。アップグレードの前に、デュアルモードで実行してワークロードを確認することを強くお勧めします。<docsUrl>移行ドキュメント</docsUrl>をご確認ください。
+      nginxUpgradeWarning:
+        label: Kubernetes 1.37 以降にアップグレードした後は、スタンドアロンの Ingress-NGINX に戻すことはできません。
       disabled:
         label: Ingress コントローラーがない場合、このクラスター内のサービスには外部 URL やホスト名でアクセスできません。ワークロードを公開するには、代替のルーティングソリューションを手動で設定する必要があります。
       selected:
         ingress-nginx:
-          label: Ingress-NGINX は現在非推奨であり、将来のリリースで削除されます。サービスの中断を避けるため、Ingress リソースの Traefik への移行を開始してください。<docsUrl>移行ドキュメント</docsUrl>をご確認ください。
+          label: Ingress-NGINX は 2026 年 3 月にサポートが終了し、修正は提供されなくなりました。Kubernetes 1.37 以降では使用できません。サービスの中断を避けるため、Ingress リソースの Traefik への移行を開始してください。<docsUrl>移行ドキュメント</docsUrl>をご確認ください。
         traefik:
           label: Traefik に切り替える前に、<docsUrl>移行ドキュメント</docsUrl>を読み、Ingress リソースが Traefik の設定要件に対応するよう更新されていることを確認してください。
         dual:
@@ -2721,9 +2990,16 @@ cluster:
   rotateCertificates:
     label: 証明書をローテーション
     modalTitle: クラスター証明書をローテーション
+    description: 新しい証明書が発行され、影響を受けるサービスが再起動します。ローテーションが完了するまで、クラスターは「Updating」と表示されます。
     services: サービス
-    allServices: すべてのサービス証明書をローテーション
-    selectService: 個別のサービスをローテーション
+    placeholder: 1 つ以上のサービスを選択
+    reset: リセット
+    more: 他 {count} 件
+    deselect: '{service} の選択を解除'
+    selectionSummary: '{total} 件中 {count} 件のサービスを選択しています。これらのサービスのみが再起動します。'
+    rotate: 証明書をローテーション
+    allServices: すべてのサービス
+    selectedServices: 選択したサービス
   toggle:
     v1: RKE1
     v2: RKE2/K3s
@@ -2736,7 +3012,9 @@ clusterIndexPage:
     pods: Pod
     ram: メモリ
     used: 使用量
+    usedTooltip: 総容量のうち、システムによる使用分を含めて現在使用されている量です。
     reserved: 予約済み
+    reservedTooltip: Pod が利用できる量（総容量からシステム用に確保された量を引いたもの）のうち、Pod が要求している量です。
     allocated: 割り当て済み
     units:
       cores: |-
@@ -2746,9 +3024,15 @@ clusterIndexPage:
   header: クラスターダッシュボード
   resourceGauge:
     totalResources: リソース合計
+  resourceStatus:
+    unhealthy:
+      title: その他の異常なワークロード
+      empty: その他の異常なワークロードはありません
   sections:
     capacity:
       label: 容量
+      countedNodes: '{total} 個のノードのうち {counted} 個。コードンされたノード、およびワークロードを実行しないコントロールプレーンノードや etcd ノードはカウントされません。'
+      reportingNodes: 「使用量」は {counted} 個のノードのうち {reporting} 個のみを対象としているため、低めに表示されます。残りのノードはメトリクスを報告していません。
     events:
       label: イベント
       resource:
@@ -2817,9 +3101,27 @@ copyToClipboard:
   error: コピーエラー
 codeMirror:
   escapeText: Shift+Escape を押すとエディターからフォーカスを外します
+  leaveEditor: Escape を押してから Tab を押すと、エディターからフォーカスを外します
+  foldLine: 行を折りたたむ
+  unfoldLine: 行を展開
+  search:
+    find: 検索
+    next: 次へ
+    previous: 前へ
+    all: すべて選択
+    matchCase: 大文字と小文字を区別
+    regexp: 正規表現
+    byWord: 単語単位
+    replaceField: 置換
+    replace: 置換
+    replaceAll: すべて置換
+    close: 検索を閉じる
+    clear: 検索をクリア
+    count: '{current} / {total}'
   keymap:
     tooltip: キーマッピングの設定。
     indicatorToolip: キーマッピング：{name}
+    hideIndicator: キーマッピングを非表示：{name}
 cruResource:
   backToForm: フォームに戻る
   backBody: YAML に加えた変更はすべて失われます。
@@ -2883,6 +3185,12 @@ drivers:
     activate: '{ name } ドライバーのアクティブ化に失敗しました'
 detailText:
   copyAriaLabel: '{item}の値をクリップボードにコピー'
+  paste:
+    ariaLabel: クリップボードから{item}の値を貼り付け
+    action: 貼り付け
+    waiting: 貼り付け中...
+    success: 貼り付けました！
+    error: 貼り付けエラー
   collapse: 非表示
   binary: '<バイナリデータ: {n, number} バイト>'
   empty: <空>
@@ -2947,6 +3255,9 @@ etcdInfoBanner:
   hasLeader: etcd にリーダーが存在：
   leaderChanges: リーダーの変更回数：
   failedProposals: 失敗したプロポーザルの数：
+fileSelectorTextArea:
+  dropHint: または上のテキストエリアにファイルをドロップ
+  dropToReplace: ここにファイルをドロップすると、既存の内容が置き換えられます
 fleet:
   settings:
     label: 継続的デリバリー
@@ -3093,21 +3404,21 @@ fleet:
   clusters:
     harvester: |-
       {count, plural,
-      =1 {1 個の Harvester クラスターは継続的デリバリーで使用できないため、非表示になっています}
-      other {# 個の Harvester クラスターは継続的デリバリーで使用できないため、非表示になっています}
+      =1 {1 個の [[Harvester]] クラスターは継続的デリバリーで使用できないため、非表示になっています}
+      other {# 個の [[Harvester]] クラスターは継続的デリバリーで使用できないため、非表示になっています}
       }
   tokens:
     harvester: |-
       {count, plural,
-      =1 {継続的デリバリーで使用できない Harvester クラスターに属しているため、1 個のトークンが非表示になっています}
-      other {継続的デリバリーで使用できない Harvester クラスターに属しているため、# 個のトークンが非表示になっています}
+      =1 {継続的デリバリーで使用できない [[Harvester]] クラスターに属しているため、1 個のトークンが非表示になっています}
+      other {継続的デリバリーで使用できない [[Harvester]] クラスターに属しているため、# 個のトークンが非表示になっています}
       }
   bundles:
     resources: リソース
     harvester: |-
       {count, plural,
-      =1 {継続的デリバリーで使用できない Harvester クラスターに属しているため、1 個のバンドルが非表示になっています}
-      other {継続的デリバリーで使用できない Harvester クラスターに属しているため、# 個のバンドルが非表示になっています}
+      =1 {継続的デリバリーで使用できない [[Harvester]] クラスターに属しているため、1 個のバンドルが非表示になっています}
+      other {継続的デリバリーで使用できない [[Harvester]] クラスターに属しているため、# 個のバンドルが非表示になっています}
       }
   fleetSummary:
     noClusters:
@@ -3121,6 +3432,13 @@ fleet:
       unknown: 不明
       notReady: 準備未完了
       waitApplied: 適用待ち
+      notready: 準備未完了
+      waitapplied: 適用待ち
+      errapplied: 適用エラー
+      modified: 変更済み
+      outofsync: 同期ずれ
+      pending: 保留中
+      waitingfordependency: 依存関係待ち
   clusterTargets:
     advancedConfigs: 高度なターゲット設定が定義されています。詳細については YAML ファイルを確認してください。
     targetMode:
@@ -3225,7 +3543,10 @@ fleet:
       description1: デフォルトではルートフォルダーが使用されます。Fleet はすべてのフォルダーとサブフォルダーを再帰的にスキャンして fleet.yaml ファイルを検索します。
       description2: 複数の異なるディレクトリを指定できます。サブパスを追加して、別の YAML 設定ファイルのパスを指定することもできます。
       ariaLabel: Git リポジトリのパスを入力
+      inputAriaLabel: Git リポジトリのパス {index} を入力
+      removeBtn: パス {index} を削除
       placeholder: 例：/directory/in/your/repo
+      addBtnAriaLabel: Git リポジトリのパスを追加
       addLabel: パスを追加
       enableBundles: 設定ファイルのサブパスを手動で指定する（Fleet は fleet.yaml ファイルを検索するためにサブフォルダーを再帰的にスキャンしません）
       subpaths:
@@ -3557,6 +3878,7 @@ fleet:
     state: 状態
     cluster: クラスター
     error: エラー
+    message: メッセージ
     ready: 準備完了
     errors: エラー
   workspaces:
@@ -3566,10 +3888,75 @@ fleet:
     timeout: ワークスペースの作成がタイムアウトしました。ワークスペースが作成された可能性があります。別のワークスペースを作成する前に、ワークスペースのページを確認することをお勧めします。
     remove:
       warning: ワークスペースを削除すると、ワークスペース内のすべてのリソースも削除されます。これには GitRepo だけでなくクラスターも含まれます。<br><br>削除されたクラスターは {vendor} から削除されます。{vendor} がクラスターのライフサイクルを管理している場合は、その基盤となるインフラストラクチャも削除されます。
+    moved:
+      removed: ワークスペースを変更すると、以前の選択はクリアされます。次の項目はワークスペース {workspace} で利用できないため、選択が解除されました：{names}。
+      cluster: クラスター {name}
+      clusterGroup: クラスターグループ {name}
+      secret: Secret {name}
+      configMap: ConfigMap {name}
   restrictions:
     addTitle: allowedTargetNamespaces
     addLabel: 追加
+    deprecationWarning: GitRepoRestrictions は非推奨であり、将来のリリースで削除されます。代わりに<policiesLink>ポリシー</policiesLink>を使用してください。
+    deprecationWarningTargetNamespaces: GitRepoRestrictions は非推奨であり、将来のリリースで削除されます。許可するターゲットネームスペースの制限は GitRepoRestriction に依存しており、SUSE Continuous Delivery のポリシーには同等の機能がありません。
+    migrationGuide: <docsLink>SUSE Continuous Delivery ポリシー移行ガイド</docsLink>を参照してください。
     banner: '{count, plural, =0 { ここにネームスペースを追加すると GitRepoRestriction が作成されます。 } other { ここで管理されるのは Git リポジトリ制限の <code>allowedTargetNamespaces</code> のみです。Git リポジトリ制限への追加の変更は} }'
+  policy:
+    name:
+      label: ポリシー名
+    serviceAccounts:
+      title: サービスアカウント
+      require:
+        label: サービスアカウントを必須にする
+        description: ターゲットとなるリソースでサービスアカウントの指定を必須にします。
+      allowNamespaceCreation:
+        title: ネームスペースの作成
+        label: ネームスペースの作成を許可する
+        description: サービスアカウントが必須の間、Fleet はダウンストリームクラスターにネームスペースを作成しないため、ターゲットネームスペースがすでに存在している必要があります。ネームスペースの作成が他の手段で制御されている場合にのみ許可してください。
+        link: Fleet ドキュメントの「ネームスペースの作成」
+      restrict:
+        all: すべてのサービスアカウントを許可
+        selected: 選択したサービスアカウントのみを許可
+        description: GitRepo、HelmOp、Bundle リソースが参照できるサービスアカウントを制限します。
+      allowed:
+        title: 許可するサービスアカウントを選択
+        label: 許可されたサービスアカウント
+    gitRepo:
+      title: GitRepo ポリシー
+      defaultServiceAccount:
+        label: デフォルトのサービスアカウント
+        description: サービスアカウントが指定されていない GitRepo アプリバンドルに適用されます。
+      defaultSecret:
+        label: デフォルトのクライアントシークレット
+        description: クライアントシークレットが指定されていない GitRepo アプリバンドルに適用されます。
+      restrict:
+        all: すべてのクライアントシークレットを許可
+        selected: 選択したクライアントシークレットのみを許可
+        description: GitRepo が参照できる clientSecretName の値を制限します。
+      allowed:
+        title: 許可するクライアントシークレットを選択
+        label: 許可されたクライアントシークレット
+    helmOp:
+      title: HelmOps ポリシー
+      defaultServiceAccount:
+        label: デフォルトのサービスアカウント
+        description: サービスアカウントが指定されていない HelmOps アプリバンドルに適用されます。
+      defaultSecret:
+        label: デフォルトの Helm Secret
+        description: Helm Secret が指定されていない HelmOps アプリバンドルに適用されます。
+      restrict:
+        all: すべての Helm Secret を許可
+        selected: 選択した Helm Secret のみを許可
+        description: HelmOps が参照できる認証情報 Secret の名前を制限します。
+      allowed:
+        title: 許可する Helm Secret を選択
+        label: 許可された Helm Secret
+    defaultServiceAccountNotAllowed: 選択したデフォルトのサービスアカウントは、ポリシーで許可されている必要があります。
+    defaultSecretNotAllowed: 選択したデフォルトの Secret は、ポリシーで許可されている必要があります。
+    placeholder:
+      serviceAccount: サービスアカウント名を選択または入力
+      secret: Secret 名を選択または入力
+      allowList: 名前を選択または入力
   configMaps:
     label: ConfigMap
   secrets:
@@ -4144,6 +4531,7 @@ labelSelect:
 labeledSelect:
   startTyping: 入力して項目を定義
   pressEnter: Enter キーを押して「{input}」を追加
+  keptSearch: 前回の検索：{search}
   clearSelected: 選択をクリア
   deselect: '{option}の選択を解除'
   loading: 読み込み中...
@@ -4191,6 +4579,56 @@ landing:
       lastVisited: 最後にアクセスした場所に移動
       custom: 次のクラスターに移動：
   welcomeToRancher: '{vendor} へようこそ'
+releaseWelcome:
+  close: 閉じる
+  title: '{vendor} へようこそ'
+  subtitleCommunity: '{vendor} が稼働しています。このリリースの新機能をご紹介します。'
+  subtitlePrime: '{vendor} が稼働しています。'
+  registerLead: サブスクリプションの特典を有効にするには、次のページでこのシステムを登録してください：
+  registrationPage: 登録ページ
+  newTab: （新しいタブで開きます）
+  loading: リリース内容を読み込んでいます
+  reopenHint: 右上のユーザーメニューからいつでも再度開くことができます。
+  whatsNew:
+    title: このリリースの新機能
+    version: '{version}'
+    releaseNotes: リリースノート
+    features:
+      tables:
+        title: 強化されたテーブル
+        description: UI 全体のテーブルがよりスマートになり、高度なフィルタリング、カスタマイズ可能な列、大きなリストでの大幅に高速なパフォーマンスを備えました。
+      navigation:
+        title: ナビゲーションの改善
+        description: 新しいクラスター切り替え機能で任意のクラスターに移動できるほか、サイドメニューも整理されてすっきりしました。
+      rancher-cli:
+        title: 新しい CLI
+        description: ターミナルのコーディングエージェントと管理ユーザーの双方にとって同じように便利なように設計された、Rancher Manager 用の新しい実験的な CLI です。
+      workload-search:
+        title: ワークロード検索
+        description: ワークロードの概要に検索バーが追加され、特定のリソースをすばやく見つけられるようになりました。
+  prime:
+    title: 本番運用の準備はできましたか？Prime をご利用ください。
+    description: コミュニティエディションのすべての機能に加えて、24 時間 365 日のエンタープライズサポート、信頼できるレジストリからの強化されたイメージ、延長されたライフサイクル、そして SUSE のクラウドネイティブスイート一式を利用できます：
+    products:
+      manager: Rancher Manager
+      distributions: RKE2、k3k、K3s
+      fleet: SUSE Continuous Integration & Delivery
+      security: SUSE Security
+      storage: SUSE Storage
+      virtualization: SUSE Virtualization
+      observability: SUSE Observability
+      appCollection: Application Collection
+    explore: SUSE Rancher Prime の詳細を見る
+  registration:
+    title: 登録して Prime の特典を有効化
+    description: SUSE Customer Center に登録すると、次の特典を利用できます：
+    benefits:
+      support: 24 時間 365 日のサポート：アカウントから直接ケースを作成
+      appCollection: Application Collection：すぐにデプロイできる、厳選された署名付きアプリ
+      images: Prime の信頼できるレジストリからの強化されたイメージ
+      academy: Rancher Academy：チーム向けの無料認定コース
+    supportHandbook: サポートハンドブック
+    open: SUSE Customer Center を開く
 logging:
   clusterFlow:
     noOutputsBanner: 選択したネームスペースにクラスター出力はありません。
@@ -4386,6 +4824,7 @@ logging:
   s3:
     keyId: Secret のキー ID
     secretKey: Secret のシークレットキー
+    region: リージョン
     endpoint: エンドポイント
     bucket: バケット
     path: パス
@@ -4477,7 +4916,7 @@ login:
   login: ログイン
   howdy: こんにちは！
   welcome: '{vendor} へようこそ'
-  landscapeAlt: 風景画像
+  logoAlt: '{vendor} のロゴ'
   loggedOut: ログアウトしました。
   loggedOutSessionIdle: セッションの有効期限が切れたため、Rancher からログアウトしました。続行するには再度ログインしてください。
   loggedOutFromSso: Rancher からログアウトしましたが、シングルサインオンの ID プロバイダーにはログインしたままの可能性があります。
@@ -4494,7 +4933,6 @@ login:
   clientError: ユーザー名またはパスワードが無効です。もう一度お試しください。
   userUnauthorized: このシステムを使用する権限がありません。
   specificError: ログイン中にエラーが発生しました：{msg}
-  useLocal: ローカルユーザーを使用
   loginWithProvider: '{provider} でログイン'
   username: ユーザー名
   password: パスワード
@@ -4503,6 +4941,20 @@ login:
   loginWithLocal: ローカルユーザーでログイン
   useProvider: '{provider} ユーザーを使用'
   useNonLocal: 非ローカルユーザーを使用
+  providers:
+    heading: サインイン方法を選択
+    or: または
+    choose: 別の認証プロバイダーを選択
+    chooseDifferent: 別のプロバイダーを選択
+    menu: 認証プロバイダー
+    useLocal: ローカルユーザーとしてログイン
+    meta: '{vendor} · {protocol}'
+    remember: このデバイスで選択を記憶する
+    rememberHint: 選択したプロバイダーに適用されます。このブラウザーにのみ保存されます。
+    local:
+      name: ローカルアカウント
+      description: ユーザー名とパスワードで Rancher にサインインします。
+      meta: ユーザー名とパスワード
   remember:
     label: ユーザー名を記憶する
   cli:
@@ -4874,6 +5326,7 @@ nameNsDescription:
     placeholder: ''
   workspace:
     label: ワークスペース
+    placeholder: ワークスペースを選択
   description:
     label: 説明
     placeholder: このリソースをわかりやすく説明する任意のテキスト
@@ -5059,6 +5512,8 @@ node:
     nodeTaint: Taint
     scaleDown: プールをスケールダウン
     scaleUp: プールをスケールアップ
+    scaleDownAriaLabel: マシンプール {name} をスケールダウン
+    scaleUpAriaLabel: マシンプール {name} をスケールアップ
     poolDescription:
       noSize: サイズなし
       noLocation: 場所なし
@@ -5079,7 +5534,6 @@ node:
         cpu: CPU
         memory: メモリ
         pods: Pod
-        running: 実行中
       diskPressure: ディスク圧迫
       kubelet: kubelet
       memoryPressure: メモリ圧迫
@@ -5119,6 +5573,13 @@ notificationCenter:
   title: 通知
   ariaLabel: 通知 {title}：Enter キーを押して操作します
 persistentVolume:
+  detail:
+    source: ソース
+    reclaimPolicy: 回収ポリシー
+    storageClass: ストレージクラス
+    claim:
+      label: 要求
+      none: このボリュームは永続ボリューム要求にバインドされていません。
   age: 経過時間：
   claim: 永続ボリューム要求：
   pluginConfiguration:
@@ -5211,7 +5672,7 @@ persistentVolume:
       disk-csi-azure-com: Azure Disk (CSI)
       file-csi-azure-com: Azure File (CSI)
       driver-longhorn-io: Longhorn (CSI)
-      driver-harvesterhci-io: Harvester (CSI)
+      driver-harvesterhci-io: '[[Harvester]] (CSI)'
       lvm-driver-harvesterhci-io: LVM
       nfs-csi-k8s-io: NFS (CSI)
       ebs-csi-aws-com: AWS Elastic Block Store (CSI)
@@ -5438,6 +5899,10 @@ persistentVolume:
       label: 読み取り専用
 persistentVolumeClaim:
   name: 永続ボリューム要求名
+  detail:
+    pods:
+      label: Pod
+      none: この永続ボリューム要求をマウントしている Pod が見つかりませんでした。
   accessModes: アクセスモード
   accessModesOptions:
     singleNodeRW: 単一ノードで読み書き
@@ -5497,6 +5962,7 @@ plugins:
   currentInstalledVersionBlockedByKubeVersion: このバージョンは、現在の Kubernetes バージョンと互換性がありません（{ kubeVersion } 対 { kubeVersionToCheck }）。
   closePluginPanel: プラグインの説明パネルを閉じる
   viewVersionDetails: 拡張機能 {name} のバージョン {version} の詳細/Readme を表示
+  upgradeableTo: '{ version } にアップグレード可能'
   labels:
     isDeveloper: 開発者向け読み込み
     primeOnly: Prime のみ
@@ -5530,6 +5996,7 @@ plugins:
     kubeVersion: 拡張機能を読み込めません。インストールされているバージョンは、現在の Rancher の Kubernetes バージョンと互換性がありません
     load: この拡張機能のコードの読み込み中にエラーが発生しました
     developerPkg: この拡張機能は内部で読み込まれているため、外部バージョンは読み込みません
+    extendedProductMissing: この拡張機能は、利用できない製品にページを追加します。その製品を提供する拡張機能をインストールするか、エラーなく読み込まれたことを確認してください
   success:
     title: 拡張機能 {name} を読み込みました
     message: 拡張機能を正常に読み込みました
@@ -5545,7 +6012,8 @@ plugins:
     actions: アクション
     noActions: 使用可能なアクションはありません
     detail: 詳細
-    versions: バージョン
+    versions: 最新バージョン
+    showAllVersions: すべてを表示
     versionError: バージョン情報を読み込めませんでした
     requiresRancherPrime: Rancher Prime が必要です
     requiresRancherVersion: Rancher {required} が必要です
@@ -5748,6 +6216,7 @@ prefs:
 principal:
   loading: 読み込み中&hellip;
   error: プリンシパル情報を取得できません
+  unresolved: '{vendor} はこのユーザーまたはグループの名前を検索できなかったため、代わりにプリンシパル ID を表示しています。'
   name: 名前
   loginName: ユーザー名
   type: 種類
@@ -5907,6 +6376,8 @@ promptForceRemove:
 promptScaleMachineDown:
   attemptingToRemove: '{count} 個の{type}を削除しようとしています'
   attemptingToScaleDown: '{type}をスケールダウンしようとしています'
+  machineAlreadyDeleted: マシン {name} はすでに削除中か、再作成されています。マシンプールはスケールダウンされませんでした。
+  machineDeleteAnnotationMissing: マシン {name} に削除のマークを付けられませんでした。マシンプールはスケールダウンされませんでした。
   retainedMachine1: コントロールプレーンロールと Etcd ロールには、少なくとも 1 台のマシンが必要です。
   retainedMachine2: <b>{ name }</b> は残ります
   scaling: |-
@@ -5940,10 +6411,19 @@ promptRemove:
   promptConfirmation: スケールダウン時に確認を再度表示しない。
 promptRemoveApp:
   removeCrd: このアプリに関連付けられた CRD を削除
+promptRemoveOperation:
+  attemptingToRemove: '{kind}操作を削除しようとしています'
+  kind:
+    etcdSnapshotSave: スナップショット
+    etcdSnapshotRestore: スナップショットの復元
+    encryptionKeyRotation: 暗号化キーのローテーション
+    certificateRotation: 証明書のローテーション
+  inProgress:
+    warning: この操作は進行中です。今削除すると、クラスターが不安定な状態になる可能性があります。
+    acknowledge: この操作が中断された場合、このクラスターの復元が必要になる可能性があることを理解しました
 promptRestore:
   title: スナップショットを復元
   name: 名前
-  date: 日付
   fromS3: S3 から復元
   label: スナップショット
   placeholder: 復元するスナップショットを選択
@@ -5972,10 +6452,19 @@ promptRedeploy:
   attemptingToRedeploy: 次の{type}を再デプロイしようとしています：{names}<br><br>再デプロイすると、選択したワークロードが再起動され、一時的なダウンタイムが発生する場合があります。
 promptRotateEncryptionKey:
   title: 暗号化キーをローテーション
-  description: 最後のバックアップ {name} は {date} に実行されました
-  warning: 続行する前に、クラスターの ETCD バックアップが正常に完了していることを確認してください。
+  description: ローテーションでは、このクラスター内のすべての Secret が新しいキーで再暗号化されます。コントロールプレーンノードが 1 台ずつ再起動する間、クラスターは「Updating」と表示されます。これには数分かかる場合があります。
+  warning:
+    noBackup: このクラスターの etcd スナップショットが見つかりません。ローテーションが失敗した場合にクラスターを復元できるよう、スナップショットを作成し、完了してからキーをローテーションしてください。
+    outdated: |-
+      {days, plural,
+        other {最新のスナップショットは # 日前のものです。}
+      }ローテーションが失敗した場合、それ以降の変更は復元できません。
+  snapshotInfo:
+    title: 最新の etcd スナップショット
+    viewSnapshots: スナップショットを表示
+    taken: 作成日時
+  rotateKeys: キーをローテーション
   error:
-    noBackup: バックアップが見つかりません
     unableToResolveTargetCluster: 暗号化キーのローテーション対象クラスターを解決できません
 rancherAlertingDrivers:
   msTeams: Microsoft Teams を有効にする
@@ -6063,7 +6552,8 @@ rbac:
         description: |-
           {isUser, select,
           true {ユーザー}
-          false {グループ}}が {appName} のインストール全体を管理するためのアクセス権を制御します。
+          false {グループ}
+          other {グループ}}が {appName} のインストール全体を管理するためのアクセス権を制御します。
       custom:
         label: カスタム
         description: '{vendor} が作成したものではないロール。'
@@ -6193,7 +6683,11 @@ resourceDetail:
     managedWarning: |-
       この{type}は {hasName, select,
         no {{managedBy} アプリ}
-        yes {{managedBy} アプリ「{appName}」}}によって管理されています。ここで行った変更は、次回 {managedBy} の実行時に上書きされる可能性があります。
+        yes {{managedBy} アプリ「{appName}」}
+        other {{managedBy} アプリ}}によって管理されています。ここで行った変更は、次回 {managedBy} の実行時に上書きされる可能性があります。
+    fleetManaged: このリソースは <b>{name}</b> によって管理されています。恒久的な変更を行うには、ソースリポジトリの設定を更新してください。ここで手動で行った変更は、次回の同期時に上書きされます。
+    fleetManagedLink: '{name} で表示'
+    fleetManagedBadge: 管理対象
 resourceList:
   head:
     create: 作成
@@ -6203,6 +6697,7 @@ resourceList:
   nsFilteringGeneric: 上のフィルターを使用して、有効なネームスペースまたはプロジェクトを選択してください。
   nsFilterToolTip: フィルタリングはプロジェクトとネームスペースに限定されています
   stateFilterApplied: 適用中の状態フィルター：
+  nameFilterApplied: 適用中の名前フィルター：
   clearStateFilter: フィルターをクリア
 resourceLoadingIndicator:
   loading: 読み込み中
@@ -6258,6 +6753,8 @@ secret:
   authentication: 認証
   githubApp:
     label: GitHub App
+  helmRelease:
+    dataNotEditable: Helm リリース Secret のデータは Helm によって管理されているため、ここでは表示も編集もできません。ラベル、アノテーション、説明は引き続き編集できます。
   certificate:
     certificate: 証明書
     certificates: 証明書
@@ -6557,8 +7054,12 @@ sortableTable:
     lastPageBtn: 結果の最後のページのアイコン
     sortingIconDesc: テーブルヘッダーの降順ソートアイコン
     sortingIconAsc: テーブルヘッダーの昇順ソートアイコン
-  genericGroupCheckbox: テーブルのグループ選択チェックボックス
-  genericRowCheckbox: 項目 {item} のテーブル行選択チェックボックス
+  genericGroupCheckbox: すべての行を選択
+  genericRowCheckbox: '{item} を選択'
+  genericRowCheckboxNoItem: 行を選択
+  selectAllResources: すべての{resource}を選択
+  expandColumnHeader: 展開
+  actionsColumnHeader: アクション
   tableActionsLabel: その他のアクション - { resource }
   tableActionsImgAlt: その他のアクションのアイコン
   bulkActions:
@@ -6583,6 +7084,7 @@ sortableTable:
       other {{count} {pluralLabel}中 {from} - {to}}}
   search: フィルター
   searchLabel: テーブルの結果を絞り込む
+  clearFilter: テーブル結果のフィルターをクリア
   in: 'が含まれる列:'
   addFilter: フィルターを追加
   filteringDescription: この入力欄を使用すると、下のテーブル内の結果がすぐに絞り込まれます
@@ -6884,13 +7386,158 @@ storageClass:
     title: （非推奨）
     warning: '{provisioner} in-tree プラグインは非推奨です：CSI ドライバーは<a target="_blank" rel="noopener noreferrer nofollow" href="https://kubernetes-csi.github.io/docs/drivers.html">こちら</a>で確認してください。'
   harvesterhci:
-    title: Harvester (CSI)
+    title: '[[Harvester]] (CSI)'
     warning:
-      unSatisfiesVersion: この機能を使用するには、Harvester CSI ドライバーをアップグレードしてください。（csi-driver >= v0.1.15）
+      unSatisfiesVersion: この機能を使用するには、[[Harvester]] CSI ドライバーをアップグレードしてください。（csi-driver >= v0.1.15）
     hostStorageClass:
       label: ホストストレージクラス
-      placeholder: ホスト Harvester クラスター上のストレージクラス名
-      tooltip: デフォルトでは、ホスト Harvester クラスターのデフォルトのストレージクラスが使用されます。
+      placeholder: ホスト [[Harvester]] クラスター上のストレージクラス名
+      tooltip: デフォルトでは、ホスト [[Harvester]] クラスターのデフォルトのストレージクラスが使用されます。
+tableViews:
+  tabs:
+    all: すべて
+    label: 保存済みビュー
+    newView: ビューを追加
+    count: '{name}（{count}）'
+  view:
+    label: ビュー
+    unsaved: 保存されていない変更があります...
+    unsavedShort: 未保存の変更
+    discard: 変更を破棄
+    saveChanges: 変更を保存
+    saveAsNew: 変更を新しいビューに保存
+    groupBy: グループ化
+    columnsConfiguration: 列の設定
+    columnsDefault: デフォルト
+    columnsCount: '{shown} / {total}'
+    reset: デフォルトにリセット
+  tab:
+    menu: ビューのオプション
+    rename: ビューの名前を変更
+    duplicate: ビューを複製
+    shareView: ビューを共有
+    importView: ビューをインポート
+    copySuffix: （コピー）
+    delete: ビューを削除
+    setDefault: デフォルトビューに設定
+    newViewName: 無題
+    deleted: ビューを削除しました
+    deletedMessage: ビュー「{name}」を削除しました。
+    deletedSharedMessage: ビュー「{name}」の公開を停止し、削除しました。
+    undo: 元に戻す
+    shared: 公開済み
+    share: 公開
+    unshare: 公開を停止
+  bulk:
+    selected: '{count} 件を選択中'
+    deleteSelected: 選択した項目を削除
+  query:
+    fields:
+      pinned: ピン留め済み
+      clusterId: クラスター ID
+    placeholder: すべての列または特定の列でフィルター（例：state:error）
+    clear: フィルターをクリア
+    inUse: '{count} 件で使用中'
+    label: ラベル
+    suggestions: フィルターの候補
+    loadingValues: 値を読み込んでいます…
+    suggestionsAvailable: |-
+      {count, plural,
+      other {{count} 件の候補があります}
+      }
+    connective:
+      and: 両方に一致
+      or: いずれかに一致
+      not: これらを除外
+    problem:
+      emptyValue: <b>{label}</b> に一致させる値がありません。
+      trailingOperator: クエリが <b>{text}</b> で終わっています。
+      leadingJoiner: <b>{text}</b> の前に結合する対象がありません。
+      consecutiveOperators: <b>{text}</b> が別の演算子の直後にあります。
+      danglingNegation: <b>{text}</b> だけでは何も否定されません。
+      unbalancedQuote: 引用符が開かれたまま閉じられていません。
+      noTerms: フィルター条件がありません。
+    unsupported: |-
+      {count, plural,
+      one {このリストでは <b>{fields}</b> でフィルターできないため、クエリのその部分は無視されました。}
+      other {このリストでは <b>{fields}</b> でフィルターできないため、クエリのその部分は無視されました。}
+      }
+  columns:
+    selectAll: すべての列を選択
+    reset: デフォルトにリセット
+    locked: この列は非表示にできません
+    reorder: ドラッグして並べ替え
+    moveKeys: '{modifier}+上矢印キーまたは {modifier}+下矢印キーで移動します'
+    moved: '{label}を {total} 列中 {position} 番目に移動しました'
+    allShown: '{count} 列すべてを表示しています'
+    resetDone: 列をデフォルトにリセットしました
+  group:
+    none: なし
+    resetDone: グループ化を「{label}」にリセットしました
+    empty: （なし）
+    by:
+      namespace: ネームスペース
+      project: プロジェクト
+      node: ノード
+      role: ロール
+      cluster: クラスター
+      device: デバイス
+      pool: プール
+      provider: プロバイダー
+      workspace: ワークスペース
+      type: 種類
+  publish:
+    title: 公開
+    body: このビューを公開して、すべてのユーザーに表示されるようにします。
+  filterWarning: フィルター名と値が含まれるため、リソース名やネームスペース名などの情報が明らかになる可能性があります。
+  share:
+    title: ビューを共有
+    intro: このテキストをコピーして共有してください。テキストを受け取った人は誰でも、<b>ビューをインポート</b>を使用してビューをインポートできます。テキストには、未保存の変更を含む現在のビューの状態（列、グループ化、並べ替え、フィルター）が保持されます。
+    label: ビュー
+  import:
+    title: ビューをインポート
+    intro: 共有されたビューのテキストを貼り付けてください。未保存の変更を含むこのビューの設定が置き換えられ、保存または破棄できる変更として反映されます。
+    introNew: 共有されたビューのテキストを貼り付けてください。新しいビューとして追加され、その設定は保存または破棄できる変更として反映されます。
+    placeholder: ここにビューを貼り付け
+    import: インポート
+    invalid: これは共有ビューではありません。テキスト全体がコピーされているか確認してください。
+    otherTable: このビューは「{list}」リストから共有されたものです。インポートするには、そのリストで「ビューをインポート」を開いてください。
+    otherPage: このビューは別のページの「{list}」リストから共有されたものです。インポートするには、そのページで「ビューをインポート」を開いてください。
+  export:
+    label: ビューの内容をすべてエクスポート
+    title: ビューの内容をすべてエクスポート
+    intro: <b>{name}</b> ビューから<b>すべての項目（{count, number} 件）をエクスポート</b>しようとしています。以下で選択する形式（例：CSV）に応じて、エクスポートの構造は現在のビュー設定（例：選択したグループ化方法や列の設定）があればそれに従います。
+    introSlow: <b>{name}</b> ビューから<b>すべての項目（{count, number} 件）をエクスポート</b>しようとしています。接続状況によっては時間がかかる場合があります。以下で選択する形式（例：CSV）に応じて、エクスポートの構造は現在のビュー設定（例：選択したグループ化方法や列の設定）があればそれに従います。
+    introUncounted: <b>{name}</b> ビューから<b>すべての項目をエクスポート</b>しようとしています。以下で選択する形式（例：CSV）に応じて、エクスポートの構造は現在のビュー設定（例：選択したグループ化方法や列の設定）があればそれに従います。
+    choose: 続行するには<b>エクスポート形式を選択してください</b>...
+    selectionTitle: 形式を指定してエクスポート...
+    selectionIntro: |-
+      <b>選択した {count, plural,
+      other {{count, number} 件の項目}
+      }をエクスポート</b>しようとしています。以下で選択する形式（例：CSV）に応じて、エクスポートの構造は現在のビュー設定（例：選択したグループ化方法や列の設定）があればそれに従います。
+    selectionIntroSlow: <b>選択した {count, number} 件の項目をエクスポート</b>しようとしています。接続状況によっては時間がかかる場合があります。以下で選択する形式（例：CSV）に応じて、エクスポートの構造は現在のビュー設定（例：選択したグループ化方法や列の設定）があればそれに従います。
+    download: ダウンロード
+    format:
+      yaml: YAML
+      json: JSON
+      csv: CSV
+    notification:
+      title: エクスポート中
+      message: ビュー「{name}」のすべての項目を {format} としてエクスポートしています...
+      doneTitle: エクスポートが完了しました
+      doneMessage: ビュー「{name}」を {file} にエクスポートしました。
+      failedTitle: エクスポートに失敗しました
+      failedMessage: ビュー「{name}」をエクスポートできませんでした。
+      selectionMessage: 選択した {count, number} 件の{type}を {format} としてエクスポートしています...
+      selectionDoneMessage: |-
+        {count, plural,
+        other {選択した {count, number} 件の{type}}
+        }を {file} にエクスポートしました。
+      selectionFailedMessage: |-
+        {count, plural,
+        other {選択した {count, number} 件の{type}}
+        }をエクスポートできませんでした。
+      items: '{count, plural, other {項目}}'
 tableHeaders:
   assuredConcurrencyShares: 保証同時実行シェア
   autoscaler: オートスケーラー
@@ -6899,6 +7546,7 @@ tableHeaders:
   accessModes: アクセスモード
   address: アドレス
   age: 経過時間
+  badge: バッジ
   apiGroup: API グループ
   apikey: API キー
   available: 利用可能
@@ -6930,9 +7578,11 @@ tableHeaders:
   completions: 完了数
   count: 回数
   createdAt: 作成日時
+  customResources: リソース
   customVerbs: カスタム動詞
   description: 説明
   cpu: CPU
+  cpuUsed: CPU 使用量
   currentReplicas: 現在のレプリカ数
   date: 日付
   data: データ
@@ -6949,6 +7599,7 @@ tableHeaders:
   effect: 効果
   endpoints: エンドポイント
   expires: 有効期限
+  explore: 探索
   firstSeen: 初回検出
   firstSeenTooltip: イベントが最初に記録された時刻
   flow: フロー
@@ -6971,6 +7622,8 @@ tableHeaders:
   iP: IP
   image: イメージ
   imageSize: サイズ
+  httpRouteGateways: Gateway
+  httpRouteHostnames: ホスト名
   ingressClass: Ingress クラス
   ingressDefaultBackend: デフォルト
   ingressTarget: ターゲット
@@ -6999,6 +7652,7 @@ tableHeaders:
   maxReplicas: 最大レプリカ数
   missingPL: MissingPL
   memory: メモリ
+  memoryUsed: メモリ使用量
   monitored: 監視対象
   name: 名前
   nameDisplay: 表示名
@@ -7036,7 +7690,6 @@ tableHeaders:
   publicPorts: パブリックポート
   queues: キュー
   queueLengthLimit: キュー長の上限
-  ram: RAM
   rbac:
     create: 作成
     delete: 削除
@@ -7094,7 +7747,7 @@ tableHeaders:
   storageClass: ストレージクラス
   source: ソース
   subject: サブジェクト
-  subType: 種別
+  subType: 種類
   success: 成功
   summary: 概要
   subobject: サブオブジェクト
@@ -7178,6 +7831,8 @@ user:
       userDescription:
         label: 説明
         placeholder: 例：このアカウントは John Smith さん用です
+    roleUpdateFailed:
+      orphaned: ユーザー「{username}」は作成されましたが、ロールを割り当てられず、不完全なアカウントを自動的に削除することもできませんでした。ユーザー一覧を開いて確認するか、削除してください。
   list:
     errorRefreshingGroupMemberships: グループメンバーシップの更新中にエラーが発生しました
   retention:
@@ -7196,12 +7851,14 @@ user:
         disableAfter:
           checkbox: 非アクティブ期間の経過後にユーザーアカウントを無効にする（最終ログインからの期間）
           input:
+            labelDisable: 非アクティブ期間 - ユーザーアカウントの無効化
             label: 非アクティブ期間
             tooltip: 期間の単位を使用します（例：30 時間は 30h）
         deleteAfter:
           checkbox: 非アクティブ期間の経過後にユーザーアカウントを削除する（最終ログインからの期間）
           input:
             label: 非アクティブ期間
+            labelDelete: 非アクティブ期間 - ユーザーアカウントの削除
             tooltip: 期間の単位を使用します（例：30 時間は 30h）
             subLabel: 無効化の期間が有効な場合、この値はその期間より大きくする必要があります
         cron:
@@ -7304,6 +7961,10 @@ validation:
       valuesMustBeDefined: '{group}の{rules}のルール [{index}] - 演算子が「In」または「NotIn」の場合、値を定義する必要があります'
   port: ポートは 1 から 65535 の間の数値にする必要があります。
   path: 「{key}」は絶対パスにする必要があります
+  pemCertificate: 「{key}」は PEM エンコードされた証明書である必要があります
+  pemPrivateKey: 「{key}」は PEM エンコードされた秘密鍵である必要があります
+  sshPublicKey: 「{key}」は SSH 公開鍵（例：「ssh-ed25519 AAAA...」）である必要があります
+  dataKey: 「{key}」は英数字、「-」、「_」、「.」のみで構成する必要があります
   prometheusRule:
     noEdit: 名前に無効な文字が含まれているため、この Prometheus ルールは編集できません。
     groups:
@@ -7354,6 +8015,7 @@ validation:
       url: サーバー URL は URL である必要があります。
       awsStyleEndpoint: エンドポイント URL は有効なドメインベースのエンドポイントにする必要があり、プロトコルで始めることはできません（例：https:// や http://）
   genericUrl: フィールドは有効な URL にする必要があります
+  url: 「{key}」は有効な URL である必要があります
   stringLength:
     between: 「{key}」は {min} から {max} {max, plural, =1 {文字} other {文字}}の間にする必要があります
     exactly: 「{key}」は {count, plural, =1 {# 文字} other {# 文字}}にする必要があります
@@ -7367,15 +8029,12 @@ validation:
       interval: 「{key}」は数字の後に単位が続く形式にする必要があります（例：1h、2m、30s）
   tab: このタブの 1 つ以上のフィールドにフォーム検証エラーがあります
   version: 無効なバージョン番号
-carousel:
-  previous: 前へ
-  next: 次へ
-  controlItem: スライド {number} に移動
 wizard:
   previous: 前へ
   finish: 完了
   next: 次へ
   step: ステップ {number}
+  stepList: ウィザードのステップ
   edit: 編集
   create: 作成
   view: 表示
@@ -7459,6 +8118,14 @@ workloadDashboard:
     byState: 状態別
     byType: 種類別
     byNamespace: ネームスペース別
+  search:
+    ariaLabel: 選択したネームスペース内のワークロードを検索...
+    placeholder: 選択したネームスペース内のワークロードを検索...
+    startTyping: 入力して検索を開始
+    minCharacters: 検索するには {count} 文字以上入力してください
+    noMatch: 一致するワークロードがありません
+    searching: 検索中...
+    moreResults: 他 {count} 件の{type}
   errors:
     noAccess: '{type}にアクセスできません'
     fetchType: '{type}の取得に失敗しました'
@@ -7682,6 +8349,7 @@ workload:
       status: ステータス
       volumeClaimTemplates: ボリューム要求テンプレート
       upgrading: スケーリングとアップグレードのポリシー
+      availability: 可用性
   cronSchedule: スケジュール
   detail:
     services: サービス
@@ -7693,6 +8361,12 @@ workload:
     cannotFindIngresses: このワークロードの Pod を選択するサービスにトラフィックを転送する Ingress が見つかりませんでした。
     ingressListCaption: 次の Ingress が、このワークロードの Pod を選択するサービスにトラフィックを転送しています：
     cannotViewIngressesBecauseCannotViewServices: サービスを表示する権限がないため、関連する Ingress を見つけられませんでした。
+    httpRoutes: HTTPRoute
+    cannotFindHttpRoutes: このワークロードの Pod を選択するサービスにトラフィックを転送する HTTPRoute が見つかりませんでした。
+    httpRouteListCaption: 次の HTTPRoute が、このワークロードの Pod を選択するサービスにトラフィックを転送しています：
+    cannotViewHttpRoutesBecauseCannotViewServices: サービスを表示する権限がないため、関連する HTTPRoute が見つかりませんでした。
+    storage: ストレージ
+    cannotFindStorage: このワークロードがマウントしている永続ボリューム要求が見つかりませんでした。
     pods:
       title: Pod
   detailTop:
@@ -7735,7 +8409,7 @@ workload:
       tip: 保持する成功した Job の数です。
     suspend: 一時停止
   list:
-    errorCannotScale: '{workloadName} の{direction, select, up {スケールアップ} down {スケールダウン} }に失敗しました'
+    errorCannotScale: '{workloadName} の{direction, select, up {スケールアップ} down {スケールダウン} other {スケール} }に失敗しました'
   metrics:
     pod: Pod メトリクス
     metricsView: メトリクスビュー
@@ -7784,7 +8458,9 @@ workload:
   validation:
     containers: コンテナー
     containerImage: コンテナー {name} - 「コンテナーイメージ」は必須です。
+    containerName: コンテナー - 「コンテナー名」は必須です。
     localhostProfile: コンテナー {name} - SeccompProfile タイプが Localhost の場合、「コンテナーの Localhost プロファイル」は必須です。
+    volumeMountPath: コンテナー {name} - 「マウントポイント」は必須です。
   replicas: レプリカ数
   showTabs: 詳細オプションを表示
   scheduling:
@@ -7792,6 +8468,8 @@ workload:
     activeDeadlineSecondsTip: システムが Pod を失敗としてマークし、関連するコンテナーを強制終了するまでに、Pod がアクティブでいられる期間です。
     affinity:
       addNodeSelector: ノードセレクターを追加
+      nodeSelectorTitle: node-selector-{i}
+      podSelectorTitle: pod-selector-{i}
       anyNode: 利用可能な任意のノードで Pod を実行する
       affinityTitle: これらのセレクターに一致する Pod があるノードで Pod を実行
       antiAffinityTitle: これらのセレクターに一致する Pod がないノードで Pod を実行
@@ -8039,8 +8717,10 @@ model:
       freeipa: FreeIPA
       googleoauth: Google
       genericoidc: 汎用 OIDC
+      genericsaml: 汎用 SAML
       keycloakoidc: Keycloak
       cognito: Amazon Cognito
+      oidc: OIDC
   cluster:
     name: クラスター名
   ingress:
@@ -8411,7 +9091,8 @@ typeLabel:
     }
   harvesterhci.io.management.cluster: |-
     {count, plural,
-      other { Harvester クラスター }
+      one { [[Harvester]] クラスター }
+      other { [[Harvester]] クラスター }
     }
   harvesterhci.io.cloudtemplate: |-
     {count, plural,
@@ -8819,6 +9500,7 @@ action:
   clone: 複製
   disable: 無効化
   download: YAML をダウンロード
+  downloadExport: 形式を指定してエクスポート...
   edit: 設定を編集
   editYaml: YAML を編集
   enable: 有効にする
@@ -8927,6 +9609,7 @@ advancedSettings:
     ui-dashboard-index: '{appName} UI の HTML インデックスの場所です。'
     ui-offline-preferred: UI アセットをサーバーコンテナーからローカルに配信するか、ui-dashboard-index 設定で定義されたリモート URL から配信するかを制御します。`動的` オプションでは、{appName} の本番ビルドでローカルアセットを使用します。
     ui-pl: プライベートラベルの会社名です。
+    ui-appco-enabled: SUSE Application Collection 機能の表示/非表示を決定します。具体的には、継続的デリバリーでアプリバンドルを作成するオプションと、Application Collection リポジトリを作成するための事前設定済みオプションです。
     auth-user-info-max-age-seconds: 認証プロバイダーのグループメンバーシップの同期が実行されるまでの、ユーザーの認証トークンの最大有効期間です。
     auth-user-info-resync-cron: 認証プロバイダーのグループメンバーシップを再同期するデフォルトの cron スケジュールです。
     cluster-template-enforcement: 管理者以外のユーザーは、事前承認された RKE テンプレートでのみクラスターを起動できるように制限されます。
@@ -8935,6 +9618,7 @@ advancedSettings:
     auth-token-max-ttl-minutes: 「auth-user-session-ttl-minutes」で制御されるトークン（ユーザーセッショントークン）を除くすべてのトークンの最大 TTL（分）です。0 に設定すると、トークンは期限切れになりません。
     kubeconfig-generate-token: kubeconfig が要求されたときに、ユーザーのトークンを自動的に生成します。
     kubeconfig-default-token-ttl-minutes: すべての kubeconfig トークンに適用される TTL（分）です。0 に設定すると、トークンは期限切れになりません。
+    kubeconfig-prefer-rancher-proxy: 承認済みクラスターエンドポイント（ACE）が有効なクラスターについて、ダウンロードした Kubeconfig ファイルで優先される現在のコンテキストです。
     rke-metadata-config: RKE メタデータの更新パラメーターを設定します。
     ui-banners: 分類バナーは、ヘッダー、フッター、またはその両方にカスタムの固定バナーを表示するために使用します。
     custom-notifications: カスタム通知を編集
@@ -8945,6 +9629,7 @@ advancedSettings:
     agent-tls-mode: Rancher の証明書検証です。`strict` モードでは、エージェント（system、cluster、fleet など）は、`cacerts` 設定の CABundle で署名された証明書を使用している Rancher インストールのみを信頼します。モードが system-store の場合、エージェントはオペレーティングシステムのトラストストアにある CABundle で署名された任意の証明書を信頼します。
     k3s-based-upgrader-uninstall-concurrency: Rancher が、インポートされたクラスターまたはノードドライバーの K3s/RKE2 クラスターから、従来の `rancher-k3s-upgrader` または `rancher-rke2-upgrader` アプリを同時にアンインストールできるクラスターの最大数を定義します。
     system-agent-upgrader-install-concurrency: Rancher が、system-agent のアップグレードに必要なリソースを同時にインストールできるクラスターの最大数を定義します。
+    delete-machine-on-failure-after: プロビジョニングに失敗したインフラストラクチャマシンを Rancher が削除するまでの秒数を定義します。0 に設定すると、失敗したマシンの自動削除が無効になります。
     imported-cluster-version-management: インポートされた RKE2/K3s クラスターと、RKE2/K3s クラスターである場合はローカルクラスターのバージョン管理を有効にします。クラスターごとのバージョン管理設定は、クラスターレベルでこのグローバル設定を上書きします。クラスターレベルのバージョン管理が「system-default」に設定されている既存のクラスターでは、このフラグを変更すると、次回の調整時（デフォルトでは 5 分ごと、またはクラスターの編集時のいずれか早いほう）にクラスターエージェントが再デプロイされます。
     imported-cluster-day2-ops-enabled: インポートされた RKE2/K3s クラスターで Day 2 オペレーション（etcd スナップショット、復元、暗号化キーのローテーション）をデフォルトで有効にするかどうかを制御します。デフォルト設定を使用するすべてのクラスターに影響し、クラスターレベルで上書きできます。
   warnings:
@@ -8952,6 +9637,9 @@ advancedSettings:
   editHelp:
     ui-banners: この設定には、<code>banner</code>、<code>showHeader</code>、<code>showFooter</code> の 3 つのルートパラメーターを含む JSON オブジェクトを指定します。<code>banner</code> は <code>textColor</code>、<code>background</code>、<code>text</code> を含むオブジェクトで、<code>textColor</code> と <code>background</code> には有効な CSS カラー値を指定します。
   enum:
+    kubeconfig-prefer-rancher-proxy:
+      'false': ACE（承認済みクラスターエンドポイント）
+      'true': Rancher プロキシ経由
     ui-default-landing:
       ember: クラスターマネージャー
       vue: クラスターエクスプローラー
@@ -8970,6 +9658,15 @@ advancedSettings:
     agent-tls-mode:
       strict: 厳格
       system-store: システムストア
+    ui-appco-enabled:
+      'true': 'True'
+      'false': 'False'
+      none: なし（デフォルト）
+  enumDescription:
+    ui-appco-enabled:
+      'true': これらの機能を常に表示します。
+      'false': これらの機能を常に非表示にします。Application Collection レジストリに到達できないエアギャップ環境のインストールに便利です。
+      none: system-catalog 設定の動作を継承します。カタログが「bundled」（バンドルされたチャートのみを提供）の場合は機能が非表示になり、それ以外の場合は表示されます。
   provisioning:
     header: クラスターのプロビジョニング
 featureFlags:
@@ -8990,65 +9687,12 @@ featureFlags:
     wait: これには少し時間がかかる場合があります
 performance:
   label: UI パフォーマンス設定
+  removedSettingsBanner: Rancher v2.16 以降、ui-sql-cache 機能は常に有効です。影響を受けるパフォーマンス設定は削除されました
   settingName: パフォーマンス
-  deprecatedInactivitySetting: <i class="mr-5">「非アクティブ状態」</i>設定は非推奨になりました。代わりに <i class="mr-5">auth-user-session-idle-ttl-minutes</i>&nbsp;<a href="{settingsPageUrl}">設定</a>を使用してください。
-  deprecatedForSSP: <i class="mr-5">「{setting}」</i>設定は非推奨となり、今後のリリースで削除される予定です。
-  incrementalLoad:
-    label: 増分読み込み
-    setting: 増分読み込みを使用するしきい値を設定できます。
-    description: 有効にすると、リソースがより早く表示されますが、すべてのリソースの読み込みには少し時間がかかる場合があります。この設定は Kubernetes API から取得するリソースにのみ適用されます
-    checkboxLabel: 増分読み込みを有効にする
-    inputLabel: リソースのしきい値
-    incompatibleDescription: 増分読み込みは、ネームスペース/プロジェクトのフィルタリングおよびサーバーサイドページネーションと互換性がありません。有効にすると、これらは無効になります。
-  manualRefresh:
-    label: 手動更新
-    setting: 手動更新を有効にするしきい値を設定できます。
-    buttonTooltip: リストを更新
-    description: 有効にすると、リストのデータは自動更新されなくなり、ユーザーが手動でリストビューを更新する必要があります。この設定は Kubernetes API から取得するリソースにのみ適用されます
-    checkboxLabel: リストデータの手動更新を有効にする
-    inputLabel: リソースのしきい値
-    incompatibleDescription: 手動更新は、ネームスペース/プロジェクトのフィルタリングおよびサーバーサイドページネーションと互換性がありません。有効にすると、これらは無効になります。
   websocketNotification:
     label: WebSocket 通知
     description: チェックすると、UI が切断を検出しても WebSocket 通知は表示されません。
     checkboxLabel: WebSocket 通知を無効にする
-  gc:
-    label: リソースのガベージコレクション
-    description: UI は再取得を避けるため Kubernetes リソースをローカルにキャッシュします。場合によっては、ブラウザーに大量のデータが保存されることがあります。この設定を有効にすると、これらを定期的に削除します。
-    checkboxLabel: ガベージコレクションを有効にする
-    whenRun:
-      description: ガベージコレクションの実行タイミングを更新
-      intervalCheckBox:
-        label: ガベージコレクションを定期的に実行する
-      interval:
-        inputLabel: 実行間隔
-      route:
-        description: ページ遷移時にガベージコレクションを実行する
-        inputLabel: ページ遷移
-    howRun:
-      description: ガベージコレクションの実行方法を更新
-      age:
-        description: この期間内にアクセスされていないリソースタイプが、ガベージコレクションの対象になります。
-        inputLabel: リソースの経過時間
-      count:
-        description: この数を超えるリソースタイプが、ガベージコレクションの対象になります。
-        inputLabel: リソース数
-  nsFiltering:
-    label: ネームスペース/プロジェクトのフィルタリングを必須にする
-    description: ユーザーにネームスペースまたはプロジェクト、もしくはその両方の選択を求めます。これによりリストの表示時に取得するリソース数が制限され、リソースが多いシステムでの UI の応答性の向上が期待できます。
-    checkboxLabel: ネームスペース/プロジェクトのフィルタリングの必須化を有効にする
-    incompatibleDescription: ネームスペース/プロジェクトのフィルタリングの必須化は、手動更新および増分読み込みと互換性がありません。有効にすると、これらは無効になります。
-  advancedWorker:
-    label: WebSocket Web Worker
-    description: UI にプッシュされるリソースの更新は WebSocket 経由で届き、UI スレッドで処理されます。このオプションを有効にすると、クラスターの WebSocket 更新を別スレッドの Web Worker で処理します。これにより、リソースが頻繁に変更されるシステムでの UI の応答性の向上が期待できます。
-    checkboxLabel: 高度な WebSocket Web Worker を有効にする
-  inactivity:
-    title: 非アクティブ状態
-    checkboxLabel: 非アクティブ時のセッション期限切れを有効にする
-    inputLabel: 非アクティブタイムアウト（分）
-    information: 自動ログアウトの動作を変更するには、設定ページで認可トークンまたはセッショントークン、もしくはその両方のタイムアウト値（<code>auth-user-session-ttl-minutes</code> と <code>auth-token-max-ttl-minutes</code>）を編集します。
-    description: 有効にすると、ユーザーが指定したタイムアウトを超えて非アクティブな場合、UI はページの内容を更新しなくなり、続行するにはユーザーがページを再読み込みする必要があります。
-    authUserTTL: このタイムアウトは、ユーザーセッションのタイムアウト auth-user-session-ttl-minutes（現在 {current} 分）より大きくできません。
   serverPagination:
     label: サーバーサイドページネーション
     description: デフォルトでは、リストはすべてのリソースを取得し、ブラウザー内でローカルにページネーション（ソートとフィルターの設定に基づくページの作成）を行います。サーバーサイドページネーションは、この処理をブラウザーからサーバーに移します。これにより、特にリソースが多いシステムで UI のパフォーマンスが向上します。
@@ -9099,6 +9743,7 @@ branding:
   directoryName: ブランドアセットのディレクトリ名
   logos:
     home: 製品のメインページ
+    logoLabel: Rancher ロゴ
     label: ロゴ
     tip: ロゴをアップロードして、トップレベルのナビゲーションヘッダーにある Rancher ロゴを置き換えます。画像の高さは 21 ピクセル、幅は最大 200 ピクセルにしてください。ファイルサイズの上限は 20KB です。使用できる形式：JPEG、PNG、SVG。
     lightPreview: ライトテーマのプレビュー
@@ -9163,6 +9808,8 @@ resourceQuota:
   helpText: ネームスペース全体で消費できるリソース量を設定します。
   helpTextDetail: ネームスペース全体で消費できるリソース量です。
   helpTextHarvester: VM には追加のメモリオーバーヘッドの予約が必要です。
+  invalidAnnotation: このネームスペースの {annotation} アノテーションの形式が正しくないため、リソースクォータを読み取れませんでした。保存すると、以下の制限で置き換えられます。
+  invalidAnnotationDetail: このネームスペースの {annotation} アノテーションの形式が正しくありません。リソースクォータを読み取れなかったため、制限は表示されません。
   custom: カスタム
   resourceIdentifier:
     placeholder: 例：configmaps
@@ -9427,6 +10074,7 @@ component:
           rows:
             services: サービス
             ingresses: Ingress
+            httpRoutes: HTTPRoute
             referredToBy: 参照元
             refersTo: 参照先
         podsCard:
@@ -9441,6 +10089,15 @@ component:
           rows:
             conditions: コンディション
             events: イベント
+        statusBreakdownCard:
+          ariaLabel:
+            count: '{count} {label}、{color}'
+          color:
+            error: エラー
+            warning: 警告
+            info: 情報
+            success: 成功
+            disabled: 無効
         extrasCard:
           title: その他
           message: Rancher をさらに活用するために、追加の<extensionsLink>拡張機能</extensionsLink>や<clusterToolsLink>クラスターツール</clusterToolsLink>のインストールをご検討ください。
@@ -9484,9 +10141,28 @@ component:
         namespace: ネームスペース
         project: プロジェクト
         type: 種類
+        ready: 準備完了
+        restarts: 再起動回数
+        podRestarts: Pod の再起動回数
+        endpoints: エンドポイント
+        podIp: Pod IP
+        workload: ワークロード
+        node: ノード
+        loadError: このリソースの詳細を読み込めません
+        externalIp: 外部 IP
+        internalIp: 内部 IP
+        version: バージョン
+        os: OS
+        cpu: CPU
+        memory: メモリ
+        pods: Pod
         ariaLabel:
           showDetails: '{ name } という名前の{ resource }のリソース情報を表示'
           actionMenu: リソースアクション - { resource }
+          loading: リソース情報を読み込んでいます
+          loadingUsage: 使用量を読み込んでいます
+  resourceStatusWidget:
+    loadError: ステータスを読み込めませんでした
   cron:
     expressionEditor:
       label:
@@ -9555,6 +10231,8 @@ component:
         weekdaysAt0830: 月曜日から金曜日、午前 8:00 から 1 時間ごとの 30 分
         marchToMayHourly: 3 月、4 月、5 月のみ毎時
         every4Hours9to17: 午前 9:00 から午後 5:00 まで、4 時間ごとの 0 分
+  rcSection:
+    invalidFields: このセクション内の一部のフィールドが無効です
 autoscaler:
   card:
     title: オートスケーラー
