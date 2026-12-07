@@ -18,6 +18,8 @@ These variables control RDD behavior. Set them before running `rdd` commands.
 | `RDD_KUBECTL_MIRROR` | Overrides the Kubernetes release mirror for kubectl downloads. Must serve both the release binaries and the `stable-<major>.<minor>.txt` version markers (see [Version selection](cmd_other.md#version-selection)). | `https://dl.k8s.io` |
 | `RDD_TRACE_PACKETS` | Adds `--trace-packets` to the guest vm-switch network setup, logging every packet sent or received. Requires `RDD_KEEP_LOGS`, and affects throughput and timing, so use it only when diagnosing network failures. | unset |
 | `RDD_VM_CPUS` | Overrides the app VM's CPU count (the Lima template default is 2). Intended for CI, where runner sizing differs from user machines. A set-but-invalid value is an error, not a fallback. To be replaced by an App spec property. | unset |
+| `RDD_VM_TYPE` | Sets the app VM's type (`spec.virtualMachine.vmType`) when the App spec leaves it unset. Intended for running the BATS suites under another hypervisor, such as `qemu` or `krunkit` on macOS. The BATS helpers also add it to the templates of the LimaVMs that they create. | `vz` on macOS, `qemu` on Linux, `wsl2` on Windows |
+| `RDD_MOUNT_TYPE` | Sets the app VM's mount type (`spec.virtualMachine.mountType`) when the App spec leaves it unset. Intended for running the BATS suites with another mount type, such as `reverse-sshfs`. The BATS helpers also add it to the templates of the LimaVMs that they create. | The VM type's default (`virtiofs` for `vz` and `krunkit`, `9p` for `qemu`, `wsl2` for `wsl2`) |
 
 ### BATS Test Variables
 
@@ -27,7 +29,6 @@ These variables configure the BATS test framework. They have no effect on `rdd` 
 | --- | --- | --- |
 | `RDD_TRACE` | Enables verbose trace output in BATS tests. | `false` |
 | `RDD_NAMESPACE` | Default Kubernetes namespace for BATS controller tests. | `rdd-bats` |
-| `RDD_VM_TYPE` | Lima VM type for tests that boot a VM (`qemu` or `vz`). Useful for reproducing QEMU-specific failures on macOS. | Lima's default (`vz` on macOS, `qemu` on Linux) |
 | `RDD_CONTAINER_ENGINE` | Container engine the docker test suite drives (`moby` or `containerd`). | `moby` |
 | `RDD_KEEP_RUNNING` | Keeps the control plane running between test files instead of stopping it in `teardown_file`, so a VM-booting suite boots once per run. | unset |
 

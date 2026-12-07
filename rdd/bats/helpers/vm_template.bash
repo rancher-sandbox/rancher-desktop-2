@@ -3,7 +3,8 @@
 #
 # Usage in test files:
 #   VM_TEMPLATE=$(vm_template)
-# Supports RDD_VM_TYPE on Unix (expands to `vmType: <value>` when set).
+# Supports RDD_VM_TYPE and RDD_MOUNT_TYPE on Unix (they expand to
+# `vmType: <value>` and `mountType: <value>` when set).
 
 vm_template() {
     if is_windows; then
@@ -21,6 +22,7 @@ YAML
 images:
 - location: embedded:///distro.raw.xz
 ${RDD_VM_TYPE:+vmType: ${RDD_VM_TYPE}}
+${RDD_MOUNT_TYPE:+mountType: ${RDD_MOUNT_TYPE}}
 containerd:
   system: false
   user: false

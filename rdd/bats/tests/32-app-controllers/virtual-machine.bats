@@ -132,6 +132,16 @@ local_setup_file() {
         -p='{"spec":{"virtualMachine":{"cpus":0}}}'
 }
 
+@test "the App takes its VM type from RDD_VM_TYPE" {
+    run -0 get_app_field '.spec.virtualMachine.vmType'
+    assert_output "${RDD_VM_TYPE:-}"
+}
+
+@test "the App takes its mount type from RDD_MOUNT_TYPE" {
+    run -0 get_app_field '.spec.virtualMachine.mountType'
+    assert_output "${RDD_MOUNT_TYPE:-}"
+}
+
 @test "the CRD schema rejects an unknown VM type" {
     run -1 rdd ctl patch app "${APP_NAME}" \
         --type='merge' --dry-run=server \
