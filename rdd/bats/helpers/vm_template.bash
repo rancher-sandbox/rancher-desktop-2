@@ -41,3 +41,15 @@ builtin_vm_type() {
         echo qemu
     fi
 }
+
+# builtin_mount_type prints the mount type that rdd uses for builtin_vm_type
+# when neither the App spec nor RDD_MOUNT_TYPE sets one.
+builtin_mount_type() {
+    if is_windows; then
+        echo wsl2
+    elif is_macos; then
+        echo virtiofs
+    else
+        echo 9p
+    fi
+}

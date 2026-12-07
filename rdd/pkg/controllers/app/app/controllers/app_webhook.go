@@ -5,15 +5,19 @@
 package controllers
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 
 	"k8s.io/apimachinery/pkg/api/resource"
 	ctrlwebhookadmission "sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/app/v1alpha1"
 	k3sversionscontrollers "github.com/rancher-sandbox/rancher-desktop-daemon/pkg/controllers/app/k3sversions/controllers"
+	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/hostinfo"
 )
 
 const (
@@ -37,12 +41,29 @@ func NewAppValidator(versions k3sversionscontrollers.K3sVersions, hostInfo HostI
 
 // ValidateCreate validates a new App resource.
 func (v *AppValidator) ValidateCreate(_ context.Context, obj *v1alpha1.App) (ctrlwebhookadmission.Warnings, error) {
-	return v.validate(obj)
+	warnings, err := v.validate(obj)
+	if err != nil {
+		return warnings, err
+	}
+	return warnings, validateMountType(obj.Spec.VirtualMachine)
 }
 
 // ValidateUpdate validates an updated App resource.
-func (v *AppValidator) ValidateUpdate(_ context.Context, _, newObj *v1alpha1.App) (ctrlwebhookadmission.Warnings, error) {
-	return v.validate(newObj)
+func (v *AppValidator) ValidateUpdate(_ context.Context, oldObj, newObj *v1alpha1.App) (ctrlwebhookadmission.Warnings, error) {
+	warnings, err := v.validate(newObj)
+	if err != nil {
+		return warnings, err
+	}
+	// Check the mount type when either type changes, because a new VM type
+	// may not accept the mount type already in the spec. An update that
+	// changes neither type skips the check. Otherwise, after an rdd upgrade
+	// that stops accepting the stored pair, every update would fail, even one
+	// that only stops the App.
+	oldVM, newVM := oldObj.Spec.VirtualMachine, newObj.Spec.VirtualMachine
+	if newVM.VMType != oldVM.VMType || newVM.MountType != oldVM.MountType {
+		return warnings, validateMountType(newVM)
+	}
+	return warnings, nil
 }
 
 // ValidateDelete is a no-op; App deletion is governed by the cleanup finalizer.
@@ -93,4 +114,20 @@ func (v *AppValidator) validateVirtualMachine(vm v1alpha1.VirtualMachineSpec) er
 	}
 
 	return nil
+}
+
+// validateMountType rejects a mount type that the VM type does not accept.
+// Without this check, Lima reports the mismatch only when the VM starts. An
+// empty mount type selects the VM type's default.
+func validateMountType(vm v1alpha1.VirtualMachineSpec) error {
+	if vm.MountType == "" {
+		return nil
+	}
+	vmType := cmp.Or(vm.VMType, hostinfo.DefaultVMType())
+	accepted := hostinfo.MountTypes(vmType)
+	if slices.Contains(accepted, vm.MountType) {
+		return nil
+	}
+	return fmt.Errorf("spec.virtualMachine.mountType %q is not supported by vmType %q; supported mount types: %s",
+		vm.MountType, vmType, strings.Join(accepted, ", "))
 }

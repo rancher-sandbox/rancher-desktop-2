@@ -19,7 +19,7 @@ These variables control RDD behavior. Set them before running `rdd` commands.
 | `RDD_TRACE_PACKETS` | Adds `--trace-packets` to the guest vm-switch network setup, logging every packet sent or received. Requires `RDD_KEEP_LOGS`, and affects throughput and timing, so use it only when diagnosing network failures. | unset |
 | `RDD_VM_CPUS` | Overrides the app VM's CPU count (the Lima template default is 2). Intended for CI, where runner sizing differs from user machines. A set-but-invalid value is an error, not a fallback. To be replaced by an App spec property. | unset |
 | `RDD_VM_TYPE` | Sets the app VM's type (`spec.virtualMachine.vmType`) when the App spec leaves it unset. Intended for running the BATS suites under another hypervisor, such as `qemu` or `krunkit` on macOS. The BATS helpers also add it to the templates of the LimaVMs that they create. | `vz` on macOS, `qemu` on Linux, `wsl2` on Windows |
-| `RDD_MOUNT_TYPE` | Sets the app VM's mount type (`spec.virtualMachine.mountType`) when the App spec leaves it unset. Intended for running the BATS suites with another mount type, such as `reverse-sshfs`. The BATS helpers also add it to the templates of the LimaVMs that they create. | The VM type's default (`virtiofs` for `vz` and `krunkit`, `9p` for `qemu`, `wsl2` for `wsl2`) |
+| `RDD_MOUNT_TYPE` | Sets the app VM's mount type (`spec.virtualMachine.mountType`) when the App spec leaves it unset. Intended for running the BATS suites with another mount type, such as `reverse-sshfs`. The BATS helpers also add it to the templates of the LimaVMs that they create. The App webhook rejects a type that the VM type does not accept. | The VM type's default (`virtiofs` for `vz` and `krunkit`, `9p` for `qemu`, `wsl2` for `wsl2`) |
 
 ### BATS Test Variables
 
