@@ -12,10 +12,11 @@ import (
 	"strings"
 )
 
-// builderBuildHandler handles `nerdctl builder build` and `builder debug`.
-func builderBuildHandler(args []string) ([]string, error) {
+// leadingPathHandler handles commands whose first positional argument is a
+// host path or URL: `builder build`, `builder debug` and `image import`.
+func leadingPathHandler(args []string) ([]string, error) {
 	// nerdctl builder build [flags] PATH
-	// The first argument is the directory to build; the rest are ignored.
+	// The first argument is the path to translate; the rest are left alone.
 	if len(args) < 1 {
 		// nerdctl will report the missing argument.
 		return args, nil

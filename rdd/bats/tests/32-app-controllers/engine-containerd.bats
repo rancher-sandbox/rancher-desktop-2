@@ -507,6 +507,41 @@ assert_container_pid_changed() { # <container> <previous-pid>
     run_e -1 nerdctl image inspect busybox:delete-me
 }
 
+# --- Runtime from nerdctl-full ---
+
+@test "the guest runs containerd and runc from the overlay" {
+    run -0 rdd limavm shell "${VM_NAME}" systemctl show containerd.service --property=ExecStart
+    assert_output --partial "/usr/local/bin/containerd"
+    run -0 rdd limavm shell "${VM_NAME}" /usr/local/bin/containerd --version
+    assert_output --partial "containerd"
+    run -0 rdd limavm shell "${VM_NAME}" test -x /usr/local/libexec/cni/flannel
+}
+
+@test "nerdctl builds an image" {
+    create_host_tmpdir
+    create_file "${HOST_TMPDIR}/Dockerfile" <<<'FROM busybox
+RUN echo built > /marker'
+    run -0 host_path "${HOST_TMPDIR}"
+    nerdctl build --tag rdd-bats-build:latest "${output}"
+    run_e -0 nerdctl run --rm rdd-bats-build:latest cat /marker
+    assert_output built
+    nerdctl rmi --force rdd-bats-build:latest
+}
+
+@test "nerdctl load imports an image and the Image mirror appears" {
+    create_host_tmpdir
+    nerdctl tag busybox:latest busybox:load-source
+    nerdctl save busybox:load-source >"${HOST_TMPDIR}/image.tar"
+    nerdctl rmi busybox:load-source
+    nerdctl load <"${HOST_TMPDIR}/image.tar"
+    # nerdctl 2.3 and later load through containerd's Transfer service; the
+    # mirror proves the watcher still sees the image.
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" image \
+        --field-selector "status.repoTag=docker.io/library/busybox:load-source" \
+        --timeout=30s
+    nerdctl rmi busybox:load-source
+}
+
 # --- Host paths ---
 
 @test "nerdctl bind-mounts a host directory" {

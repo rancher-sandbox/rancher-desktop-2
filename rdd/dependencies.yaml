@@ -34,6 +34,19 @@ distro:
       url: https://github.com/rancher-sandbox/rancher-desktop-opensuse/releases/download/v0.2.13/distro.v0.2.13.arm64.tar.xz
       variant: tar
   version: 0.2.13
+flannel-cni:
+  assets:
+    - arch: amd64
+      checksum: sha256:eef92bed39dc10539bc23b85562945f2d1d1ec4d48cd8e147498800dc59d2f41
+      filename: flannel-cni.tgz
+      platform: linux
+      url: https://github.com/flannel-io/cni-plugin/releases/download/v1.10.0-flannel1/cni-plugin-flannel-linux-amd64-v1.10.tgz
+    - arch: arm64
+      checksum: sha256:8d734e535b3ce66dfa59af7664e8b0680b54734482fdaeb2c84002dd95969cbf
+      filename: flannel-cni.tgz
+      platform: linux
+      url: https://github.com/flannel-io/cni-plugin/releases/download/v1.10.0-flannel1/cni-plugin-flannel-linux-arm64-v1.10.tgz
+  version: 1.10.0-flannel1
 mkcert:
   assets:
     - arch: amd64
@@ -50,13 +63,13 @@ mkcert:
 nerdctl:
   assets:
     - arch: amd64
-      checksum: sha256:b3ab8564c8fa6feb89d09bee881211b700b047373c767bec38256d0d68f93074
+      checksum: sha256:6147145ab338c5ab599491160e9257c5bffe0b038412a09e54e2cf31fdfd098d
       filename: nerdctl-full.tar.gz
       platform: linux
-      url: https://github.com/containerd/nerdctl/releases/download/v2.1.2/nerdctl-full-2.1.2-linux-amd64.tar.gz
+      url: https://github.com/containerd/nerdctl/releases/download/v2.4.3/nerdctl-full-2.4.3-linux-amd64.tar.gz
     - arch: arm64
-      checksum: sha256:1b52f32b7d5bbf63005bceb6a3cacd237d2fa8f1d05bb590e8ce58731779b9ee
+      checksum: sha256:9f62470ce6ed42ec72db5389f861d7af35b67dfb66ff123c5827fac64eda6162
       filename: nerdctl-full.tar.gz
       platform: linux
-      url: https://github.com/containerd/nerdctl/releases/download/v2.1.2/nerdctl-full-2.1.2-linux-arm64.tar.gz
-  version: 2.1.2
+      url: https://github.com/containerd/nerdctl/releases/download/v2.4.3/nerdctl-full-2.4.3-linux-arm64.tar.gz
+  version: 2.4.3

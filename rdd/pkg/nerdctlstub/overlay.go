@@ -55,14 +55,24 @@ var pathFlags = map[string]map[string]argHandlerKind{
 		"--output":        builderOutputArg,
 		"-o":              builderOutputArg,
 		// --secret is CSV with src= or source=.
-		"--secret": builderCacheArg,
-		"--ssh":    sshArg,
+		"--secret":             builderCacheArg,
+		"--source-policy-file": filePathArg,
+		"--ssh":                sshArg,
 	},
 	"builder debug": {
 		"--file":   filePathArg,
 		"-f":       filePathArg,
 		"--secret": builderCacheArg,
 		"--ssh":    sshArg,
+	},
+	"checkpoint create": {
+		"--checkpoint-dir": filePathArg,
+	},
+	"checkpoint ls": {
+		"--checkpoint-dir": filePathArg,
+	},
+	"checkpoint rm": {
+		"--checkpoint-dir": filePathArg,
 	},
 	"compose": {
 		"--env-file":          filePathArg,
@@ -88,6 +98,10 @@ var pathFlags = map[string]map[string]argHandlerKind{
 	"container exec": {
 		"--env-file": filePathListArg,
 	},
+	"container export": {
+		"--output": outputPathArg,
+		"-o":       outputPathArg,
+	},
 	"container run": {
 		"--cidfile":    outputPathArg,
 		"--cosign-key": fileOrURLOrStdinArg,
@@ -97,6 +111,9 @@ var pathFlags = map[string]map[string]argHandlerKind{
 		"--pidfile":    outputPathArg,
 		"--volume":     volumeArg,
 		"-v":           volumeArg,
+	},
+	"container start": {
+		"--checkpoint-dir": filePathArg,
 	},
 	"image convert": {
 		"--estargz-record-in":     filePathArg,
@@ -134,6 +151,7 @@ var notPathFlags = map[string][]string{
 		"--cni-path",        // guest-side
 		"--data-root",       // guest-side
 		"--hosts-dir",       // guest-side
+		"--log-file",        // guest-side
 	},
 	"builder debug": {
 		"--image", // image name
@@ -163,7 +181,8 @@ var notPathFlags = map[string][]string{
 	"container create": {
 		"--blkio-weight-device", // guest device path
 		"--detach-keys",
-		"--device", // guest device path
+		"--device",             // guest device path
+		"--device-cgroup-rule", // type major:minor access
 		"--device-read-bps",
 		"--device-read-iops",
 		"--device-write-bps",
@@ -184,7 +203,8 @@ var notPathFlags = map[string][]string{
 	"container run": {
 		"--blkio-weight-device", // guest device path
 		"--detach-keys",
-		"--device", // guest device path
+		"--device",             // guest device path
+		"--device-cgroup-rule", // type major:minor access
 		"--device-read-bps",
 		"--device-read-iops",
 		"--device-write-bps",

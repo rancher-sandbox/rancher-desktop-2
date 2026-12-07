@@ -82,7 +82,12 @@ WORKING_DISTRO := $(OVERLAY_BUILD)/distro.$(DISTRO_VARIANT)
 MKCERT := $(OVERLAY_BUILD)/mkcert
 NERDCTL_TARBALL := $(OVERLAY_BUILD)/nerdctl-full.tar.gz
 NERDCTL_DIR := $(OVERLAY_BUILD)/nerdctl
-NERDCTL_BINARIES := $(addprefix $(NERDCTL_DIR)/bin/,buildctl buildkitd nerdctl)
+NERDCTL_BIN_NAMES := buildctl buildkitd containerd containerd-shim-runc-v2 ctr nerdctl runc tini
+CNI_PLUGIN_NAMES := bridge dhcp firewall host-local ipvlan loopback macvlan portmap tuning
+NERDCTL_BINARIES := $(addprefix $(NERDCTL_DIR)/bin/,$(NERDCTL_BIN_NAMES)) \
+	$(addprefix $(NERDCTL_DIR)/libexec/cni/,$(CNI_PLUGIN_NAMES))
+FLANNEL_TARBALL := $(OVERLAY_BUILD)/flannel-cni.tgz
+FLANNEL_BINARY := $(OVERLAY_BUILD)/flannel-cni/flannel
 
 # The guest binaries the overlay ships, built from the sources under src/ that
 # used to live in rancher-desktop-opensuse. Their names match the units under
@@ -98,7 +103,7 @@ NETWORKING_SRC := $(shell find src/networking -name '*.go') src/networking/go.mo
 RD_INIT_SRC := $(shell find src/rd-init -name '*.go') src/rd-init/go.mod src/rd-init/go.sum
 RDD_GUEST_SRC := $(shell find src/rdd-guest -name '*.go') src/rdd-guest/go.mod src/rdd-guest/go.sum
 
-OVERLAY_SOURCES := overlay/manifest.yaml overlay/nerdctl $(MKCERT) $(NERDCTL_BINARIES) \
+OVERLAY_SOURCES := overlay/manifest.yaml overlay/nerdctl $(MKCERT) $(NERDCTL_BINARIES) $(FLANNEL_BINARY) \
 	$(shell find overlay/root -type f 2>/dev/null) $(GUEST_BINARIES)
 OVERLAY_TOOL_SOURCES := $(filter-out %_test.go, \
 	$(wildcard cmd/distro-overlay/*.go pkg/overlay/*.go pkg/sparse/*.go))
@@ -181,19 +186,28 @@ $(PRISTINE_DISTRO): FORCE
 		--dest $(OVERLAY_BUILD) $(if $(STAGE_DISTRO),--stage 'distro=$(STAGE_DISTRO)')
 
 # That same run stages these, so they have no recipe of their own.
-$(MKCERT) $(NERDCTL_TARBALL): $(PRISTINE_DISTRO) ;
+$(MKCERT) $(NERDCTL_TARBALL) $(FLANNEL_TARBALL): $(PRISTINE_DISTRO) ;
 
-# nerdctl-full also holds containerd, runc and the CNI plugins, which the
-# distro installs from its own repositories. tar restores the archive's own
-# timestamps, which predate the download, so without the touch make unpacks
-# the tarball again on every build.
+# The overlay takes the container runtime from nerdctl-full, so containerd,
+# runc and the CNI plugins follow the nerdctl version we pin. tar restores the
+# archive's own timestamps, which predate the download, so without the touch
+# make unpacks the tarball again on every build.
 $(NERDCTL_DIR)/bin/nerdctl: $(NERDCTL_TARBALL)
 	mkdir -p $(NERDCTL_DIR)
 	tar --extract --gzip --file=$< --directory=$(NERDCTL_DIR) \
-		bin/buildctl bin/buildkitd bin/nerdctl
+		$(addprefix bin/,$(NERDCTL_BIN_NAMES)) \
+		$(addprefix libexec/cni/,$(CNI_PLUGIN_NAMES))
 	touch $(NERDCTL_BINARIES)
 
-$(NERDCTL_DIR)/bin/buildctl $(NERDCTL_DIR)/bin/buildkitd: $(NERDCTL_DIR)/bin/nerdctl ;
+$(filter-out $(NERDCTL_DIR)/bin/nerdctl,$(NERDCTL_BINARIES)): $(NERDCTL_DIR)/bin/nerdctl ;
+
+# The flannel tarball holds one file, named for the architecture. Renaming it
+# on extraction keeps the manifest free of the architecture.
+$(FLANNEL_BINARY): $(FLANNEL_TARBALL)
+	mkdir -p $(dir $@)
+	tar --extract --gzip --file=$< --directory=$(dir $@) flannel-$(TARGET_ARCH)
+	mv $(dir $@)flannel-$(TARGET_ARCH) $@
+	touch $@
 
 # The guest binaries run inside the distro, so they cross-compile for its
 # architecture. CGO is off, so the static build needs no cross toolchain. go -C

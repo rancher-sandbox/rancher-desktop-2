@@ -1,0 +1,29 @@
+# Based on the containerd.service in nerdctl-full, which lacks the Conflicts=
+# and the ordering and limits below. Conflicts=docker.service keeps the two
+# engines apart: moby starts its own containerd. Starting one engine stops the
+# other, so provision.sh enables only the selected one.
+[Unit]
+Description=containerd container runtime
+Documentation=https://containerd.io
+After=network.target dbus.service local-fs.target
+Conflicts=docker.service
+
+[Service]
+ExecStartPre=-/sbin/modprobe overlay
+ExecStart=/usr/local/bin/containerd
+
+Type=notify
+Delegate=yes
+KillMode=process
+Restart=always
+RestartSec=5
+
+LimitNPROC=infinity
+LimitCORE=infinity
+# Containers inherit this limit, and infinity resolves to fs.nr_open.
+LimitNOFILE=1048576
+TasksMax=infinity
+OOMScoreAdjust=-999
+
+[Install]
+WantedBy=multi-user.target
