@@ -113,7 +113,7 @@
     "chart.js": "4.6.2",
     "cookie-universal": "2.2.2",
     "cron-validator": "1.4.0",
-    "cronstrue": "3.51.0",
+    "cronstrue": "3.53.0",
     "cross-env": "10.1.0",
     "cross-spawn": "8.0.0",
     "css-loader": "7.1.5",
