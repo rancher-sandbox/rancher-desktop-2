@@ -157,6 +157,28 @@ spec:
                       controller fills in the default amount.
                     pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                     x-kubernetes-int-or-string: true
+                  mountType:
+                    description: |-
+                      mountType selects how host directories are shared into the VM. When
+                      unset, rdd uses the VM type's default: virtiofs for vz and krunkit, 9p
+                      for qemu, and wsl2 for wsl2. The App webhook rejects a mount type that
+                      the VM type does not accept.
+                    enum:
+                    - virtiofs
+                    - 9p
+                    - reverse-sshfs
+                    - wsl2
+                    type: string
+                  vmType:
+                    description: |-
+                      vmType selects the hypervisor that runs the VM. When unset, rdd uses
+                      vz on macOS, qemu on Linux, and wsl2 on Windows.
+                    enum:
+                    - vz
+                    - qemu
+                    - krunkit
+                    - wsl2
+                    type: string
                 type: object
             required:
             - running
@@ -249,6 +271,22 @@ spec:
                   ContainerEngineReady condition; the field is absent until that
                   first write, so absence means unknown.
                 type: boolean
+              virtualMachine:
+                description: |-
+                  virtualMachine reports the VM type and mount type set in the VM's
+                  template, with rdd's defaults filled in for unset spec fields. The App
+                  controller writes it once the LimaVM has applied the current template,
+                  and the field is absent until then.
+                properties:
+                  mountType:
+                    description: mountType is the mount type set in the VM's template.
+                    type: string
+                  vmType:
+                    description: vmType is the hypervisor set in the VM's template.
+                    type: string
+                required:
+                - vmType
+                type: object
             type: object
         type: object
         x-kubernetes-validations:
