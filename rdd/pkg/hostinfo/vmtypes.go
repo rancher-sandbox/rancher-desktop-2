@@ -40,6 +40,14 @@ func DefaultVMType() string {
 	}
 }
 
+// VMTypeOrDefault returns vmType, or DefaultVMType when vmType is empty.
+func VMTypeOrDefault(vmType string) string {
+	if vmType == "" {
+		return DefaultVMType()
+	}
+	return vmType
+}
+
 // MountTypes lists the mount types that Lima accepts for vmType on this OS,
 // with rdd's default first. It returns nil for a VM type without mount types.
 func MountTypes(vmType string) []string {

@@ -27,3 +27,27 @@ containerd:
 YAML
     fi
 }
+
+# builtin_vm_type prints the VM type that rdd uses on this platform when
+# the App spec doesn't set one.
+builtin_vm_type() {
+    if is_windows; then
+        echo wsl2
+    elif is_macos; then
+        echo vz
+    else
+        echo qemu
+    fi
+}
+
+# builtin_mount_type prints the mount type that rdd uses for builtin_vm_type
+# when the App spec doesn't set one.
+builtin_mount_type() {
+    if is_windows; then
+        echo wsl2
+    elif is_macos; then
+        echo virtiofs
+    else
+        echo 9p
+    fi
+}

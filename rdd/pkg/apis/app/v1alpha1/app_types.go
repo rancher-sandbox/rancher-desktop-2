@@ -201,7 +201,8 @@ type VirtualMachineSpec struct {
 	VMType string `json:"vmType,omitempty"`
 	// mountType selects how host directories are shared into the VM. When
 	// unset, rdd uses the VM type's default: virtiofs for vz and krunkit, 9p
-	// for qemu (reverse-sshfs on Windows), and wsl2 for wsl2.
+	// for qemu (reverse-sshfs on Windows), and wsl2 for wsl2. The App webhook
+	// rejects a mount type that the VM type does not accept.
 	// +kubebuilder:validation:Enum=virtiofs;9p;reverse-sshfs;wsl2
 	// +optional
 	MountType string `json:"mountType,omitempty"`
