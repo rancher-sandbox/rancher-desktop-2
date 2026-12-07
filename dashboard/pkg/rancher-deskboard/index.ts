@@ -78,6 +78,9 @@ export default function(plugin: IPlugin, internal: IInternal): void {
     productNameKey: 'rancher-desktop.label',
     logoRoute,
     logo: require(`./assets/logo.svg`),
+    // A standalone product gets the shell's classic tables unless it asks for
+    // table views (the query box and the View menu).
+    tableViews: true,
   });
 
   // Hide buttons in the header that don't work in Rancher Desktop.

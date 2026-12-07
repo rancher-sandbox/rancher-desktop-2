@@ -16,6 +16,16 @@ RANCHER_TAG := v2.16.0
 # commit rd2-shell-<its first 10 hex digits> on rancher-sandbox/dashboard, so
 # GitHub keeps serving its archive after the branch is rewritten.
 #
+# Two settings in pkg/rancher-deskboard/index.ts depend on our shell fixes.
+# index.ts sets tableViews: true, but a shell without "Add a tableViews
+# option for standalone products" ignores the option, so Cluster Explorer's
+# lists go back to the classic tables. index.ts also sets the vendor name,
+# but a shell without "Keep the vendor name in Rancher Desktop" changes it to
+# Rancher's own name, such as "Rancher Community", once the user installs
+# Rancher Manager in the cluster or registers the cluster with a Rancher
+# server. The window title then starts with that name. Keep both commits on
+# top of each new tag until rancher/dashboard has them.
+#
 # Before pinning a new commit, run `yarn test:ci` in a checkout of it. A new
 # tag can add tests that expect the English text that our fixes translate.
 #
@@ -28,8 +38,8 @@ RANCHER_TAG := v2.16.0
 # removed. They name types and groups that the shell would otherwise show in
 # English. If en-us's typeLabel messages change their arguments, change the
 # extra ones too.
-SHELL_COMMIT := 97bbcdedbcad340aa9e7a908416a769cd07536d6
-SHELL_SHA256 := e63b5dfd5e546c8684e2602ce23c8725e468a7f1a3910f8094380a76935bdbe1
+SHELL_COMMIT := cbd0f9a2842035360a67980a6ef9753d52e20fbb
+SHELL_SHA256 := f547a528b985e3fd16c39ceeb0dba466734441f0e91ebf2ea101161cebbf9374
 
 # Rancher's yarn.lock is a Yarn 1 lockfile. Naming the version keeps Corepack
 # from picking the Yarn 4 that the repo root's package.json names under
