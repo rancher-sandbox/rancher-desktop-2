@@ -157,6 +157,27 @@ spec:
                       controller fills in the default amount.
                     pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                     x-kubernetes-int-or-string: true
+                  mountType:
+                    description: |-
+                      mountType selects how host directories are shared into the VM. When
+                      unset, rdd uses the VM type's default: virtiofs for vz and krunkit, 9p
+                      for qemu, and wsl2 for wsl2.
+                    enum:
+                    - virtiofs
+                    - 9p
+                    - reverse-sshfs
+                    - wsl2
+                    type: string
+                  vmType:
+                    description: |-
+                      vmType selects the hypervisor that runs the VM. When unset, rdd uses
+                      vz on macOS, qemu on Linux, and wsl2 on Windows.
+                    enum:
+                    - vz
+                    - qemu
+                    - krunkit
+                    - wsl2
+                    type: string
                 type: object
             required:
             - running
