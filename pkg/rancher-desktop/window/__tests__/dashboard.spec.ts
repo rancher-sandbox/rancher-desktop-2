@@ -9,6 +9,7 @@ const onIPCMainProxy = jest.fn((event: unknown, cb: (event: unknown, locale: str
 const windowMapping: Record<string, number> = {};
 const cookieWrites: { cookie: unknown, resolve: () => void }[] = [];
 const log = { error: jest.fn() };
+const workAreaSize = { width: 1920, height: 1080 };
 
 class FakeWindow extends EventEmitter {
   static windows: FakeWindow[] = [];
@@ -29,7 +30,7 @@ class FakeWindow extends EventEmitter {
     },
   });
 
-  constructor() {
+  constructor(readonly options: { width?: number, height?: number }) {
     super();
     FakeWindow.windows.push(this);
   }
@@ -49,7 +50,10 @@ mockModules({
       send: jest.fn(),
     })),
   },
-  electron:              { BrowserWindow: FakeWindow },
+  electron:              {
+    BrowserWindow: FakeWindow,
+    screen:        { getPrimaryDisplay: () => ({ workAreaSize }) },
+  },
   '@pkg/backend/steve':  { Steve: { getInstance: () => ({ port }) } },
   '@pkg/window':         {
     windowMapping,
@@ -71,6 +75,25 @@ describe('openDashboard', () => {
     delete windowMapping['dashboard'];
     cookieWrites.length = 0;
     FakeWindow.windows.length = 0;
+    Object.assign(workAreaSize, { width: 1920, height: 1080 });
+  });
+
+  it('opens at 1100x768, or smaller to fit the work area', async() => {
+    Object.assign(workAreaSize, { width: 1280, height: 672 });
+    const opened = openDashboard();
+
+    cookieWrites[0].resolve();
+    await opened;
+    expect(FakeWindow.windows[0].options).toMatchObject({ width: 1100, height: 672 });
+  });
+
+  it('limits the height to 768 and the width to a narrow work area', async() => {
+    Object.assign(workAreaSize, { width: 800, height: 1080 });
+    const opened = openDashboard();
+
+    cookieWrites[0].resolve();
+    await opened;
+    expect(FakeWindow.windows[0].options).toMatchObject({ width: 800, height: 768 });
   });
 
   it('sets the locale cookie before loading, and opens only one window', async() => {
