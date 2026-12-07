@@ -13,6 +13,7 @@ import (
 	"testing"
 	"text/template"
 
+	"github.com/lima-vm/lima/v2/pkg/limayaml"
 	"gotest.tools/v3/assert"
 
 	corev1 "k8s.io/api/core/v1"
@@ -27,6 +28,7 @@ import (
 
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/app/v1alpha1"
 	limav1alpha1 "github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/lima/v1alpha1"
+	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/hostinfo"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/instance"
 )
 
@@ -696,6 +698,46 @@ func Test_applySpecToTemplate_VMResources(t *testing.T) {
 	}
 }
 
+// Test_applySpecToTemplate_VMType checks that the template always sets the
+// VM type and mount type. They are rdd's defaults when the spec leaves them
+// unset, and the spec's values otherwise.
+func Test_applySpecToTemplate_VMType(t *testing.T) {
+	t.Parallel()
+
+	got, err := applySpecToTemplate("base", v1alpha1.AppSpec{}, 0)
+	assert.NilError(t, err)
+	vmType := hostinfo.DefaultVMType()
+	mountType := hostinfo.MountTypes(vmType)[0]
+	assert.Assert(t, strings.Contains(got, "\nvmType: "+vmType+"\nmountType: "+mountType+"\n"),
+		"expected the default vmType and mountType lines, got:\n%s", got)
+
+	spec := v1alpha1.AppSpec{VirtualMachine: v1alpha1.VirtualMachineSpec{VMType: "qemu", MountType: "reverse-sshfs"}}
+	got, err = applySpecToTemplate("base", spec, 0)
+	assert.NilError(t, err)
+	assert.Assert(t, strings.Contains(got, "\nvmType: qemu\nmountType: reverse-sshfs\n"),
+		"expected the spec's vmType and mountType lines, got:\n%s", got)
+}
+
+// Test_applySpecToTemplate_WSL2Template checks that Lima can load the WSL2
+// template when the spec sets vmType and mountType to wsl2. Lima rejects a
+// template that sets a key twice, so the WSL2 images file must set neither.
+func Test_applySpecToTemplate_WSL2Template(t *testing.T) {
+	t.Parallel()
+
+	images, err := os.ReadFile("../lima-images-wsl2.yaml")
+	assert.NilError(t, err)
+	base, err := os.ReadFile("../lima-template.yaml")
+	assert.NilError(t, err)
+	spec := v1alpha1.AppSpec{VirtualMachine: v1alpha1.VirtualMachineSpec{
+		VMType:    hostinfo.VMTypeWSL2,
+		MountType: hostinfo.MountTypeWSL2,
+	}}
+	got, err := applySpecToTemplate(string(images)+string(base), spec, 0)
+	assert.NilError(t, err)
+	_, err = limayaml.Load(t.Context(), []byte(got), "")
+	assert.NilError(t, err)
+}
+
 // newTestScheme returns a scheme with all types the AppReconciler touches.
 func newTestScheme(t *testing.T) *k8sruntime.Scheme {
 	t.Helper()
@@ -847,6 +889,70 @@ func Test_Reconcile_propagatesRunningOverStaleLimaVM(t *testing.T) {
 			result := &limav1alpha1.LimaVM{}
 			assert.NilError(t, c.Get(ctx, client.ObjectKeyFromObject(limaVM), result))
 			assert.Equal(t, result.Spec.Running, appRunning)
+		})
+	}
+}
+
+// Test_Reconcile_reportsVirtualMachineStatus checks that status names the VM
+// type and mount type once the LimaVM has applied the current template, and
+// not before.
+func Test_Reconcile_reportsVirtualMachineStatus(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct{ reported, upToDate bool }{
+		"current template":     {reported: true, upToDate: true},
+		"stale template":       {reported: true},
+		"no template reported": {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			ctx := context.Background()
+			scheme := newTestScheme(t)
+
+			spec := v1alpha1.AppSpec{VirtualMachine: v1alpha1.VirtualMachineSpec{VMType: "qemu"}}
+			template, err := applySpecToTemplate("base", spec, 0)
+			assert.NilError(t, err)
+			app := &v1alpha1.App{Name: appName, Spec: spec}
+			templateCM := &corev1.ConfigMap{
+				Name:      "template",
+				Namespace: v1alpha1.AppNamespace,
+				Data:      map[string]string{limav1alpha1.TemplateConfigMapKey: template},
+			}
+			limaVM := &limav1alpha1.LimaVM{Name: limaVMName, Namespace: v1alpha1.AppNamespace}
+			c := fake.NewClientBuilder().
+				WithScheme(scheme).
+				WithObjects(app, limaVM, templateCM).
+				WithStatusSubresource(app, limaVM).
+				Build()
+
+			if tc.reported {
+				assert.NilError(t, c.Get(ctx, client.ObjectKeyFromObject(templateCM), templateCM))
+				limaVM.Status.TemplateConfigMap = templateCM.Name
+				limaVM.Status.ObservedTemplateResourceVersion = "stale"
+				if tc.upToDate {
+					limaVM.Status.ObservedTemplateResourceVersion = templateCM.ResourceVersion
+				}
+				assert.NilError(t, c.Status().Update(ctx, limaVM))
+			}
+
+			r := &AppReconciler{Client: c, Scheme: scheme, LimaTemplateData: "base"}
+			req := ctrl.Request{Name: appName}
+			// First reconcile adds the cleanup finalizer and returns early.
+			_, err = r.Reconcile(ctx, req)
+			assert.NilError(t, err)
+			_, err = r.Reconcile(ctx, req)
+			assert.NilError(t, err)
+
+			result := &v1alpha1.App{}
+			assert.NilError(t, c.Get(ctx, client.ObjectKeyFromObject(app), result))
+			if !tc.upToDate {
+				assert.Assert(t, result.Status.VirtualMachine == nil, "got %+v", result.Status.VirtualMachine)
+				return
+			}
+			assert.DeepEqual(t, result.Status.VirtualMachine, &v1alpha1.VirtualMachineStatus{
+				VMType:    "qemu",
+				MountType: hostinfo.MountTypes("qemu")[0],
+			})
 		})
 	}
 }

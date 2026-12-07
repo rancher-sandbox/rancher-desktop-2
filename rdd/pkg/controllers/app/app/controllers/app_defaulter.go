@@ -27,6 +27,12 @@ const (
 	// vmCPUsEnv overrides the default VM cpu count for CI. An explicit
 	// spec.virtualMachine.cpus still takes precedence over this override.
 	vmCPUsEnv = "RDD_VM_CPUS"
+	// vmTypeEnv selects the app VM's type for test runs. An explicit
+	// spec.virtualMachine.vmType still takes precedence.
+	vmTypeEnv = "RDD_VM_TYPE"
+	// mountTypeEnv selects the app VM's mount type for test runs. An explicit
+	// spec.virtualMachine.mountType still takes precedence.
+	mountTypeEnv = "RDD_MOUNT_TYPE"
 )
 
 // AppDefaulter resolves channel aliases in App resources via a mutating
@@ -47,7 +53,8 @@ func NewAppDefaulter(versions k3sversionscontrollers.K3sVersions, hostInfo HostI
 var _ ctrlwebhookadmission.Defaulter[*v1alpha1.App] = &AppDefaulter{}
 
 // Default resolves a channel alias in spec.kubernetes.version to a concrete
-// version and fills in the default VM cpu count and memory. All run before the
+// version, fills in the default VM cpu count and memory, and fills an unset VM
+// type and mount type from RDD_VM_TYPE and RDD_MOUNT_TYPE. All run before the
 // validating webhook, so an alias such as "stable" becomes a concrete version
 // and cpus/memory become concrete values that AppValidator can accept or reject.
 func (d *AppDefaulter) Default(_ context.Context, app *v1alpha1.App) error {
@@ -75,8 +82,15 @@ func (d *AppDefaulter) defaultKubernetesVersion(k8s *v1alpha1.KubernetesSpec) {
 // defaultVirtualMachine writes concrete cpu and memory values into an unset
 // spec.virtualMachine. Keeping this in the admission controller lets the CLI and
 // the reconciler treat cpus/memory as plain values instead of special-casing the
-// zero value.
+// zero value. It also fills an unset VM type from RDD_VM_TYPE and an unset
+// mount type from RDD_MOUNT_TYPE.
 func (d *AppDefaulter) defaultVirtualMachine(vm *v1alpha1.VirtualMachineSpec) error {
+	if vm.VMType == "" {
+		vm.VMType = os.Getenv(vmTypeEnv)
+	}
+	if vm.MountType == "" {
+		vm.MountType = os.Getenv(mountTypeEnv)
+	}
 	if err := defaultVMCPUCount(vm, d.hostInfo); err != nil {
 		return err
 	}
