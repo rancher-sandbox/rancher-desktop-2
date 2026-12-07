@@ -142,9 +142,22 @@ For interacting with the user interface, the passthrough endpoint is used, where
   UI.
 - `/passthrough/.../extensions/${extension}/icon.png`: Icon for the extension in
   the main window side bar; may not actually be PNG.
-- `/passthrough/.../extensions/${extension}/socket`: HTTP server for the
-  forwarded socket; for use with the `ddClient.extension.vm.service` API.  Only
-  valid when `status.ui.socket` is `True`.
+- `/passthrough/.../extensions/${extension}/socket`: HTTP reverse proxy for the
+  forwarded socket; for use with the `ddClient.extension.vm.service` API.  This
+  forwards to the extension backend socket in `/run/guest-services/...` (as
+  declared by the extension's `vm.exposes.socket` metadata).  Only valid when
+  `status.ui.socket` is `True`.
+- `/passthrough/.../extensions/${extension}/exec`: WebSocket endpoint for
+  extension command execution (`ddClient.extension.vm.cli.exec`,
+  `ddClient.extension.host.cli.exec`, and `ddClient.docker.cli.exec`).  Always
+  streaming.
+  - Client sends one JSON message with the execution request payload.
+  - Server emits JSON messages with one of:
+    - `{ "type": "stdout", "stdout": "..." }`
+    - `{ "type": "stderr", "stderr": "..." }`
+    - `{ "type": "error", "error": ... }`
+    - `{ "type": "close", "result": <number|string>, "cmd": "..." }`
+  - The process is terminated when the connection is closed.
 
 ### Extension Actions
 
