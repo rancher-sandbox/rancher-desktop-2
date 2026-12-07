@@ -45,6 +45,8 @@ local_setup_file() {
     run -0 rdd set --help
     assert_output --partial "virtualMachine.cpus"
     assert_output --partial "virtualMachine.memory"
+    assert_output --partial "virtualMachine.vmType"
+    assert_output --partial "virtualMachine.mountType"
 }
 
 @test "rdd set virtualMachine.cpus stores the value" {
@@ -128,4 +130,11 @@ local_setup_file() {
     rdd ctl patch app "${APP_NAME}" \
         --type='merge' --dry-run=server \
         -p='{"spec":{"virtualMachine":{"cpus":0}}}'
+}
+
+@test "the CRD schema rejects an unknown VM type" {
+    run -1 rdd ctl patch app "${APP_NAME}" \
+        --type='merge' --dry-run=server \
+        -p='{"spec":{"virtualMachine":{"vmType":"bogus"}}}'
+    assert_output --partial "Unsupported value"
 }

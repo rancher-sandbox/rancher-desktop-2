@@ -8,6 +8,7 @@
 package controllers
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -33,6 +34,7 @@ import (
 	limav1alpha1 "github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/lima/v1alpha1"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/controllers/app/predicates"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/controllers/base"
+	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/hostinfo"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/instance"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/service/controllers"
 )
@@ -144,10 +146,23 @@ func applySpecToTemplate(baseTemplate string, spec v1alpha1.AppSpec, kubernetesP
 		return "", fmt.Errorf("failed to create log directory: %w", err)
 	}
 
+	// The template always sets the VM type, and also the mount type when the
+	// VM type has one, so Lima never fills in a default of its own.
+	lines := []string{baseTemplate}
+	vmType := cmp.Or(spec.VirtualMachine.VMType, hostinfo.DefaultVMType())
+	lines = append(lines, fmt.Sprintf("vmType: %s", vmType))
+	mountType := spec.VirtualMachine.MountType
+	if mountType == "" {
+		if accepted := hostinfo.MountTypes(vmType); len(accepted) > 0 {
+			mountType = accepted[0]
+		}
+	}
+	if mountType != "" {
+		lines = append(lines, fmt.Sprintf("mountType: %s", mountType))
+	}
 	// cpus and memory are appended here rather than baked into the template so
 	// the spec drives them directly. Lima falls back to its own default when a
 	// key is absent, which covers the unset case (cpus 0, memory nil).
-	lines := []string{baseTemplate}
 	if cpus := spec.VirtualMachine.CPUs; cpus > 0 {
 		lines = append(lines, fmt.Sprintf("cpus: %d", cpus))
 	}
