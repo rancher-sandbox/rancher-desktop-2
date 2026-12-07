@@ -664,6 +664,44 @@ engine side volume.
 Webhooks will be needed for validation to reject deleting volumes that are in
 use.
 
+#### Browse volume files
+
+An endpoint at `/passthrough/.../volumes/${volume}/files/${path}` returns a JSON
+object listing the entries of that directory in the volume, where `${volume}` is
+the `Volume`'s `.metadata.name` and `${path}` is the directory path (relative to
+the root of the volume), with each path segment URL-escaped; the path is omitted
+to list the root directory, i.e. `/passthrough/.../volumes/${volume}/files/`.
+
+The object looks like:
+
+```TypeScript
+{ error: string } | { items: object[] }
+```
+
+The `error` key is only provided if there is an error listing the contents but
+the response was a HTTP 200; that may have any of the following values:
+
+`error` Value | Description
+--- | ---
+`UNSUPPORTED_DRIVER` | The volume has a custom (non-`local`) driver set; we do not support displaying the contents.  Extra key `driver` indicates which driver is being used.
+`NOT_MOUNTED` | The volume mount has custom options, but is not mounted; the contents are not available.
+
+Otherwise, the listing was successful (using the `local` driver), and the
+`items` key contains an array containing entries with the following fields:
+
+Field | Description
+--- | ---
+`name` | The display name for the file or directory.
+`path` | The path to this entry, relative to the root of the volume.
+`isDirectory` | Whether this entry is a directory.
+`size` | The size of the file, in bytes; marked as zero for directories.
+`modified` | The last-modified time, as an RFC 3339 timestamp.
+`permissions` | The Unix permissions string (for example, `drwxr-xr-x`).
+`owner`, `group` | The owner and group names of the file.
+
+There is currently no API to fetch the contents of a file within a volume,
+only to list directory entries.
+
 ## Compose Projects
 
 `ComposeProject` objects do not reflect actual container engine objects; instead, they
