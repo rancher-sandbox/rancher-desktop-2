@@ -132,7 +132,23 @@ local_setup_file() {
         -p='{"spec":{"virtualMachine":{"cpus":0}}}'
 }
 
+@test "the App takes its VM type from RDD_VM_TYPE" {
+    # In CI, unless a manual run sets RDD_VM_TYPE, this test checks that the field stays empty.
+    run -0 get_app_field '.spec.virtualMachine.vmType'
+    assert_output "${RDD_VM_TYPE:-}"
+}
+
+@test "the App takes its mount type from RDD_MOUNT_TYPE" {
+    # In CI, unless a manual run sets RDD_MOUNT_TYPE, this test checks that the field stays empty.
+    run -0 get_app_field '.spec.virtualMachine.mountType'
+    assert_output "${RDD_MOUNT_TYPE:-}"
+}
+
 @test "webhook accepts the platform's default VM type and mount type" {
+    # Set the mount type too. RDD_MOUNT_TYPE may have set a mount type, and
+    # the built-in VM type may not accept it. Clearing it would not help,
+    # because the defaulter runs on update too and fills it from
+    # RDD_MOUNT_TYPE again.
     rdd ctl patch app "${APP_NAME}" \
         --type='merge' --dry-run=server \
         -p="{\"spec\":{\"virtualMachine\":{\"vmType\":\"$(builtin_vm_type)\",\"mountType\":\"$(builtin_mount_type)\"}}}"
@@ -140,7 +156,7 @@ local_setup_file() {
 
 @test "webhook rejects a mount type that the VM type does not accept" {
     # Leave vmType alone, so the webhook checks only the mount type.
-    vm_type=$(builtin_vm_type)
+    vm_type=${RDD_VM_TYPE:-$(builtin_vm_type)}
     case ${vm_type} in
     qemu) rejected=wsl2 ;;
     *) rejected=9p ;;

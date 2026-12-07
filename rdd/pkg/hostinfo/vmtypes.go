@@ -27,6 +27,11 @@ const (
 	MountTypeWSL2         = "wsl2"
 )
 
+// AllMountTypes returns every valid spec.virtualMachine.mountType value.
+func AllMountTypes() []string {
+	return []string{MountTypeVirtiofs, MountType9p, MountTypeReverseSSHFS, MountTypeWSL2}
+}
+
 // DefaultVMType returns the VM type that rdd uses when the App spec leaves it
 // unset: vz on macOS, wsl2 on Windows, and qemu elsewhere.
 func DefaultVMType() string {
