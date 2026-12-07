@@ -207,6 +207,16 @@ type VirtualMachineSpec struct {
 	MountType string `json:"mountType,omitempty"`
 }
 
+// VirtualMachineStatus reports the VM type and mount type set in the VM's
+// template.
+type VirtualMachineStatus struct {
+	// vmType is the hypervisor set in the VM's template.
+	VMType string `json:"vmType"`
+	// mountType is the mount type set in the VM's template.
+	// +optional
+	MountType string `json:"mountType,omitempty"`
+}
+
 // ContainerEngineSpec defines the desired container engine configuration.
 type ContainerEngineSpec struct {
 	// name specifies the container engine to use.
@@ -341,6 +351,12 @@ type AppStatus struct {
 	// first write, so absence means unknown.
 	// +optional
 	SupportsNamespaces *bool `json:"supportsNamespaces,omitempty"`
+	// virtualMachine reports the VM type and mount type set in the VM's
+	// template, with rdd's defaults filled in for unset spec fields. The App
+	// controller writes it once the LimaVM has applied the current template,
+	// and the field is absent until then.
+	// +optional
+	VirtualMachine *VirtualMachineStatus `json:"virtualMachine,omitempty"`
 	// conditions represent the current state of the App resource.
 	// +listType=map
 	// +listMapKey=type

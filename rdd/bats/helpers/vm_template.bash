@@ -29,3 +29,15 @@ containerd:
 YAML
     fi
 }
+
+# builtin_vm_type prints the VM type that rdd uses on this platform when
+# neither the App spec nor RDD_VM_TYPE sets one.
+builtin_vm_type() {
+    if is_windows; then
+        echo wsl2
+    elif is_macos; then
+        echo vz
+    else
+        echo qemu
+    fi
+}
