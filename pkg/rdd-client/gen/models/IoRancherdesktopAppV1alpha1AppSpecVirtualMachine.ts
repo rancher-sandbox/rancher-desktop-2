@@ -25,7 +25,7 @@ export class IoRancherdesktopAppV1alpha1AppSpecVirtualMachine {
     */
     'memory'?: any;
     /**
-    * mountType selects how host directories are shared into the VM. When unset, rdd uses the VM type\'s default: virtiofs for vz and krunkit, 9p for qemu, and wsl2 for wsl2.
+    * mountType selects how host directories are shared into the VM. When unset, rdd uses the VM type\'s default: virtiofs for vz and krunkit, 9p for qemu, and wsl2 for wsl2. The App webhook rejects a mount type that the VM type does not accept.
     */
     'mountType'?: IoRancherdesktopAppV1alpha1AppSpecVirtualMachineMountTypeEnum;
     /**
