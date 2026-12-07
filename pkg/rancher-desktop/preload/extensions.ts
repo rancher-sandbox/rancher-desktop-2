@@ -8,7 +8,6 @@ import Electron from 'electron';
 import { extensionThemes } from './extension-themes';
 
 import type { SpawnOptions } from '@pkg/main/extensions/types';
-import clone from '@pkg/utils/clone';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 
 import type { v1 } from '@docker/extension-api-client-types';
@@ -43,57 +42,6 @@ interface DockerListImagesOptions {
   namespace?: string;
 }
 
-/**
- * DockerListVolumesOptions describes the arguments for
- * ddClient.docker.rdListVolumes()
- */
-interface DockerListVolumesOptions {
-  filters?:   string;
-  namespace?: string;
-}
-
-/**
- * DockerEventCallback is the callback function for Docker events
- */
-type DockerEventCallback = (event: DockerEvent) => void;
-
-/**
- * DockerEvent represents a Docker event
- */
-interface DockerEvent {
-  Type:   string;    // container, volume, network, etc.
-  Action: string;  // create, start, stop, destroy, etc.
-  Actor: {
-    ID:         string;
-    Attributes: Record<string, string>;
-  };
-  time:     number;
-  timeNano: number;
-  status?:  string;
-  id?:      string;
-  from?:    string;
-}
-
-/**
- * DockerEventSubscriptionOptions for subscribing to Docker events
- */
-interface DockerEventSubscriptionOptions {
-  filters?: {
-    type?:      string[];
-    event?:     string[];
-    container?: string[];
-    label?:     string[];
-  };
-  namespace?: string;
-}
-
-/**
- * DockerEventSubscription represents an active event subscription
- */
-interface DockerEventSubscription {
-  unsubscribe(): void;
-}
-
 /** execProcess holds the state associated with a v1.ExecProcess. */
 interface execProcess {
   /** The identifier for this process. */
@@ -111,10 +59,25 @@ interface RDXSpawnOptions extends v1.SpawnOptions {
   namespace?: string;
 }
 
+type ExecEndpointEvent = {
+  type:   'stdout';
+  stdout: string;
+} | {
+  type:   'stderr';
+  stderr: string;
+} | {
+  type:  'error';
+  error: unknown;
+} | {
+  type:   'close';
+  cmd?:   string;
+  result: number | NodeJS.Signals;
+};
+
 /**
  * The identifier for the extension (the name of the image).
  */
-const extensionId = location.protocol === 'app:' ? '<app>' : decodeURIComponent(location.hostname.replace(/(..)/g, '%$1'));
+const extensionId = location.protocol === 'x-rd-extension:' ? decodeURIComponent(location.hostname.replace(/(..)/g, '%$1')) : '';
 
 /**
  * Context passed from the main process via additionalArguments.
@@ -140,9 +103,27 @@ const outstandingProcesses: Record<string, execProcess> = {};
 const pageLoadId = Array.from(window.crypto.getRandomValues(new Uint8Array(16))).map(v => `00${ v.toString(16) }`.slice(-2)).join('');
 
 /**
- * Store for active event subscriptions
+ * Cached resolution of the real `/exec` passthrough URL.  `WebSocket` only
+ * accepts `http:`/`https:` (which it upgrades to `ws:`/`wss:` itself) or
+ * `ws:`/`wss:` URLs, so we can't connect directly to `x-rd-extension://`; we
+ * fetch the real passthrough URL from the extension protocol handler (which
+ * proxies the request without requiring Electron IPC) and cache the result.
  */
-const eventSubscriptions = new Map<string, v1.ExecProcess>();
+let execEndpointURLPromise: Promise<string> | undefined;
+
+/**
+ * Resolve the real (http/https) passthrough URL for the `/exec` endpoint.
+ */
+async function getExecEndpointURL(): Promise<string> {
+  execEndpointURLPromise ??= (async() => {
+    return (await (await fetch(new URL('/exec', document.location.href))).text()).trim();
+  })().catch((ex) => {
+    execEndpointURLPromise = undefined;
+    throw ex;
+  });
+
+  return execEndpointURLPromise;
+}
 
 /**
  * Construct a TypeError message that is similar to what the browser would
@@ -168,6 +149,274 @@ function getTypeErrorMessage(name: string, expectedType: string, object: any) {
  */
 function isSpawnOptions(options: RDXExecOptions | RDXSpawnOptions): options is RDXSpawnOptions {
   return 'stream' in options;
+}
+
+/**
+ * Parse a JSON event from the `/exec` WebSocket stream.
+ * @param input Raw JSON event payload.
+ */
+function parseExecEvent(input: string): ExecEndpointEvent | undefined {
+  try {
+    const parsed = JSON.parse(input) as ExecEndpointEvent;
+
+    return parsed;
+  } catch (ex) {
+    console.error('Failed to parse /exec event:', ex, input);
+  }
+}
+
+/**
+ * Forward `/exec` output events into the caller's stream callbacks.
+ * @param process Active exec process state.
+ * @param event Output chunk payload from the `/exec` stream.
+ */
+function handleExecOutput(process: execProcess, event: { type: 'stdout', stdout: string } | { type: 'stderr', stderr: string }) {
+  const streamOpts = process[stream];
+  const { type: key } = event;
+  const input = event.type === 'stdout' ? event.stdout : event.stderr;
+
+  if (!streamOpts.onOutput) {
+    return;
+  }
+
+  if (!streamOpts.splitOutputLines) {
+    try {
+      streamOpts.onOutput({ [key]: input } as { stdout: string } | { stderr: string });
+    } catch (ex) {
+      console.error(ex);
+    }
+
+    return;
+  }
+
+  const keySym = { stdout, stderr }[key] as typeof stdout | typeof stderr;
+
+  process[keySym] += input;
+  while (true) {
+    const [_match, line, rest] = /^(.*?)\r?\n(.*)$/s.exec(process[keySym]) ?? [];
+
+    if (typeof line === 'undefined') {
+      break;
+    }
+    try {
+      process[stream].onOutput?.({ [key]: line } as { stdout: string } | { stderr: string });
+    } catch (ex) {
+      console.error(ex);
+    }
+    process[keySym] = rest;
+  }
+}
+
+/**
+ * Start a streamed exec session over the extension `/exec` WebSocket endpoint.
+ * @param execId Unique process identifier scoped to the current page load.
+ * @param safeOptions Validated execution request payload.
+ * @param streamOptions Stream callbacks from the caller.
+ */
+function startStreamingExec(execId: string, safeOptions: SpawnOptions, streamOptions: v1.ExecStreamOptions): v1.ExecProcess {
+  // The WebSocket connection is created asynchronously below (once we know
+  // the real passthrough URL), but close() may be called before that
+  // finishes; closeRequested lets us cancel the connection in that case.
+  let socket: WebSocket | undefined;
+  let closeRequested = false;
+  let finished = false;
+
+  // Build the object to return to the caller.  We manually define
+  // properties with symbol keys so they can't be enumerated (to avoid
+  // people accidentally clobbering our stuff).
+  const proc = Object.defineProperties({}, {
+    [id]: {
+      enumerable: false, value: execId, writable: false,
+    },
+    [stdout]: {
+      enumerable: false, value: '', writable: true,
+    },
+    [stderr]: {
+      enumerable: false, value: '', writable: true,
+    },
+    [stream]: {
+      enumerable: false, value: streamOptions, writable: false,
+    },
+    close: {
+      enumerable: true,
+      value() {
+        closeRequested = true;
+        socket?.close();
+        delete outstandingProcesses[execId];
+      },
+    },
+  }) as execProcess & v1.ExecProcess;
+
+  outstandingProcesses[execId] = proc;
+
+  getExecEndpointURL().then((url) => {
+    if (closeRequested) {
+      return;
+    }
+
+    socket = new WebSocket(url);
+    socket.addEventListener('open', () => {
+      socket?.send(JSON.stringify(safeOptions));
+    });
+    socket.addEventListener('message', (message) => {
+      if (typeof message.data !== 'string') {
+        return;
+      }
+      const event = parseExecEvent(message.data);
+
+      if (!event) {
+        return;
+      }
+      switch (event.type) {
+      case 'stdout':
+      case 'stderr':
+        handleExecOutput(proc, event);
+        break;
+      case 'error':
+        finished = true;
+        try {
+          proc[stream].onError?.(event.error);
+        } catch (ex) {
+          console.error(ex);
+        }
+        socket?.close();
+        delete outstandingProcesses[execId];
+        break;
+      case 'close':
+        finished = true;
+        try {
+          proc[stream].onClose?.(typeof event.result === 'number' ? event.result : -1);
+        } catch (ex) {
+          console.error(ex);
+        }
+        socket?.close();
+        delete outstandingProcesses[execId];
+        break;
+      }
+    });
+    socket.addEventListener('error', (event) => {
+      finished = true;
+      try {
+        proc[stream].onError?.(event);
+      } catch (ex) {
+        console.error(ex);
+      }
+    });
+    socket.addEventListener('close', () => {
+      delete outstandingProcesses[execId];
+      if (!finished && !closeRequested) {
+        try {
+          proc[stream].onError?.(new Error('Exec websocket closed unexpectedly'));
+        } catch (ex) {
+          console.error(ex);
+        }
+      }
+      finished = true;
+    });
+  }).catch((ex) => {
+    try {
+      proc[stream].onError?.(ex);
+    } catch (err) {
+      console.error(err);
+    }
+    delete outstandingProcesses[execId];
+  });
+
+  return proc;
+}
+
+/**
+ * Run an exec request over `/exec` and wait for completion.
+ * @param safeOptions Validated execution request payload.
+ * @returns Exec result compatible with the blocking `ddClient.*.cli.exec()` API.
+ */
+async function runBlockingExec(safeOptions: SpawnOptions): Promise<v1.ExecResult> {
+  const execEndpointURL = await getExecEndpointURL();
+  const response = await new Promise<{
+    cmd?:   string;
+    result: number | NodeJS.Signals;
+    stdout: string;
+    stderr: string;
+  }>((resolve, reject) => {
+    const socket = new WebSocket(execEndpointURL);
+    let stdout = '';
+    let stderr = '';
+    let closed = false;
+
+    socket.addEventListener('open', () => {
+      socket.send(JSON.stringify(safeOptions));
+    });
+    socket.addEventListener('message', (message) => {
+      if (typeof message.data !== 'string') {
+        return;
+      }
+      const event = parseExecEvent(message.data);
+
+      if (!event) {
+        return;
+      }
+      switch (event.type) {
+      case 'stdout':
+        stdout += event.stdout;
+        break;
+      case 'stderr':
+        stderr += event.stderr;
+        break;
+      case 'error':
+        closed = true;
+        socket.close();
+        reject(event.error);
+        break;
+      case 'close':
+        closed = true;
+        socket.close();
+        resolve({
+          cmd:    event.cmd,
+          result: event.result,
+          stdout,
+          stderr,
+        });
+        break;
+      }
+    });
+    socket.addEventListener('error', (event) => {
+      if (closed) {
+        return;
+      }
+      closed = true;
+      reject(event);
+    });
+    socket.addEventListener('close', () => {
+      if (closed) {
+        return;
+      }
+      closed = true;
+      reject(new Error('Exec websocket closed unexpectedly'));
+    });
+  });
+
+  const result = {
+    cmd:    response.cmd ?? safeOptions.command.join(' '),
+    signal: typeof response.result === 'string' ? response.result : undefined,
+    code:   typeof response.result === 'number' ? response.result : undefined,
+    stdout: response.stdout,
+    stderr: response.stderr,
+    lines() {
+      return response.stdout.split(/\r?\n/);
+    },
+    parseJsonLines() {
+      return response.stdout.split(/\r?\n/).filter(line => line).map(line => JSON.parse(line));
+    },
+    parseJsonObject() {
+      return JSON.parse(response.stdout);
+    },
+  };
+
+  if (result.signal || result.code) {
+    throw result;
+  }
+
+  return result;
 }
 
 /**
@@ -213,7 +462,7 @@ function getExec(scope: SpawnOptions['scope']): v1.Exec {
     }
 
     const execId = `${ pageLoadId }-${ scope }-${ nextId++ }`;
-    // Build options to pass to the main process, while not trusting the input
+    // Build options to pass to the /exec endpoint, while not trusting the input
     // too much.
 
     if (options?.namespace) {
@@ -231,144 +480,14 @@ function getExec(scope: SpawnOptions['scope']): v1.Exec {
     };
 
     if (options && isSpawnOptions(options)) {
-      // Build the object to return to the caller.  We manually define
-      // properties with symbol keys so they can't be enumerated (to avoid
-      // people accidentally clobbering our stuff).
-      const proc = Object.defineProperties({}, {
-        [id]: {
-          enumerable: false, value: execId, writable: false,
-        },
-        [stdout]: {
-          enumerable: false, value: '', writable: true,
-        },
-        [stderr]: {
-          enumerable: false, value: '', writable: true,
-        },
-        [stream]: {
-          enumerable: false, value: options.stream, writable: false,
-        },
-        close: {
-          enumerable: true,
-          value() {
-            ipcRenderer.send('extensions/spawn/kill', execId);
-            delete outstandingProcesses[execId];
-          },
-        },
-      }) as execProcess & v1.ExecProcess;
-
-      outstandingProcesses[execId] = proc;
-      ipcRenderer.send('extensions/spawn/streaming', safeOptions);
-
-      return proc;
+      return startStreamingExec(execId, safeOptions, options.stream);
     }
 
-    return (async() => {
-      const response = await ipcRenderer.invoke('extensions/spawn/blocking', safeOptions);
-
-      console.debug(`spawn/blocking got result:`, (process.env.RD_TEST ?? '').includes('e2e') ? JSON.stringify(response) : response);
-
-      const result = {
-        cmd:    response.cmd,
-        signal: typeof response.result === 'string' ? response.result : undefined,
-        code:   typeof response.result === 'number' ? response.result : undefined,
-        stdout: response.stdout,
-        stderr: response.stderr,
-        lines() {
-          return response.stdout.split(/\r?\n/);
-        },
-        parseJsonLines() {
-          return response.stdout.split(/\r?\n/).filter(line => line).map(line => JSON.parse(line));
-        },
-        parseJsonObject() {
-          return JSON.parse(response.stdout);
-        },
-      };
-
-      if (result.signal || result.code) {
-        throw result;
-      }
-
-      return result;
-    })();
+    return runBlockingExec(safeOptions);
   }
 
   return exec;
 }
-
-function getProcess(id: string, reason: string): execProcess | undefined {
-  const process = outstandingProcesses[id];
-
-  if (process) {
-    return process;
-  }
-
-  // The process handle has gone away on our side, just try to kill it.
-  ipcRenderer.send('extensions/spawn/kill', id);
-  delete outstandingProcesses[id];
-  console.debug(`Process ${ id } not found (${ reason }), discarding.`);
-}
-
-ipcRenderer.on('extensions/spawn/output', (event, id, data) => {
-  const process = getProcess(id, 'extensions/spawn/output');
-  const streamOpts = process?.[stream];
-
-  if (!process || !streamOpts?.onOutput) {
-    // Process died, or there's no output handler.
-    return;
-  }
-
-  if (!streamOpts.splitOutputLines) {
-    try {
-      streamOpts.onOutput(data);
-    } catch (ex) {
-      console.error(ex);
-    }
-
-    return;
-  }
-
-  for (const key of ['stdout', 'stderr'] as const) {
-    const input = (data as Record<string, string>)[key];
-    const keySym = { stdout, stderr }[key] as typeof stdout | typeof stderr;
-
-    if (input) {
-      process[keySym] += input;
-      while (true) {
-        const [_match, line, rest] = /^(.*?)\r?\n(.*)$/s.exec(process[keySym]) ?? [];
-
-        if (typeof line === 'undefined') {
-          return;
-        }
-        try {
-          process[stream].onOutput?.({ [key]: line } as { stdout: string } | { stderr: string });
-        } catch (ex) {
-          console.error(ex);
-        }
-        process[keySym] = rest;
-      }
-    }
-  }
-});
-
-ipcRenderer.on('extensions/spawn/error', (_, id, error) => {
-  console.debug(`RDX: Extension ${ id } errored:`, error);
-  try {
-    getProcess(id, 'extensions/spawn/error')?.[stream].onError?.(error);
-  } catch (ex) {
-    console.error(ex);
-  }
-  delete outstandingProcesses[id];
-});
-
-ipcRenderer.on('extensions/spawn/close', (_, id, returnValue) => {
-  console.debug(`RDX: Extension ${ id } closed:`, returnValue);
-  try {
-    getProcess(id, 'extensions/spawn/close')?.[stream]?.onClose?.(typeof returnValue === 'number' ? returnValue : -1);
-  } catch (ex) {
-    console.error(ex);
-  }
-  delete outstandingProcesses[id];
-});
 
 // During the nuxt removal, import/namespace started failing
 
@@ -397,34 +516,64 @@ export class RDXClient implements v1.DockerDesktopClient {
     });
   }
 
+  /**
+   * Perform an extension service HTTP request.
+   *
+   * `config.url` supports either:
+   * - Relative URLs (for example `/foo/...`), which are resolved against the
+   *   current extension socket endpoint (`x-rd-extension://<id>/socket`).
+   * - Absolute URLs (for example `http://...`), which are fetched directly.
+   *   Because extension pages already have CORS disabled, it is recommended
+   *   that callers use `fetch` directly instead.
+   */
   protected async request(config: v1.RequestConfig): Promise<unknown> {
-    try {
-      const result = await ipcRenderer.invoke('extensions/vm/http-fetch', config);
-
-      if (!result) {
-        return;
+    // `BodyInit` types that `fetch` already knows how to serialize on its
+    // own; only plain objects need to be turned into a JSON string here.
+    function isFetchBodyInit(value: unknown): boolean {
+      if (ArrayBuffer.isView(value)) {
+        return true;
       }
-
-      // Parse as JSON if possible (API is unclear).
-      let { statusCode, message } = result;
-
-      try {
-        if (message) {
-          message = JSON.parse(message);
-        }
-      } catch {
-        // Body is not JSON, return it as-is.
-      }
-
-      if (statusCode >= 200 && statusCode < 300) {
-        return message;
-      }
-
-      return Promise.reject(result);
-    } catch (ex) {
-      console.debug(`${ config.method } ${ config.url } error:`, ex);
-      throw ex;
+      return [Blob, FormData, URLSearchParams, ArrayBuffer].some(c => value instanceof c);
     }
+
+    // Extension pages run under x-rd-extension://<id>/ui/...; the VM service
+    // endpoint is available at x-rd-extension://<id>/socket.
+    const socketEndpoint = new URL('/socket', document.location.href);
+    let url = config.url;
+    let body = config.data;
+
+    if (body && typeof body === 'object' && !isFetchBodyInit(body)) {
+      body = JSON.stringify(body);
+    }
+
+    if (!URL.canParse(url)) {
+      url = new URL(url.replace(/^\//, ''), `${ socketEndpoint.href }/`).href;
+    }
+
+    const response = await fetch(url, {
+      method:  config.method,
+      headers: config.headers,
+      body,
+    });
+    const responseText = await response.text();
+    let message: unknown = responseText;
+
+    try {
+      if (responseText) {
+        message = JSON.parse(responseText);
+      }
+    } catch {
+      // Body is not JSON, return it as-is.
+    }
+
+    if (response.status >= 200 && response.status < 300) {
+      return message;
+    }
+
+    return Promise.reject({
+      statusCode: response.status,
+      message:    typeof message === 'string' ? message : JSON.stringify(message),
+    });
   }
 
   extension: v1.Extension & { id?: string, version?: string } = {
@@ -448,10 +597,10 @@ export class RDXClient implements v1.DockerDesktopClient {
 
   desktopUI = {
     dialog: {
-      showOpenDialog(options: any): Promise<v1.OpenDialogResult> {
-        // Use the clone() here to ensure we only pass plain data structures to
+      showOpenDialog(options: Electron.OpenDialogOptions): Promise<v1.OpenDialogResult> {
+        // Use structuredClone() to ensure we only pass cloned data structures to
         // the main process.
-        return ipcRenderer.invoke('extensions/ui/show-open', clone(options ?? {}));
+        return ipcRenderer.invoke('extensions/ui/show-open', structuredClone(options ?? {}));
       },
     },
     navigate: {} as v1.NavigationIntents,
@@ -636,126 +785,27 @@ export class RDXClient implements v1.DockerDesktopClient {
         };
       });
     },
-    rdListVolumes: async(options: DockerListVolumesOptions = {}) => {
-      const lsArgs = ['ls', '--format={{json .}}'];
-
-      if (options.filters !== undefined) {
-        lsArgs.push(`--filter=${ options.filters }`);
-      }
-      if (options.namespace) {
-        lsArgs.unshift(`--namespace=${ options.namespace }`);
-      }
-
-      const lsResult = await this.docker.cli.exec('volume', lsArgs);
-
-      if (lsResult.code || lsResult.signal) {
-        throw new Error(`failed to list volumes: ${ lsResult.stderr }`);
-      }
-
-      const lsVolumes = lsResult.parseJsonLines();
-
-      return lsVolumes.map((v) => {
-        return {
-          Name:       v.Name,
-          Driver:     v.Driver,
-          Mountpoint: v.Mountpoint,
-          Labels:     v.Labels ?? {},
-          Scope:      v.Scope,
-          Options:    v.Options ?? {},
-          UsageData:  v.UsageData ?? {},
-          CreatedAt:  v.CreatedAt,
-          Created:    v.CreatedAt ? Date.parse(v.CreatedAt).valueOf() : 0,
-        };
-      });
-    },
-    rdSubscribeToEvents: (callback: DockerEventCallback, options: DockerEventSubscriptionOptions = {}): DockerEventSubscription => {
-      const eventArgs = ['events', '--format', '{{json .}}'];
-
-      options.filters?.type?.forEach(type => {
-        eventArgs.push('--filter', `type=${ type }`);
-      });
-      options.filters?.event?.forEach(event => {
-        eventArgs.push('--filter', `event=${ event }`);
-      });
-      options.filters?.container?.forEach(container => {
-        eventArgs.push('--filter', `container=${ container }`);
-      });
-      options.filters?.label?.forEach(label => {
-        eventArgs.push('--filter', `label=${ label }`);
-      });
-
-      const subscriptionId = `events-${ Date.now() }-${ Math.random().toString(36).substring(2, 11) }`;
-
-      const eventProcess = this.docker.cli.exec('system', eventArgs, {
-        stream: {
-          onOutput: ({ stdout, stderr }) => {
-            if (stdout) {
-              try {
-                const event = JSON.parse(stdout) as DockerEvent;
-                callback(event);
-              } catch (error) {
-                console.error('Failed to parse Docker event:', error, stdout);
-              }
-            }
-            if (stderr) {
-              console.error('Docker events stderr:', stderr);
-            }
-          },
-          onError: (error: any) => {
-            console.error('Docker events stream error:', error);
-          },
-          onClose: (code: number) => {
-            console.debug(`Docker events stream closed with code ${ code }`);
-          },
-          splitOutputLines: true,
-        },
-      });
-
-      eventSubscriptions.set(subscriptionId, eventProcess);
-
-      return {
-        unsubscribe: () => {
-          eventSubscriptions.get(subscriptionId)?.close();
-          eventSubscriptions.delete(subscriptionId);
-        },
-      };
-    },
   };
 }
 
 export default function initExtensions(): void {
-  switch (document.location.protocol) {
-  case 'x-rd-extension:': {
-    Electron.contextBridge.exposeInMainWorld('ddClient', new RDXClient());
-    // Assigning from inside the main world keeps these writable.  Some
-    // extensions ship their own themes and assign over ours, which a
-    // contextBridge exposure would break.
-    Electron.contextBridge.executeInMainWorld({
-      func: (themes: unknown) => {
-        (globalThis as any).__ddMuiV5Themes = themes;
-        (globalThis as any).__ddMuiV6Themes = themes;
-      },
-      args: [extensionThemes],
-    });
-    break;
-  }
-  case 'app:': {
-    import('os').then(({ arch, hostname }) => {
-      Object.defineProperty(window, 'ddClient', {
-        value:        new RDXClient({ arch: arch(), hostname: hostname() }),
-        configurable: true,
-        enumerable:   true,
-        writable:     true,
-      });
-    });
-    break;
-  }
-  default: {
+  if (document.location.protocol !== 'x-rd-extension:') {
     console.debug(`Not adding extension API to ${ document.location.protocol }`);
 
     return;
   }
-  }
+
+  Electron.contextBridge.exposeInMainWorld('ddClient', new RDXClient());
+  // Assigning from inside the main world keeps these writable.  Some
+  // extensions ship their own themes and assign over ours, which a
+  // contextBridge exposure would break.
+  Electron.contextBridge.executeInMainWorld({
+    func: (themes: unknown) => {
+      (globalThis as any).__ddMuiV5Themes = themes;
+      (globalThis as any).__ddMuiV6Themes = themes;
+    },
+    args: [extensionThemes],
+  });
 
   window.addEventListener('unload', () => {
     function canClose(proc: execProcess): proc is execProcess & v1.ExecProcess {
@@ -771,15 +821,5 @@ export default function initExtensions(): void {
         }
       }
     }
-
-    // Clean up event subscriptions
-    for (const [id, proc] of eventSubscriptions) {
-      try {
-        proc.close();
-      } catch (ex) {
-        console.debug(`failed to kill event subscription ${ id }:`, ex);
-      }
-    }
-    eventSubscriptions.clear();
   });
 }

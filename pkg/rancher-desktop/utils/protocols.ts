@@ -7,9 +7,21 @@ import mainEvents from '@pkg/main/mainEvents';
 import { isDevBuild } from '@pkg/utils/environment';
 import Latch from '@pkg/utils/latch';
 import Logging from '@pkg/utils/logging';
-import paths from '@pkg/utils/paths';
+import { KubeConfig } from '@rdd-client';
 
 const console = Logging['protocol-handler'];
+
+/**
+ * Subset of controller-manager discovery data used for passthrough routing.
+ */
+interface ControllerManagerInfo {
+  enabledPassthroughs?: Record<string, string[]>;
+}
+
+/**
+ * Cached resolution of the extensions passthrough base URL.
+ */
+let extensionPassthroughBaseURLPromise: Promise<URL> | undefined;
 
 /**
  * Create a URL that consists of a base combined with the provided path
@@ -71,24 +83,93 @@ function setupExtensionProtocolHandler(partition?: string): Promise<void> {
   const session = partition ? Electron.session.fromPartition(partition) : Electron.session.defaultSession;
 
   if (!session.protocol.isProtocolHandled(scheme)) {
-    // TODO: implement extensions
-    /*
     session.protocol.handle(
       scheme,
-      (request) => {
+      async(request) => {
         const url = new URL(request.url);
-        // Re-encoding the extension ID here also ensures it doesn't contain any
-        // directory traversal etc. issues.
-        const extensionID = Buffer.from(url.hostname, 'hex').toString('base64url');
-        const resourcePath = path.normalize(url.pathname);
-        const filepath = path.join(paths.extensionRoot, extensionID, resourcePath);
+        const extensionName = decodeURIComponent(url.hostname.replace(/(..)/g, '%$1'));
+        const passthroughBaseURL = await getExtensionPassthroughBaseURL();
+        const targetPath = getExtensionTargetPath(url.pathname, url.search, extensionName);
+        const targetURL = new URL(targetPath, passthroughBaseURL);
 
-        return Electron.net.fetch(pathToFileURL(filepath).toString());
+        if (url.pathname === '/exec') {
+          // `/exec` is a WebSocket endpoint; it can't be proxied through this
+          // handler (custom protocol handlers only support HTTP-style
+          // request/response), and the WebSocket constructor rejects custom
+          // URL schemes outright.  Instead, hand back the real http(s)
+          // passthrough URL as plain text so the caller can connect to it
+          // directly; the WebSocket constructor will upgrade http(s) to
+          // ws(s) itself.
+          return new Response(targetURL.toString());
+        }
+
+        return Electron.net.fetch(new Request(targetURL, request));
       });
-    */
   }
 
   return Promise.resolve();
+}
+
+/**
+ * Discover the passthrough base URL for extension endpoints.
+ * Reads controller-manager discovery data and selects the controller that
+ * advertises the `extensions` passthrough endpoint.
+ */
+async function getExtensionPassthroughBaseURL(): Promise<URL> {
+  extensionPassthroughBaseURLPromise ??= (async() => {
+    const kubeConfig = new KubeConfig();
+    const kubeConfigStr = await mainEvents.invoke('rdd/kube-config');
+
+    kubeConfig.loadFromString(kubeConfigStr);
+    const server = kubeConfig.getCurrentCluster()?.server;
+    if (!server) {
+      throw new Error('No current Kubernetes API server URL in kube config');
+    }
+
+    const discoveryURL = new URL('/api/v1/namespaces/rdd-system/configmaps/rdd-controller-manager', server);
+    const response = await Electron.net.fetch(discoveryURL.toString());
+
+    if (!response.ok) {
+      throw new Error(`Failed to load controller-manager discovery ConfigMap: ${ response.status } ${ response.statusText }`);
+    }
+
+    const configMap = await response.json() as { data?: Record<string, string> };
+    const infos = Object.values(configMap.data ?? {}).map((entry) => {
+      try {
+        return JSON.parse(entry) as ControllerManagerInfo;
+      } catch {
+        return undefined;
+      }
+    });
+    const controllers = new Set(
+      infos.flatMap(info => Object.entries(info?.enabledPassthroughs ?? {})
+        .filter(([_, endpoints]) => endpoints.includes('extensions'))
+        .map(([controllerName]) => controllerName)));
+    const controllerName = controllers.has('mock') ? 'mock' : controllers.values().next().value;
+
+    if (!controllerName) {
+      throw new Error('No passthrough controller found for extensions endpoint');
+    }
+
+    return new URL(`/passthrough/${ controllerName }/`, server);
+  })().catch((ex) => {
+    extensionPassthroughBaseURLPromise = undefined;
+    throw ex;
+  });
+
+  return extensionPassthroughBaseURLPromise;
+}
+
+/**
+ * Translate an x-rd-extension URL path into an extensions passthrough path.
+ * @param pathname Request pathname from x-rd-extension:// URL.
+ * @param search Request query string, including leading `?` when present.
+ * @param extensionName Decoded extension resource name.
+ */
+function getExtensionTargetPath(pathname: string, search: string, extensionName: string): string {
+  const prefix = `extensions/${ encodeURIComponent(extensionName) }`;
+
+  return `${ prefix }${ pathname }${ search }`;
 }
 
 export function setupProtocolHandlers() {
