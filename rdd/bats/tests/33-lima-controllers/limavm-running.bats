@@ -537,8 +537,9 @@ assert_guest_env_var() {
 
 @test "wait for instance restart after template change" {
     load_var PATCHED_TEMPLATE_RV
-    # The controller defers the observedTemplateResourceVersion update until
-    # after the restart completes, so this wait implies the full restart cycle.
+    # The controller records observedTemplateResourceVersion once the restart
+    # has stopped the old instance and set Running=False, so the Running=True
+    # wait below waits for the new instance to boot.
     # shellcheck disable=SC2031
     rdd ctl wait --for=jsonpath='{.status.observedTemplateResourceVersion}'="${PATCHED_TEMPLATE_RV}" \
         "limavm/${VM_NAME}" --namespace "${NAMESPACE}" --timeout=120s
