@@ -24,6 +24,14 @@ export class IoRancherdesktopAppV1alpha1AppSpecVirtualMachine {
     * memory is the amount of RAM to allocate to the VM, as a Kubernetes resource quantity (e.g. \"4Gi\", \"2048Mi\"). Must be at least 2Gi and no greater than the total memory on the host. When unset, the admission controller fills in the default amount.
     */
     'memory'?: any;
+    /**
+    * mountType selects how host directories are shared into the VM. When unset, rdd uses the VM type\'s default: virtiofs for vz and krunkit, 9p for qemu (reverse-sshfs on Windows), and wsl2 for wsl2. The App webhook rejects a mount type that the VM type does not accept.
+    */
+    'mountType'?: IoRancherdesktopAppV1alpha1AppSpecVirtualMachineMountTypeEnum;
+    /**
+    * vmType selects the hypervisor that runs the VM. When unset, rdd uses vz on macOS, qemu on Linux, and wsl2 on Windows.
+    */
+    'vmType'?: IoRancherdesktopAppV1alpha1AppSpecVirtualMachineVmTypeEnum;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -41,6 +49,18 @@ export class IoRancherdesktopAppV1alpha1AppSpecVirtualMachine {
             "baseName": "memory",
             "type": "any",
             "format": ""
+        },
+        {
+            "name": "mountType",
+            "baseName": "mountType",
+            "type": "IoRancherdesktopAppV1alpha1AppSpecVirtualMachineMountTypeEnum",
+            "format": ""
+        },
+        {
+            "name": "vmType",
+            "baseName": "vmType",
+            "type": "IoRancherdesktopAppV1alpha1AppSpecVirtualMachineVmTypeEnum",
+            "format": ""
         }    ];
 
     static getAttributeTypeMap() {
@@ -50,3 +70,17 @@ export class IoRancherdesktopAppV1alpha1AppSpecVirtualMachine {
     public constructor() {
     }
 }
+
+export enum IoRancherdesktopAppV1alpha1AppSpecVirtualMachineMountTypeEnum {
+    Virtiofs = 'virtiofs',
+    _9p = '9p',
+    ReverseSshfs = 'reverse-sshfs',
+    Wsl2 = 'wsl2'
+}
+export enum IoRancherdesktopAppV1alpha1AppSpecVirtualMachineVmTypeEnum {
+    Vz = 'vz',
+    Qemu = 'qemu',
+    Krunkit = 'krunkit',
+    Wsl2 = 'wsl2'
+}
+
