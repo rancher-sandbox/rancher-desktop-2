@@ -19,6 +19,7 @@ export * from '../models/IoRancherdesktopAppV1alpha1AppSpecKubernetes';
 export * from '../models/IoRancherdesktopAppV1alpha1AppSpecVirtualMachine';
 export * from '../models/IoRancherdesktopAppV1alpha1AppStatus';
 export * from '../models/IoRancherdesktopAppV1alpha1AppStatusConditionsInner';
+export * from '../models/IoRancherdesktopAppV1alpha1AppStatusVirtualMachine';
 export * from '../models/IoRancherdesktopAppV1alpha1Demo';
 export * from '../models/IoRancherdesktopAppV1alpha1DemoList';
 export * from '../models/IoRancherdesktopAppV1alpha1DemoSpec';
@@ -236,6 +237,7 @@ import { IoRancherdesktopAppV1alpha1AppSpecKubernetes } from '../models/IoRanche
 import { IoRancherdesktopAppV1alpha1AppSpecVirtualMachine  , IoRancherdesktopAppV1alpha1AppSpecVirtualMachineMountTypeEnum  , IoRancherdesktopAppV1alpha1AppSpecVirtualMachineVmTypeEnum   } from '../models/IoRancherdesktopAppV1alpha1AppSpecVirtualMachine';
 import { IoRancherdesktopAppV1alpha1AppStatus } from '../models/IoRancherdesktopAppV1alpha1AppStatus';
 import { IoRancherdesktopAppV1alpha1AppStatusConditionsInner    , IoRancherdesktopAppV1alpha1AppStatusConditionsInnerStatusEnum    } from '../models/IoRancherdesktopAppV1alpha1AppStatusConditionsInner';
+import { IoRancherdesktopAppV1alpha1AppStatusVirtualMachine } from '../models/IoRancherdesktopAppV1alpha1AppStatusVirtualMachine';
 import { IoRancherdesktopAppV1alpha1Demo } from '../models/IoRancherdesktopAppV1alpha1Demo';
 import { IoRancherdesktopAppV1alpha1DemoList } from '../models/IoRancherdesktopAppV1alpha1DemoList';
 import { IoRancherdesktopAppV1alpha1DemoSpec } from '../models/IoRancherdesktopAppV1alpha1DemoSpec';
@@ -500,6 +502,7 @@ let typeMap: {[index: string]: any} = {
     "IoRancherdesktopAppV1alpha1AppSpecVirtualMachine": IoRancherdesktopAppV1alpha1AppSpecVirtualMachine,
     "IoRancherdesktopAppV1alpha1AppStatus": IoRancherdesktopAppV1alpha1AppStatus,
     "IoRancherdesktopAppV1alpha1AppStatusConditionsInner": IoRancherdesktopAppV1alpha1AppStatusConditionsInner,
+    "IoRancherdesktopAppV1alpha1AppStatusVirtualMachine": IoRancherdesktopAppV1alpha1AppStatusVirtualMachine,
     "IoRancherdesktopAppV1alpha1Demo": IoRancherdesktopAppV1alpha1Demo,
     "IoRancherdesktopAppV1alpha1DemoList": IoRancherdesktopAppV1alpha1DemoList,
     "IoRancherdesktopAppV1alpha1DemoSpec": IoRancherdesktopAppV1alpha1DemoSpec,
