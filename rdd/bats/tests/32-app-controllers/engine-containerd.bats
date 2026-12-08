@@ -228,6 +228,16 @@ assert_containerd_socket_open() {
     nerdctl rm --force mirror-detail
 }
 
+@test "published container port is reachable from the host" {
+    # "container mirror reports published ports" checks only the mirror;
+    # this test fetches a page through the published port from the host.
+    nerdctl pull --quiet nginx
+    nerdctl run --detach --name test-connect --publish 18081:80 nginx
+    try --max 30 --delay 2 -- \
+        assert_http_body "http://localhost:18081" --partial "Welcome to nginx"
+    nerdctl rm --force test-connect
+}
+
 # --- Namespace lifecycle ---
 
 @test "creating a containerd namespace creates its mirror" {
@@ -883,6 +893,35 @@ EOF
     nerdctl compose cp c:/file ./back
     run -0 cat "${HOST_TMPDIR}/back"
     assert_output shared
+    nerdctl compose down
+}
+
+@test "nerdctl compose up on two services yields a ComposeProject with both containers" {
+    # nerdctl sets the config-hash label that makes a ComposeProject appear
+    # only from 2.2.0.
+    create_host_tmpdir
+    create_file "${HOST_TMPDIR}/compose.yaml" <<'EOF'
+name: rdd-bats-two
+services:
+  one:
+    image: busybox
+    command: sleep 300
+  two:
+    image: busybox
+    command: sleep 300
+EOF
+    cd "${HOST_TMPDIR}"
+    nerdctl compose up --detach
+
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" \
+        ComposeProject/default.rdd-bats-two --timeout=60s
+    # HasMembers turns Found with the first member, so wait for the second.
+    rdd ctl wait --for=jsonpath='{.status.containers[1].name}' \
+        --namespace="${RDD_NAMESPACE}" ComposeProject/default.rdd-bats-two --timeout=60s
+    run -0 rdd ctl get ComposeProject/default.rdd-bats-two --namespace="${RDD_NAMESPACE}" \
+        -o jsonpath='{.status.containers[*].name}'
+    read -ra members <<<"${output}"
+    assert_equal "${#members[@]}" 2
     nerdctl compose down
 }
 

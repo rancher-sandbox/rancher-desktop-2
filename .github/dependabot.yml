@@ -162,17 +162,9 @@ updates:
     interval: daily
   open-pull-requests-limit: 0
   ignore:
-  - # containerd 2.2 requires runtime-spec 1.3, which turns LinuxPids.Limit
-    # into a pointer. The generator compiles the guest's nerdctl, 2.1.2, and
-    # that does not build against runtime-spec 1.3. Drop this rule once the
-    # guest's nerdctl moves past 2.1.2 (#882).
-    dependency-name: github.com/containerd/containerd/v2
-    versions: [">= 2.2.0"]
   - # CNI plugins 1.10 also pulls in runtime-spec 1.3, through hcsshim and
-    # cgroups. nerdctl 2.1.2 fails to build against it, and so does
-    # containerd 1.7 in the guest agent. Drop this rule once the guest's
-    # nerdctl moves past 2.1.2 (#882) and the guest agent moves to
-    # containerd 2.x.
+    # cgroups. containerd 1.7 in the guest agent fails to build against it.
+    # Drop this rule once the guest agent moves to containerd 2.x.
     dependency-name: github.com/containernetworking/plugins
     versions: [">= 1.10.0"]
 

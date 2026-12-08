@@ -5,15 +5,19 @@
 package controllers
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
+	"os"
+	"path"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	containerdclient "github.com/containerd/containerd/v2/client"
@@ -29,6 +33,8 @@ import (
 
 	containersv1alpha1 "github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/containers/v1alpha1"
 	containersv1alpha1apply "github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/containers/v1alpha1/applyconfiguration/containers/v1alpha1"
+	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/guestexec"
+	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/instance"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/util/api"
 )
 
@@ -162,11 +168,14 @@ func (w *containerdWatcher) applyContainer(nsCtx context.Context, ns string, ctr
 	}
 
 	// containerd knows nothing about published ports; nerdctl records the
-	// mapping it asked CNI for. Containers created through CRI carry no such
-	// label, so pod ports stay empty. An unparsable label clears the mirror's
-	// ports rather than keeping the last good list: the mapping cannot be read
-	// any more, and a stale one would still be served as current.
-	ports, err := containerdPorts(info)
+	// mapping it asked CNI for, in a label or in network-config.json. Containers
+	// created through CRI have neither, so pod ports stay empty. The file takes
+	// an ssh round trip, so it is read in the background and the container is
+	// applied again once it arrives; until then the mirror reports no ports.
+	// An unparsable label clears the mirror's ports rather than keeping the
+	// last good list: the mapping cannot be read any more, and a stale one
+	// would still be served as current.
+	ports, err := w.containerdPorts(mirrorName, ns, info)
 	if err != nil {
 		logf.FromContext(nsCtx).WithName("containerd-watcher").
 			V(1).Info("Clearing ports", "id", info.ID, "error", err)
@@ -280,12 +289,18 @@ func (w *containerdWatcher) recordTaskStart(mirrorName string, at time.Time) {
 	w.starts[mirrorName] = metav1.NewTime(at)
 }
 
-// forgetTaskStart drops a remembered start time, so the map does not grow with
-// every container that has ever run.
-func (w *containerdWatcher) forgetTaskStart(mirrorName string) {
+// forgetContainer drops a remembered start time, cached port mappings and any
+// read in flight, so the maps do not grow with every container that has ever
+// run.
+func (w *containerdWatcher) forgetContainer(mirrorName string) {
 	w.startsMu.Lock()
 	defer w.startsMu.Unlock()
 	delete(w.starts, mirrorName)
+
+	w.portsMu.Lock()
+	defer w.portsMu.Unlock()
+	delete(w.portsCache, mirrorName)
+	delete(w.portsPending, mirrorName)
 }
 
 // startedAt returns the start time to report for a running task. A start this
@@ -314,15 +329,157 @@ func (w *containerdWatcher) startedAt(ctx context.Context, mirrorName string, pi
 	return &existing.Status.StartedAt
 }
 
-// cniPortMapping is the shape nerdctl marshals into the nerdctl/ports label,
-// matching github.com/containerd/go-cni's PortMapping. It is declared here
-// rather than imported so the mirror does not take a dependency on go-cni for
-// four fields; the names are part of nerdctl's on-disk format.
+// cniPortMapping is the shape nerdctl marshals into the nerdctl/ports label and
+// into the portMappings of network-config.json, matching
+// github.com/containerd/go-cni's PortMapping. It is declared here rather than
+// imported so the mirror does not take a dependency on go-cni for four fields;
+// the names are part of nerdctl's on-disk format.
 type cniPortMapping struct {
 	HostPort      int32
 	ContainerPort int32
 	Protocol      string
 	HostIP        string
+}
+
+// limaVMName is the Lima instance that runs containerd.
+const limaVMName = "rd"
+
+// guestReadLimit bounds the network-config.json reads in flight. Each read is
+// an ssh session, and sshd starts refusing sessions and connections past its
+// MaxSessions and MaxStartups defaults of 10. A full sync reads the file of
+// every nerdctl container at once.
+const guestReadLimit = 4
+
+// containerRef names a containerd container.
+type containerRef struct{ ns, id string }
+
+// initPorts sets up the port-mapping cache and the reads that fill it.
+func (w *containerdWatcher) initPorts() {
+	w.portsCache = make(map[string][]cniPortMapping)
+	w.portsPending = make(map[string]bool)
+	w.readSlots = make(chan struct{}, guestReadLimit)
+	w.readGuestFile = readGuestFile
+	w.resyncs = make(chan containerRef)
+	w.resync = w.queueResync
+}
+
+var (
+	limaHomeOnce sync.Once
+	limaHomeErr  error
+)
+
+// readGuestFile reads a file from the guest as root, since nerdctl's state
+// directories are not readable by the Lima user. A missing file reads as
+// empty. The Lima library needs LIMA_HOME, which the app controller does not
+// otherwise use.
+func readGuestFile(ctx context.Context, path string) ([]byte, error) {
+	limaHomeOnce.Do(func() {
+		limaHomeErr = os.Setenv("LIMA_HOME", instance.LimaHome())
+	})
+	if limaHomeErr != nil {
+		return nil, fmt.Errorf("failed to set LIMA_HOME: %w", limaHomeErr)
+	}
+	stdout, _, err := guestexec.Run(ctx, limaVMName,
+		"sudo", "-n", "sh", "-c", `if [ -e "$1" ]; then cat "$1"; fi`, "sh", path)
+	return stdout, err
+}
+
+// containerdPorts returns the container's port mappings without blocking.
+// nerdctl 2.1.2 and earlier record them in the nerdctl/ports label. Later
+// versions write network-config.json in the container's state directory
+// instead. That file is read in the background; until it has been read, the
+// container reports no ports. Containers created through CRI have neither, so
+// pod ports stay empty.
+func (w *containerdWatcher) containerdPorts(mirrorName, ns string, info containers.Container) ([]*containersv1alpha1apply.ContainerPortApplyConfiguration, error) {
+	if info.Labels["nerdctl/ports"] != "" {
+		return containerdPorts(info)
+	}
+	stateDir := info.Labels["nerdctl/state-dir"]
+	if stateDir == "" {
+		return nil, nil
+	}
+
+	w.portsMu.Lock()
+	defer w.portsMu.Unlock()
+	if mappings, ok := w.portsCache[mirrorName]; ok {
+		return portConfigurations(mappings), nil
+	}
+	if !w.portsPending[mirrorName] {
+		w.portsPending[mirrorName] = true
+		go w.loadPorts(mirrorName, ns, info.ID, stateDir)
+	}
+	return nil, nil
+}
+
+// loadPorts reads network-config.json, caches the mappings and applies the
+// container again. A failed read is logged and not cached, so the next event
+// for the container tries again. A read that finishes after the container was
+// deleted is dropped.
+func (w *containerdWatcher) loadPorts(mirrorName, ns, id, stateDir string) {
+	log := logf.FromContext(w.ctx).WithName("containerd-watcher")
+	var mappings []cniPortMapping
+	var err error
+	select {
+	case w.readSlots <- struct{}{}:
+		mappings, err = w.readNetworkConfig(path.Join(stateDir, "network-config.json"))
+		<-w.readSlots
+	case <-w.ctx.Done():
+		err = w.ctx.Err()
+	}
+
+	w.portsMu.Lock()
+	current := w.portsPending[mirrorName]
+	delete(w.portsPending, mirrorName)
+	if err == nil && current {
+		w.portsCache[mirrorName] = mappings
+	}
+	w.portsMu.Unlock()
+
+	if !current {
+		return
+	}
+	if err != nil {
+		if w.ctx.Err() == nil {
+			log.V(1).Info("Could not read the port mappings", "id", id, "error", err)
+		}
+		return
+	}
+	if len(mappings) == 0 {
+		return
+	}
+	if err := w.resync(w.ctx, ns, id); err != nil && w.ctx.Err() == nil {
+		log.Error(err, "Failed to apply the port mappings", "namespace", ns, "id", id)
+	}
+}
+
+// queueResync hands a container to run, which applies it again. A stopped
+// watcher has nothing left to apply.
+func (w *containerdWatcher) queueResync(ctx context.Context, ns, id string) error {
+	select {
+	case w.resyncs <- containerRef{ns: ns, id: id}:
+	case <-w.done:
+	case <-ctx.Done():
+	}
+	return nil
+}
+
+// readNetworkConfig parses the port mappings in a nerdctl network-config.json.
+// An empty file, which includes a missing one, has none.
+func (w *containerdWatcher) readNetworkConfig(file string) ([]cniPortMapping, error) {
+	data, err := w.readGuestFile(w.ctx, file)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read network-config.json: %w", err)
+	}
+	if len(bytes.TrimSpace(data)) == 0 {
+		return nil, nil
+	}
+	var config struct {
+		PortMappings []cniPortMapping `json:"portMappings"`
+	}
+	if err := json.Unmarshal(data, &config); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal network-config.json: %w", err)
+	}
+	return config.PortMappings, nil
 }
 
 // containerdPorts builds the port mirrors from nerdctl's label. Entries are
@@ -339,6 +496,12 @@ func containerdPorts(info containers.Container) ([]*containersv1alpha1apply.Cont
 		return nil, fmt.Errorf("failed to unmarshal nerdctl/ports: %w", err)
 	}
 
+	return portConfigurations(mappings), nil
+}
+
+// portConfigurations groups mappings into port mirrors, copying them first so
+// the cached slice keeps its order.
+func portConfigurations(mappings []cniPortMapping) []*containersv1alpha1apply.ContainerPortApplyConfiguration {
 	byName := make(map[string][]cniPortMapping, len(mappings))
 	for _, m := range mappings {
 		name := fmt.Sprintf("%d/%s", m.ContainerPort, m.Protocol)
@@ -364,5 +527,5 @@ func containerdPorts(info containers.Container) ([]*containersv1alpha1apply.Cont
 			WithName(name).
 			WithBindings(bindings...))
 	}
-	return ports, nil
+	return ports
 }

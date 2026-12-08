@@ -5,11 +5,13 @@
 
 // Package guestexec runs commands inside a Lima VM over ssh.
 //
-// The caller must have set LIMA_HOME: the CLI sets it itself, and the lima
-// controller sets it in-process at startup.
+// The caller must have set LIMA_HOME: the CLI sets it itself, the lima
+// controller sets it in-process at startup, and the engine controller sets it
+// before its first read.
 package guestexec
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -17,7 +19,9 @@ import (
 	"os/exec"
 	"runtime"
 	"strconv"
+	"strings"
 
+	"al.essio.dev/pkg/shellescape"
 	"github.com/coreos/go-semver/semver"
 	"github.com/lima-vm/lima/v2/pkg/limatype"
 	"github.com/lima-vm/lima/v2/pkg/sshutil"
@@ -110,4 +114,27 @@ func Command(ctx context.Context, inst *limatype.Instance, script string, opts O
 	}...)
 
 	return exec.CommandContext(ctx, sshExe.Exe, sshArgs...), nil
+}
+
+// Run runs argv in the named instance without a terminal and returns its
+// stdout and stderr. A non-zero exit status is an error that carries stderr.
+func Run(ctx context.Context, instanceName string, argv ...string) (stdout, stderr []byte, err error) {
+	inst, err := Inspect(ctx, instanceName)
+	if err != nil {
+		return nil, nil, err
+	}
+	quoted := make([]string, len(argv))
+	for i, arg := range argv {
+		quoted[i] = shellescape.Quote(arg)
+	}
+	cmd, err := Command(ctx, inst, strings.Join(quoted, " "), Options{})
+	if err != nil {
+		return nil, nil, err
+	}
+	var outBuf, errBuf bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &outBuf, &errBuf
+	if err := cmd.Run(); err != nil {
+		return outBuf.Bytes(), errBuf.Bytes(), fmt.Errorf("%s failed: %w: %s", argv[0], err, bytes.TrimSpace(errBuf.Bytes()))
+	}
+	return outBuf.Bytes(), errBuf.Bytes(), nil
 }
