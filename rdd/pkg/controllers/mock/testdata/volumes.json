@@ -6,7 +6,43 @@
         "Mountpoint": "/var/lib/docker/volumes/data/_data",
         "Name": "data",
         "Options": null,
-        "Scope": "local"
+        "Scope": "local",
+        "Files": [
+          {
+            "name": "README.md",
+            "permissions": "-rw-r--r--",
+            "owner": "root",
+            "group": "root",
+            "size": 1832,
+            "modified": "1000-12-31T00:00:00-23:00"
+          },
+          {
+            "name": "app.db",
+            "permissions": "-rw-------",
+            "owner": "bob",
+            "group": "bob",
+            "size": 4096000,
+            "modified": "2025-12-20T08:12:44-08:00"
+          },
+          {
+            "name": "config",
+            "permissions": "drwxr-xr-x",
+            "owner": "root",
+            "group": "root",
+            "modified": "2025-12-19T17:34:50-08:00",
+            "isDirectory": true,
+            "children": [
+              {
+                "name": "settings.yaml",
+                "permissions": "-rw-r--r--",
+                "owner": "root",
+                "group": "root",
+                "size": 512,
+                "modified": "2025-12-19T17:34:55-08:00"
+              }
+            ]
+          }
+        ]
     },
     {
         "CreatedAt": "2025-12-20T09:12:05-08:00",
