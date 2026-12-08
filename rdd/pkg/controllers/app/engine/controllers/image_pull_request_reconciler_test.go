@@ -34,6 +34,9 @@ type testEngine struct {
 	pullImageHook func(ctx context.Context, repoTag string, onProgress func(int64, int64, int64, string), onComplete func(error))
 	pullCalled    bool
 	pullRepoTag   string
+
+	listVolumeFilesEntries []volumeFileEntry
+	listVolumeFilesErr     error
 }
 
 func (*testEngine) alive() bool { return true }
@@ -73,6 +76,10 @@ func (*testEngine) deleteContainer(_ context.Context, _ *containersv1alpha1.Cont
 func (*testEngine) deleteImage(_ context.Context, _ *containersv1alpha1.Image) error { return nil }
 
 func (*testEngine) deleteVolume(_ context.Context, _ *containersv1alpha1.Volume) error { return nil }
+
+func (e *testEngine) listVolumeFiles(context.Context, *containersv1alpha1.VolumeStatus, string) ([]volumeFileEntry, error) {
+	return e.listVolumeFilesEntries, e.listVolumeFilesErr
+}
 
 func newEngineImagePullReconcilerTestClient(t *testing.T, objs ...client.Object) client.Client {
 	t.Helper()

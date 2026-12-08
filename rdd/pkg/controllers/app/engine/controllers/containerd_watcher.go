@@ -322,6 +322,12 @@ func (w *containerdWatcher) deleteVolume(_ context.Context, _ *containersv1alpha
 	return nil
 }
 
+// listVolumeFiles is not wired for containerd, because it has no native
+// volume concept.
+func (w *containerdWatcher) listVolumeFiles(context.Context, *containersv1alpha1.VolumeStatus, string) ([]volumeFileEntry, error) {
+	return nil, errVolumeFilesNotSupported
+}
+
 // fullSync lists namespaces, containers, and images from containerd and
 // creates corresponding mirror resources, pruning stale ones. containerd has
 // no volumes.
