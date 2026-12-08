@@ -125,7 +125,7 @@
     "eslint": "10.16.0",
     "eslint-plugin-vue": "10.13.0",
     "floating-vue": "5.4.0",
-    "globals": "17.14.0",
+    "globals": "17.15.0",
     "jest": "30.5.2",
     "jquery": "4.1.0",
     "js-yaml-loader": "1.2.2",
