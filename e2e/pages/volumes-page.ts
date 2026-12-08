@@ -117,3 +117,29 @@ export class VolumesPage {
     await this.clickBulkDelete();
   }
 }
+
+export class VolumeFilesPage {
+  readonly page:       Page;
+  readonly table:      Locator;
+  readonly rows:       Locator;
+  readonly breadcrumb: Locator;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.table = page.locator('.files-table');
+    this.rows = this.table.locator('tr.main-row[data-node-id]');
+    this.breadcrumb = page.locator('.path-breadcrumb');
+  }
+
+  getFileRow(name: string) {
+    return this.rows.filter({ has: this.page.locator('.file-name', { hasText: name }) });
+  }
+
+  async openDirectory(name: string) {
+    await this.getFileRow(name).locator('.file-name.is-directory').click();
+  }
+
+  async navigateToRoot() {
+    await this.breadcrumb.locator('.breadcrumb-item[data-breadcrumb-path=""]').click();
+  }
+}
