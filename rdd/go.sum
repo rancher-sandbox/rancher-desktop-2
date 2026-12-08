@@ -551,8 +551,8 @@ github.com/json-iterator/go v1.1.12 h1:PV8peI4a0ysnczrg+LtxykD8LfKY9ML6u2jnxaEnr
 github.com/json-iterator/go v1.1.12/go.mod h1:e30LSqwooZae/UwlEbR2852Gd8hjQvJoHmT4TnhNGBo=
 github.com/julz/importas v0.2.0 h1:y+MJN/UdL63QbFJHws9BVC5RpA2iq0kpjrFajTGivjQ=
 github.com/julz/importas v0.2.0/go.mod h1:pThlt589EnCYtMnmhmRYY/qn9lCf/frPOK+WMx3xiJY=
-github.com/k3s-io/kine v0.17.7 h1:LeyougkVjBylIGfmWhNZFYU0EPdGF9uzM5bURsjhG8s=
-github.com/k3s-io/kine v0.17.7/go.mod h1:rVHQOxQfqkbX7knwAv0sLCmJSi9bJPq6smwgMp61ZdE=
+github.com/k3s-io/kine v0.17.8 h1:7dV0mopH9Gc/8HOJAkM577lBNS8GWv6h2oFu9EYlkQY=
+github.com/k3s-io/kine v0.17.8/go.mod h1:rVHQOxQfqkbX7knwAv0sLCmJSi9bJPq6smwgMp61ZdE=
 github.com/karamaru-alpha/copyloopvar v1.2.2 h1:yfNQvP9YaGQR7VaWLYcfZUlRP2eo2vhExWKxD/fP6q0=
 github.com/karamaru-alpha/copyloopvar v1.2.2/go.mod h1:oY4rGZqZ879JkJMtX3RRkcXRkmUvH0x35ykgaKgsgJY=
 github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51 h1:Z9n2FFNUXsshfwJMBgNA0RU6/i7WVaAegv3PtuIHPMs=
