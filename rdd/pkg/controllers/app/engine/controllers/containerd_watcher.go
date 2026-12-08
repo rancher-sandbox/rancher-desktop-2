@@ -301,25 +301,31 @@ func (w *containerdWatcher) handleEvent(ctx context.Context, e *events.Envelope)
 
 // hasTTY is not wired for containerd. nerdctl owns the container log files
 // inside the VM, and containerd itself exposes no log API.
-func (w *containerdWatcher) hasTTY(_ context.Context, _ *containersv1alpha1.Container) (bool, error) {
+func (w *containerdWatcher) hasTTY(context.Context, *containersv1alpha1.Container) (bool, error) {
 	return false, errLogsNotSupported
 }
 
 // getLogs is not wired for containerd. nerdctl owns the container log files
 // inside the VM, and containerd itself exposes no log API.
-func (w *containerdWatcher) getLogs(_ context.Context, _ *containersv1alpha1.Container, _ ...engineLogOptions) (io.ReadCloser, error) {
+func (w *containerdWatcher) getLogs(context.Context, *containersv1alpha1.Container, ...engineLogOptions) (io.ReadCloser, error) {
 	return nil, errLogsNotSupported
 }
 
 // pullImage is not wired for containerd; an ImagePullRequest fails with this
 // error.
-func (w *containerdWatcher) pullImage(_ context.Context, _ string, _ func(start, current, total int64, units string), _ func(error)) error {
+func (w *containerdWatcher) pullImage(context.Context, string, func(start, current, total int64, units string), func(error)) error {
 	return errors.New("image pulls are not supported with the containerd engine")
 }
 
 // deleteVolume returns nil, because containerd has no native volume concept.
-func (w *containerdWatcher) deleteVolume(_ context.Context, _ *containersv1alpha1.Volume) error {
+func (w *containerdWatcher) deleteVolume(context.Context, *containersv1alpha1.Volume) error {
 	return nil
+}
+
+// listVolumeFiles is not wired for containerd, because it has no native
+// volume concept.
+func (w *containerdWatcher) listVolumeFiles(context.Context, *containersv1alpha1.VolumeStatus, string) ([]volumeFileEntry, error) {
+	return nil, errVolumeFilesNotSupported
 }
 
 // fullSync lists namespaces, containers, and images from containerd and
