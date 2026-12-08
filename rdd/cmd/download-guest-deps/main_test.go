@@ -26,7 +26,7 @@ func TestBuildSelectorPicksTheImageFormatOfTheBackend(t *testing.T) {
 
 	for goos, want := range map[string]string{
 		"windows": "distro.tar.xz", // WSL2 imports a rootfs tarball
-		"darwin":  "distro.raw.xz", // Lima's vz and qemu drivers boot a raw image
+		"darwin":  "distro.raw.xz", // Lima's vz, qemu, and krunkit drivers boot a raw image
 		"linux":   "distro.raw.xz",
 	} {
 		t.Run(goos, func(t *testing.T) {
