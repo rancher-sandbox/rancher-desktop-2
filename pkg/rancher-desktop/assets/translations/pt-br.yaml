@@ -1615,8 +1615,6 @@ volumes:
   files:
     # @source Available
     available: Disponível
-    # @source Error checking volume status
-    checkError: Erro ao verificar o status do volume
     # @source Invalid volume name "{name}"
     invalidVolumeName: Nome de volume inválido "{name}"
     # @source Error listing files: {error}

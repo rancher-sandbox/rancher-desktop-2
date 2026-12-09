@@ -101,8 +101,6 @@ import BadgeState from '@pkg/components/BadgeState.vue';
 import Banner from '@pkg/components/Banner.vue';
 import LoadingIndicator from '@pkg/components/LoadingIndicator.vue';
 import SortableTable from '@pkg/components/SortableTable';
-import { ContainerEngine } from '@pkg/config/settings';
-import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import Latch from '@pkg/utils/latch';
 
 interface fileEntry {
@@ -131,10 +129,9 @@ const t = (key: string, args?: Record<string, unknown>) => store.getters['i18n/t
 
 const queryPath = route.query.path || route.query.initialPath;
 
-const ddClient = ref<typeof window.ddClient | null>(null);
+const ddClient = ref<typeof window.ddClient | null>(window.ddClient ?? null);
 const isLoading = ref(true);
 const error = ref<errorMessage | null>(null);
-const volumeExists = ref(false);
 const currentPath = ref(Array.isArray(queryPath) ? queryPath.join('/') : queryPath || '/');
 const files = ref<fileEntry[]>([]);
 let refreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -165,7 +162,8 @@ const headers = computed(() => [
     width: 120,
   },
 ]);
-const settings = computed(() => store.state.preferences.initialPreferences);
+const volumes = computed(() => store.state['container-engine'].volumes);
+const currentNamespace = computed(() => store.getters['container-engine/currentNamespace']);
 const errorText = computed(() => error.value ? t(error.value.key, error.value.args) : '');
 const volumeName = computed(() => {
   return Array.isArray(route.params.name) ? route.params.name.join('.') : route.params.name || '';
@@ -175,33 +173,14 @@ const isValidVolumeName = computed(() => {
 
   return !!name && /^[a-zA-Z0-9._-]+$/.test(name);
 });
-const selectedNamespace = computed<string | undefined>(() => {
-  if (settings.value.containerEngine.name === ContainerEngine.CONTAINERD) {
-    return settings.value.containers.namespace;
-  }
-  return undefined;
+const volumeExists = computed(() => {
+  return (volumes.value ?? []).some(volume => volume.status?.name === volumeName.value);
 });
 const pathSegments = computed(() => {
   return currentPath.value
     .split('/')
     .filter(segment => segment !== '');
 });
-
-async function checkVolumeExists() {
-  try {
-    const volumes = await ddClient.value?.docker.rdListVolumes({ namespace: selectedNamespace.value });
-
-    volumeExists.value = volumes?.some(v => v.Name === volumeName.value) || false;
-
-    if (!volumeExists.value) {
-      error.value = { key: 'volumes.files.volumeNotFound', args: { name: volumeName.value } };
-    }
-  } catch (ex) {
-    console.error('Error checking volume:', ex);
-    volumeExists.value = false;
-    error.value = { key: 'volumes.files.checkError' };
-  }
-}
 
 function parseLsOutput(output: string): fileEntry[] {
   const lines = output.trim().split('\n').filter(line => line.trim());
@@ -268,7 +247,7 @@ async function listFiles() {
       lsCommand.slice(1),
       {
         cwd:       '/',
-        namespace: selectedNamespace.value,
+        namespace: currentNamespace.value,
         stream:    {
           onOutput(data: { stdout?: string, stderr?: string }) {
             stdout += data.stdout ?? '';
@@ -318,20 +297,6 @@ async function listFiles() {
   }
 }
 
-async function initializeFileBrowser() {
-  if (window.ddClient && settings.value) {
-    ddClient.value = window.ddClient;
-    await checkVolumeExists();
-    if (volumeExists.value) {
-      await listFiles();
-    }
-  }
-}
-
-async function onSettingsRead() {
-  await initializeFileBrowser();
-}
-
 function navigateToPath(path: string) {
   if (currentPath.value === path) {
     return;
@@ -375,6 +340,23 @@ function formatDate(date: Date) {
   return date.toLocaleString();
 }
 
+watch(volumeExists, (exists) => {
+  if (!isValidVolumeName.value) {
+    return;
+  }
+  if (!exists) {
+    isLoading.value = false;
+    error.value = { key: 'volumes.files.volumeNotFound', args: { name: volumeName.value } };
+    return;
+  }
+  error.value = null;
+  if (ddClient.value) {
+    listFiles();
+  } else {
+    isLoading.value = false;
+  }
+}, { immediate: true });
+
 watch(() => route.query.path, async(newPath) => {
   const path = newPath || '/';
 
@@ -402,8 +384,9 @@ onMounted(() => {
     description: volumeName.value,
   });
 
-  ipcRenderer.on('settings-read', onSettingsRead);
-  ipcRenderer.send('settings-read');
+  store.dispatch('container-engine/watchResources', ['volumes']).catch((ex: Error) => {
+    console.error('Error watching volumes:', ex);
+  });
 
   refreshInterval = setInterval(() => {
     if (!isLoading.value && volumeExists.value) {
@@ -413,7 +396,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  ipcRenderer.removeListener('settings-read', onSettingsRead);
+  store.dispatch('container-engine/unwatchResources', ['volumes']);
   if (refreshInterval) {
     clearInterval(refreshInterval);
   }

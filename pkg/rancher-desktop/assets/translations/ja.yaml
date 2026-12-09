@@ -1593,8 +1593,6 @@ volumes:
   files:
     # @source Available
     available: 利用可能
-    # @source Error checking volume status
-    checkError: ボリューム状態の確認中にエラーが発生しました
     # @source Invalid volume name "{name}"
     invalidVolumeName: 無効なボリューム名「{name}」
     # @source Error listing files: {error}

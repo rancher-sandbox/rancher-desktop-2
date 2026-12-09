@@ -1573,8 +1573,6 @@ volumes:
   files:
     # @source Available
     available: 사용 가능
-    # @source Error checking volume status
-    checkError: 볼륨 상태 확인 오류
     # @source Invalid volume name "{name}"
     invalidVolumeName: 유효하지 않은 볼륨 이름 "{name}"
     # @source Error listing files: {error}

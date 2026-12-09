@@ -206,7 +206,6 @@ volumes:
     loading: Loading volume files...
     volumeNotFound: Volume "{name}" not found
     invalidVolumeName: Invalid volume name "{name}"
-    checkError: Error checking volume status
     listError: 'Error listing files: {error}'
     noFiles: This volume is empty
     table:
