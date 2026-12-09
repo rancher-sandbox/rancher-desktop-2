@@ -13096,9 +13096,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"octokit@npm:5.0.5":
-  version: 5.0.5
-  resolution: "octokit@npm:5.0.5"
+"octokit@npm:5.0.6":
+  version: 5.0.6
+  resolution: "octokit@npm:5.0.6"
   dependencies:
     "@octokit/app": "npm:^16.1.2"
     "@octokit/core": "npm:^7.0.6"
@@ -13111,7 +13111,7 @@ __metadata:
     "@octokit/request-error": "npm:^7.0.2"
     "@octokit/types": "npm:^16.0.0"
     "@octokit/webhooks": "npm:^14.0.0"
-  checksum: 10c0/34dd8222468c6b34afb34157588628075f8cc2e9005c060daa9d045ad9cec141bf79b59793c20404bee7e35739f238e77b11e924760b95ac101dd1bdeb2bb0e1
+  checksum: 10c0/1d1a26655d6ca305be51d0af2166fcde98fae26827b3517aba35a79a6200b718f921a968f9faf1e53a1dc1dc64e4bfc92d23b67dc07fd3c24e0025ab22d41e67
   languageName: node
   linkType: hard
 
@@ -14530,7 +14530,7 @@ __metadata:
     node-addon-api: "npm:8"
     node-forge: "npm:1.4.4"
     node-loader: "npm:^2.1.0"
-    octokit: "npm:5.0.5"
+    octokit: "npm:5.0.6"
     plist: "npm:5.1.2"
     proxy-agent: "npm:^8.0.3"
     ps-tree: "npm:1.2.0"
