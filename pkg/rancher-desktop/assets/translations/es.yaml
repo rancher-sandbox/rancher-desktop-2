@@ -1599,8 +1599,6 @@ volumes:
   files:
     # @source Available
     available: Disponible
-    # @source Error checking volume status
-    checkError: Error al comprobar el estado del volumen
     # @source Invalid volume name "{name}"
     invalidVolumeName: 'Nombre de volumen no válido: "{name}"'
     # @source Error listing files: {error}

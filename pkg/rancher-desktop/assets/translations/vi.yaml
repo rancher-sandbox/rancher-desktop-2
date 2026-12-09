@@ -1572,8 +1572,6 @@ volumes:
   files:
     # @source Available
     available: Khả dụng
-    # @source Error checking volume status
-    checkError: Lỗi khi kiểm tra trạng thái volume
     # @source Invalid volume name "{name}"
     invalidVolumeName: Tên volume "{name}" không hợp lệ
     # @source Error listing files: {error}
