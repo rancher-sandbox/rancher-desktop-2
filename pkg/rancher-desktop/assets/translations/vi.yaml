@@ -1572,6 +1572,11 @@ volumes:
   files:
     # @source Available
     available: Khả dụng
+    error:
+      # @source Volume "{name}" is not mounted; contents are only visible when a container uses it.
+      NOT_MOUNTED: Volume "{name}" chưa được gắn; nội dung chỉ hiển thị khi có container đang dùng nó.
+      # @source Volume "{name}" uses an unsupported driver "{driver}".
+      UNSUPPORTED_DRIVER: Volume "{name}" dùng trình điều khiển không được hỗ trợ "{driver}".
     # @source Invalid volume name "{name}"
     invalidVolumeName: Tên volume "{name}" không hợp lệ
     # @source Error listing files: {error}

@@ -1677,6 +1677,11 @@ volumes:
   files:
     # @source Available
     available: Verfügbar
+    error:
+      # @source Volume "{name}" is not mounted; contents are only visible when a container uses it.
+      NOT_MOUNTED: Das Volume "{name}" ist nicht eingehängt; der Inhalt ist nur sichtbar, solange ein Container es verwendet.
+      # @source Volume "{name}" uses an unsupported driver "{driver}".
+      UNSUPPORTED_DRIVER: Das Volume "{name}" verwendet den nicht unterstützten Treiber "{driver}".
     # @source Invalid volume name "{name}"
     invalidVolumeName: Ungültiger Volume-Name "{name}"
     # @source Error listing files: {error}

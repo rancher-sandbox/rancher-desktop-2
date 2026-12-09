@@ -207,6 +207,11 @@ volumes:
     volumeNotFound: Volume "{name}" not found
     invalidVolumeName: Invalid volume name "{name}"
     listError: 'Error listing files: {error}'
+    error:
+      UNSUPPORTED_DRIVER: Volume "{name}" uses an unsupported driver "{driver}".
+      NOT_MOUNTED: >-
+        Volume "{name}" is not mounted; contents are only visible when a
+        container uses it.
     noFiles: This volume is empty
     table:
       header:
