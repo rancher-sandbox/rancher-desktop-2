@@ -129,7 +129,6 @@ const (
 	PathManagementReasonFailed = "Failed"
 
 	// PathManagementReasonMalformed means a startup file was hand-edited into a
-	// PathManagementReasonMalformed means a startup file was hand-edited into a
 	// state we can't parse (an unbalanced marker: a start with no matching end, an
 	// end with no open start, or a start nested inside another), so the
 	// block can't be removed, or docker/cli can't parse ~/.docker/config.json, so

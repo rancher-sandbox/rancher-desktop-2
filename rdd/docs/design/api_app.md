@@ -105,7 +105,7 @@ status:
   (`~/.rd<suffix>/bin`) is added to the user's `PATH`. The path-management controller edits the
   user's shell startup files on Unix (`.bash_profile`/`.bash_login`/`.profile`, `.bashrc`,
   `.zshrc`, `.cshrc`/`.tcshrc`, and fish's `config.fish`) and the user `Environment` in the
-  registry on Windows. Valide values:
+  registry on Windows. Valid values:
   - `front`: prepend, so the bin directory takes precedence (`bin:$PATH`).
   - `back`: append, so existing `PATH` entries win (`$PATH:bin`).
   - `manual`: do not manage `PATH`; remove any lines a previous `front`/`back` added.  This is the
