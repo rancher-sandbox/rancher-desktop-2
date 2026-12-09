@@ -91,17 +91,17 @@
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import { ExecProcess } from '@docker/extension-api-client-types/dist/v1';
-import { defineComponent } from 'vue';
-import { mapGetters } from 'vuex';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 import BadgeState from '@pkg/components/BadgeState.vue';
 import Banner from '@pkg/components/Banner.vue';
 import LoadingIndicator from '@pkg/components/LoadingIndicator.vue';
 import SortableTable from '@pkg/components/SortableTable';
 import { ContainerEngine } from '@pkg/config/settings';
-import { mapTypedState } from '@pkg/entry/store';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import Latch from '@pkg/utils/latch';
 
@@ -122,300 +122,302 @@ interface errorMessage {
   args?: Record<string, string>;
 }
 
-export default defineComponent({
-  name:       'VolumeFiles',
-  components: {
-    BadgeState,
-    Banner,
-    LoadingIndicator,
-    SortableTable,
-  },
-  data() {
-    const queryPath = this.$route.query.path || this.$route.query.initialPath;
+defineOptions({ name: 'VolumeFiles' });
 
-    return {
-      ddClient:        null as typeof window.ddClient | null,
-      isLoading:       true,
-      error:           null as errorMessage | null,
-      volumeExists:    false,
-      currentPath:     Array.isArray(queryPath) ? queryPath.join('/') : queryPath || '/',
-      files:           [] as fileEntry[],
-      refreshInterval: null as ReturnType<typeof setInterval> | null,
-      process:         undefined as ExecProcess | undefined,
-    };
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
+const t = (key: string, args?: Record<string, unknown>) => store.getters['i18n/t'](key, args);
+
+const queryPath = route.query.path || route.query.initialPath;
+
+const ddClient = ref<typeof window.ddClient | null>(null);
+const isLoading = ref(true);
+const error = ref<errorMessage | null>(null);
+const volumeExists = ref(false);
+const currentPath = ref(Array.isArray(queryPath) ? queryPath.join('/') : queryPath || '/');
+const files = ref<fileEntry[]>([]);
+let refreshInterval: ReturnType<typeof setInterval> | null = null;
+let process: ExecProcess | undefined;
+
+const headers = computed(() => [
+  {
+    name:  'name',
+    label: t('volumes.files.table.header.name'),
+    sort:  ['name'],
   },
-  computed: {
-    headers() {
-      return [
-        {
-          name:  'name',
-          label: this.t('volumes.files.table.header.name'),
-          sort:  ['name'],
-        },
-        {
-          name:  'size',
-          label: this.t('volumes.files.table.header.size'),
-          sort:  ['size', 'name'],
-          width: 100,
-        },
-        {
-          name:  'modified',
-          label: this.t('volumes.files.table.header.modified'),
-          sort:  ['modified', 'name'],
-          width: 180,
-        },
-        {
-          name:  'permissions',
-          label: this.t('volumes.files.table.header.permissions'),
-          sort:  ['permissions', 'name'],
-          width: 120,
-        },
-      ];
-    },
-    ...mapTypedState('preferences', { settings: 'initialPreferences' }),
-    errorText(): string {
-      return this.error ? this.t(this.error.key, this.error.args) : '';
-    },
-    volumeName(): string {
-      return Array.isArray(this.$route.params.name) ? this.$route.params.name.join('.') : this.$route.params.name || '';
-    },
-    isValidVolumeName(): boolean {
-      const name = this.volumeName;
-      return !!name && /^[a-zA-Z0-9._-]+$/.test(name);
-    },
-    selectedNamespace(): string | undefined {
-      if (this.settings.containerEngine.name === ContainerEngine.CONTAINERD) {
-        return this.settings.containers.namespace;
-      }
-      return undefined;
-    },
-    pathSegments() {
-      return this.currentPath
-        .split('/')
-        .filter(segment => segment !== '');
-    },
+  {
+    name:  'size',
+    label: t('volumes.files.table.header.size'),
+    sort:  ['size', 'name'],
+    width: 100,
   },
-  watch: {
-    '$route.query.path': {
-      async handler(newPath) {
-        const path = newPath || '/';
-        if (this.currentPath !== path) {
-          this.currentPath = path;
-          if (this.ddClient && this.volumeExists) {
-            this.isLoading = true;
-            try {
-              await this.listFiles();
-            } catch (error) {
-              console.error('Error in path watcher:', error);
-            }
-          }
-        }
-      },
-      immediate: false,
-    },
+  {
+    name:  'modified',
+    label: t('volumes.files.table.header.modified'),
+    sort:  ['modified', 'name'],
+    width: 180,
   },
-  mounted() {
-    if (!this.isValidVolumeName) {
-      this.error = { key: 'volumes.files.invalidVolumeName', args: { name: this.volumeName } };
-      return;
+  {
+    name:  'permissions',
+    label: t('volumes.files.table.header.permissions'),
+    sort:  ['permissions', 'name'],
+    width: 120,
+  },
+]);
+const settings = computed(() => store.state.preferences.initialPreferences);
+const errorText = computed(() => error.value ? t(error.value.key, error.value.args) : '');
+const volumeName = computed(() => {
+  return Array.isArray(route.params.name) ? route.params.name.join('.') : route.params.name || '';
+});
+const isValidVolumeName = computed(() => {
+  const name = volumeName.value;
+
+  return !!name && /^[a-zA-Z0-9._-]+$/.test(name);
+});
+const selectedNamespace = computed<string | undefined>(() => {
+  if (settings.value.containerEngine.name === ContainerEngine.CONTAINERD) {
+    return settings.value.containers.namespace;
+  }
+  return undefined;
+});
+const pathSegments = computed(() => {
+  return currentPath.value
+    .split('/')
+    .filter(segment => segment !== '');
+});
+
+async function checkVolumeExists() {
+  try {
+    const volumes = await ddClient.value?.docker.rdListVolumes({ namespace: selectedNamespace.value });
+
+    volumeExists.value = volumes?.some(v => v.Name === volumeName.value) || false;
+
+    if (!volumeExists.value) {
+      error.value = { key: 'volumes.files.volumeNotFound', args: { name: volumeName.value } };
     }
+  } catch (ex) {
+    console.error('Error checking volume:', ex);
+    volumeExists.value = false;
+    error.value = { key: 'volumes.files.checkError' };
+  }
+}
 
-    this.$store.dispatch('page/setHeader', {
-      titleKey:    'volumes.files.title',
-      description: this.volumeName,
-    });
+function parseLsOutput(output: string): fileEntry[] {
+  const lines = output.trim().split('\n').filter(line => line.trim());
+  const result = [];
 
-    ipcRenderer.on('settings-read', this.onSettingsRead);
-    ipcRenderer.send('settings-read');
-
-    this.refreshInterval = setInterval(() => {
-      if (!this.isLoading && this.volumeExists) {
-        this.listFiles();
-      }
-    }, 30000);
-  },
-  beforeUnmount() {
-    ipcRenderer.removeListener('settings-read', this.onSettingsRead);
-    if (this.refreshInterval) {
-      clearInterval(this.refreshInterval);
+  for (const line of lines) {
+    // Skip the "total" line
+    if (line.startsWith('total ')) {
+      continue;
     }
-    this.process?.close();
-  },
-  methods: {
-    async onSettingsRead() {
-      await this.initializeFileBrowser();
-    },
-    async initializeFileBrowser() {
-      if (window.ddClient && this.settings) {
-        this.ddClient = window.ddClient;
-        await this.checkVolumeExists();
-        if (this.volumeExists) {
-          await this.listFiles();
-        }
-      }
-    },
-    async checkVolumeExists() {
-      try {
-        const volumes = await this.ddClient?.docker.rdListVolumes({ namespace: this.selectedNamespace });
-        this.volumeExists = volumes?.some(v => v.Name === this.volumeName) || false;
+    const match = /^(?<permissions>[drwxst-]+)\s+(?<links>\d+)\s+(?<owner>\S+)\s+(?<group>\S+)\s+(?<size>\d+)\s+(?<date>\d{4}-\d{2}-\d{2})\s+(?<time>\d{2}:\d{2}:\d{2})\s+(?<timezone>[+-]\d{4})\s+(?<name>.+)$/.exec(line);
 
-        if (!this.volumeExists) {
-          this.error = { key: 'volumes.files.volumeNotFound', args: { name: this.volumeName } };
-        }
-      } catch (error) {
-        console.error('Error checking volume:', error);
-        this.volumeExists = false;
-        this.error = { key: 'volumes.files.checkError' };
-      }
-    },
-    async listFiles() {
-      try {
-        this.error = null;
-        if (!this.ddClient) {
-          throw new Error('Client not configured');
-        }
+    if (match?.groups) {
+      const { permissions, owner, group, size, date, time, name } = match.groups;
 
-        const containerPath = `/volume${ this.currentPath }`;
-        const lsCommand = [
-          'run', '--rm', '--quiet',
-          '-v', `${ this.volumeName }:/volume:ro`,
-          'busybox',
-          'ls', '-la', '--full-time', '--group-directories-first',
-          containerPath,
-        ];
-
-        let stdout = ''; let stderr = '';
-        const latch = Latch();
-        this.process = this.ddClient.docker.cli.exec(
-          lsCommand[0],
-          lsCommand.slice(1),
-          {
-            cwd:       '/',
-            namespace: this.selectedNamespace,
-            stream:    {
-              onOutput(data: { stdout?: string, stderr?: string }) {
-                stdout += data.stdout ?? '';
-                stderr += data.stderr ?? '';
-              },
-              onClose(exitCode: number) {
-                if (exitCode) {
-                  latch.reject(exitCode);
-                } else {
-                  latch.resolve();
-                }
-              },
-              onError(error: any) {
-                latch.reject(error);
-              },
-            },
-          },
-        );
-
-        try {
-          await latch;
-          if (stderr && !stderr.includes('level=warning')) {
-            throw new Error(stderr);
-          }
-
-          this.files = this.parseLsOutput(stdout);
-          this.isLoading = false;
-        } finally {
-          try {
-            this.process?.close();
-          } catch (ex) {
-            console.debug(`Failed to stop volume list process:`, ex);
-          }
-        }
-      } catch (error: any) {
-        const errorSources = [
-          error?.message,
-          error?.stderr,
-          error?.error,
-          typeof error === 'string' ? error : null,
-          'Failed to list files',
-        ];
-
-        console.error('Error listing files:', error);
-        this.error = { key: 'volumes.files.listError', args: { error: errorSources.find(msg => msg) } };
-        this.isLoading = false;
-      }
-    },
-    parseLsOutput(output: string): fileEntry[] {
-      const lines = output.trim().split('\n').filter(line => line.trim());
-      const files = [];
-
-      for (const line of lines) {
-        // Skip the "total" line
-        if (line.startsWith('total ')) {
-          continue;
-        }
-        const match = /^(?<permissions>[drwxst-]+)\s+(?<links>\d+)\s+(?<owner>\S+)\s+(?<group>\S+)\s+(?<size>\d+)\s+(?<date>\d{4}-\d{2}-\d{2})\s+(?<time>\d{2}:\d{2}:\d{2})\s+(?<timezone>[+-]\d{4})\s+(?<name>.+)$/.exec(line);
-        if (match?.groups) {
-          const { permissions, owner, group, size, date, time, name } = match.groups;
-
-          if (name === '.' || name === '..') {
-            continue;
-          }
-
-          const isDirectory = permissions.startsWith('d');
-          const path = this.currentPath === '/'
-            ? `/${ name }`
-            : `${ this.currentPath }/${ name }`;
-
-          const modified = new Date(`${ date }T${ time }`);
-
-          files.push({
-            name,
-            path,
-            permissions,
-            owner,
-            group,
-            size: parseInt(size, 10),
-            modified,
-            isDirectory,
-          });
-        }
+      if (name === '.' || name === '..') {
+        continue;
       }
 
-      return files;
-    },
-    navigateToPath(path: string) {
-      if (this.currentPath === path) {
-        return;
-      }
+      const isDirectory = permissions.startsWith('d');
+      const path = currentPath.value === '/'
+        ? `/${ name }`
+        : `${ currentPath.value }/${ name }`;
 
-      // Use router to create history entry for directory navigation
-      this.$router.push({
-        name:   'volumes-files-name',
-        params: { name: this.volumeName },
-        query:  { path },
-      }).catch(err => {
-        if (err.name !== 'NavigationDuplicated') {
-          console.error('Navigation error:', err);
-        }
+      const modified = new Date(`${ date }T${ time }`);
+
+      result.push({
+        name,
+        path,
+        permissions,
+        owner,
+        group,
+        size: parseInt(size, 10),
+        modified,
+        isDirectory,
       });
-    },
-    getPathUpTo(index: number) {
-      const segments = this.pathSegments.slice(0, index + 1);
-      return '/' + segments.join('/');
-    },
-    getFileIcon(file: fileEntry) {
-      if (file.isDirectory) {
-        return 'icon icon-folder';
+    }
+  }
+
+  return result;
+}
+
+async function listFiles() {
+  try {
+    error.value = null;
+    if (!ddClient.value) {
+      throw new Error('Client not configured');
+    }
+
+    const containerPath = `/volume${ currentPath.value }`;
+    const lsCommand = [
+      'run', '--rm', '--quiet',
+      '-v', `${ volumeName.value }:/volume:ro`,
+      'busybox',
+      'ls', '-la', '--full-time', '--group-directories-first',
+      containerPath,
+    ];
+
+    let stdout = ''; let stderr = '';
+    const latch = Latch();
+
+    process = ddClient.value.docker.cli.exec(
+      lsCommand[0],
+      lsCommand.slice(1),
+      {
+        cwd:       '/',
+        namespace: selectedNamespace.value,
+        stream:    {
+          onOutput(data: { stdout?: string, stderr?: string }) {
+            stdout += data.stdout ?? '';
+            stderr += data.stderr ?? '';
+          },
+          onClose(exitCode: number) {
+            if (exitCode) {
+              latch.reject(exitCode);
+            } else {
+              latch.resolve();
+            }
+          },
+          onError(ex: any) {
+            latch.reject(ex);
+          },
+        },
+      },
+    );
+
+    try {
+      await latch;
+      if (stderr && !stderr.includes('level=warning')) {
+        throw new Error(stderr);
       }
 
-      return 'icon icon-file';
-    },
-    formatSize(bytes: number) {
-      if (bytes === 0) return '0 B';
-      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-      const i = Math.floor(Math.log(bytes) / Math.log(1024));
-      return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
-    },
-    formatDate(date: Date) {
-      return date.toLocaleString();
-    },
-  },
+      files.value = parseLsOutput(stdout);
+      isLoading.value = false;
+    } finally {
+      try {
+        process?.close();
+      } catch (ex) {
+        console.debug(`Failed to stop volume list process:`, ex);
+      }
+    }
+  } catch (ex: any) {
+    const errorSources = [
+      ex?.message,
+      ex?.stderr,
+      ex?.error,
+      typeof ex === 'string' ? ex : null,
+      'Failed to list files',
+    ];
+
+    console.error('Error listing files:', ex);
+    error.value = { key: 'volumes.files.listError', args: { error: errorSources.find(msg => msg) } };
+    isLoading.value = false;
+  }
+}
+
+async function initializeFileBrowser() {
+  if (window.ddClient && settings.value) {
+    ddClient.value = window.ddClient;
+    await checkVolumeExists();
+    if (volumeExists.value) {
+      await listFiles();
+    }
+  }
+}
+
+async function onSettingsRead() {
+  await initializeFileBrowser();
+}
+
+function navigateToPath(path: string) {
+  if (currentPath.value === path) {
+    return;
+  }
+
+  // Use router to create history entry for directory navigation
+  router.push({
+    name:   'volumes-files-name',
+    params: { name: volumeName.value },
+    query:  { path },
+  }).catch(err => {
+    if (err.name !== 'NavigationDuplicated') {
+      console.error('Navigation error:', err);
+    }
+  });
+}
+
+function getPathUpTo(index: number) {
+  const segments = pathSegments.value.slice(0, index + 1);
+
+  return '/' + segments.join('/');
+}
+
+function getFileIcon(file: fileEntry) {
+  if (file.isDirectory) {
+    return 'icon icon-folder';
+  }
+
+  return 'icon icon-file';
+}
+
+function formatSize(bytes: number) {
+  if (bytes === 0) return '0 B';
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+
+  return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+function formatDate(date: Date) {
+  return date.toLocaleString();
+}
+
+watch(() => route.query.path, async(newPath) => {
+  const path = newPath || '/';
+
+  if (currentPath.value !== path) {
+    currentPath.value = path as string;
+    if (ddClient.value && volumeExists.value) {
+      isLoading.value = true;
+      try {
+        await listFiles();
+      } catch (ex) {
+        console.error('Error in path watcher:', ex);
+      }
+    }
+  }
+}, { immediate: false });
+
+onMounted(() => {
+  if (!isValidVolumeName.value) {
+    error.value = { key: 'volumes.files.invalidVolumeName', args: { name: volumeName.value } };
+    return;
+  }
+
+  store.dispatch('page/setHeader', {
+    titleKey:    'volumes.files.title',
+    description: volumeName.value,
+  });
+
+  ipcRenderer.on('settings-read', onSettingsRead);
+  ipcRenderer.send('settings-read');
+
+  refreshInterval = setInterval(() => {
+    if (!isLoading.value && volumeExists.value) {
+      listFiles();
+    }
+  }, 30000);
+});
+
+onBeforeUnmount(() => {
+  ipcRenderer.removeListener('settings-read', onSettingsRead);
+  if (refreshInterval) {
+    clearInterval(refreshInterval);
+  }
+  process?.close();
 });
 </script>
 
