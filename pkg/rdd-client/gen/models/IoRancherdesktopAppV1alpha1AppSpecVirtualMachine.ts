@@ -29,7 +29,7 @@ export class IoRancherdesktopAppV1alpha1AppSpecVirtualMachine {
     */
     'mountType'?: IoRancherdesktopAppV1alpha1AppSpecVirtualMachineMountTypeEnum;
     /**
-    * vmType selects the hypervisor that runs the VM. When unset, rdd uses vz on macOS, qemu on Linux, and wsl2 on Windows.
+    * vmType selects the hypervisor that runs the VM. When unset, rdd uses vz on macOS, qemu on Linux, and wsl2 on Windows. When an App is created or this field changes, the App webhook rejects a type set here that this host cannot run, but it doesn\'t check the default.
     */
     'vmType'?: IoRancherdesktopAppV1alpha1AppSpecVirtualMachineVmTypeEnum;
 
