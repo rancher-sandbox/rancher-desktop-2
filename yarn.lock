@@ -8514,6 +8514,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"eckey-utils@npm:^0.7.14":
+  version: 0.7.14
+  resolution: "eckey-utils@npm:0.7.14"
+  checksum: 10c0/edd493f47cb7a453bd338f08137e84ba34bea349f51d5701b7dcdba64b490010df5dc9bcec2871f5e40412caa42d357976820a470e0f3048098c0b55a2525518
+  languageName: node
+  linkType: hard
+
 "editorconfig@npm:^3.0.2":
   version: 3.0.2
   resolution: "editorconfig@npm:3.0.2"
@@ -13237,6 +13244,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"openpgp@npm:6.3.3":
+  version: 6.3.3
+  resolution: "openpgp@npm:6.3.3"
+  dependencies:
+    eckey-utils: "npm:^0.7.14"
+  peerDependencies:
+    "@openpgp/web-stream-tools": ~0.3.0
+  peerDependenciesMeta:
+    "@openpgp/web-stream-tools":
+      optional: true
+  checksum: 10c0/b36f1b2540ab9a432594c930816aab1eeaebd200ef85a948cb4e20b73d21d3e8f17132e72a062240cb8f61a0d2b57567990a7b98fd0e7696ecbb0e4babb037d3
+  languageName: node
+  linkType: hard
+
 "optionator@npm:^0.9.3":
   version: 0.9.4
   resolution: "optionator@npm:0.9.4"
@@ -14580,6 +14601,7 @@ __metadata:
     node-forge: "npm:1.4.4"
     node-loader: "npm:^2.1.0"
     octokit: "npm:5.0.7"
+    openpgp: "npm:6.3.3"
     plist: "npm:5.1.2"
     proxy-agent: "npm:^8.0.3"
     ps-tree: "npm:1.2.0"

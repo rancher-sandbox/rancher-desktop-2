@@ -24,6 +24,7 @@ import semver from 'semver';
 import { getExtensions } from './lib/extension-data';
 
 import { Distro } from '@/scripts/dependencies/distro';
+import { DockerCE } from '@/scripts/dependencies/docker-ce';
 import { FlannelCNI } from '@/scripts/dependencies/flannel-cni';
 import { globalDependencies } from '@/scripts/dependencies/global';
 import { Mkcert } from '@/scripts/dependencies/mkcert';
@@ -62,7 +63,7 @@ interface DependencyConfig {
 
 const configs: Record<string, DependencyConfig> = {
   host:  { manifest: globalDependencies, extras: () => getExtensions(true) },
-  guest: { manifest: [new Distro(), new FlannelCNI(), new Mkcert(), new Nerdctl()], extras: () => [] },
+  guest: { manifest: [new Distro(), new DockerCE(), new FlannelCNI(), new Mkcert(), new Nerdctl()], extras: () => [] },
 };
 
 /**

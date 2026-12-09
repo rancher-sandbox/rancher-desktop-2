@@ -34,6 +34,19 @@ distro:
       url: https://github.com/rancher-sandbox/rancher-desktop-opensuse/releases/download/v0.2.13/distro.v0.2.13.arm64.tar.xz
       variant: tar
   version: 0.2.13
+docker-ce:
+  assets:
+    - arch: amd64
+      checksum: sha256:af77252e0f414f3fdb957592d3f39ce94a60307ca37fb728ce2318f9d52d68a5
+      filename: docker-ce.deb
+      platform: linux
+      url: https://download.docker.com/linux/debian/dists/trixie/pool/stable/amd64/docker-ce_29.10.1-1~debian.13~trixie_amd64.deb
+    - arch: arm64
+      checksum: sha256:036b3b9c4d2acc68e8c00792c00d28c2f3f662cf20d0795a01cc0a7e013d1c88
+      filename: docker-ce.deb
+      platform: linux
+      url: https://download.docker.com/linux/debian/dists/trixie/pool/stable/arm64/docker-ce_29.10.1-1~debian.13~trixie_arm64.deb
+  version: 29.10.1
 flannel-cni:
   assets:
     - arch: amd64

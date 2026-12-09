@@ -60,6 +60,7 @@ module.exports = {
       'caniuse-lite', // browserslist
       'map-stream', // ps-tree
       'mdn-data', // css-tree, via the CSS minifier
+      'openpgp', // rddepman, verifies docker-ce's InRelease
       'sanitize-filename', // electron-builder
       'spdx-exceptions', // license tooling
       'spdx-license-ids', // license tooling
