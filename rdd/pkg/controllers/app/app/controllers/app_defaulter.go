@@ -60,6 +60,14 @@ var _ ctrlwebhookadmission.Defaulter[*v1alpha1.App] = &AppDefaulter{}
 // validating webhook, so an alias such as "stable" becomes a concrete version
 // and cpus/memory become concrete values that AppValidator can accept or reject.
 func (d *AppDefaulter) Default(_ context.Context, app *v1alpha1.App) error {
+	// To finish deleting an App, the App controller updates it to remove its
+	// finalizer. That update must not pick up a default. An invalid
+	// RDD_VM_TYPE or RDD_MOUNT_TYPE would fail it here, and a VM type that the
+	// host cannot run would fail it in the validator. Either way, the App
+	// would never go away.
+	if !app.DeletionTimestamp.IsZero() {
+		return nil
+	}
 	d.defaultKubernetesVersion(&app.Spec.Kubernetes)
 	return d.defaultVirtualMachine(&app.Spec.VirtualMachine)
 }

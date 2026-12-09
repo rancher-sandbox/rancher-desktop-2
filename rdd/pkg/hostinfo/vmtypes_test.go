@@ -15,6 +15,14 @@ import (
 	"gotest.tools/v3/assert"
 )
 
+// TestDetectVMTypesOffersDefault checks that DetectVMTypes lists the
+// platform's default type. Otherwise the App webhook would reject an App spec
+// that sets the default type explicitly.
+func TestDetectVMTypesOffersDefault(t *testing.T) {
+	offered := slices.ContainsFunc(DetectVMTypes(), func(vt VMType) bool { return vt.Name == DefaultVMType() })
+	assert.Assert(t, offered, "DetectVMTypes does not list the default type %q", DefaultVMType())
+}
+
 func TestMountTypes(t *testing.T) {
 	for _, vmType := range AllVMTypes() {
 		assert.Assert(t, len(MountTypes(vmType)) > 0, vmType)

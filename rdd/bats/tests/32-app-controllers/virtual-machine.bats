@@ -169,6 +169,18 @@ local_setup_file() {
     assert_output --partial "spec.virtualMachine.mountType \"${rejected}\" is not supported by vmType \"${vm_type}\""
 }
 
+@test "webhook rejects a VM type that the host does not offer" {
+    # wsl2 exists only on Windows, and vz only on macOS.
+    unsupported=wsl2
+    is_windows && unsupported=vz
+
+    run -1 rdd ctl patch app "${APP_NAME}" \
+        --type='merge' --dry-run=server \
+        -p="{\"spec\":{\"virtualMachine\":{\"vmType\":\"${unsupported}\"}}}"
+    assert_output --partial "denied the request"
+    assert_output --partial "is not supported on this host"
+}
+
 @test "the CRD schema rejects an unknown VM type" {
     run -1 rdd ctl patch app "${APP_NAME}" \
         --type='merge' --dry-run=server \
