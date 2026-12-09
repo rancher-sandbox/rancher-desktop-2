@@ -172,7 +172,9 @@ spec:
                   vmType:
                     description: |-
                       vmType selects the hypervisor that runs the VM. When unset, rdd uses
-                      vz on macOS, qemu on Linux, and wsl2 on Windows.
+                      vz on macOS, qemu on Linux, and wsl2 on Windows. When an App is created
+                      or this field changes, the App webhook rejects a type set here that
+                      this host cannot run, but it doesn't check the default.
                     enum:
                     - vz
                     - qemu
