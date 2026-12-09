@@ -10305,7 +10305,7 @@ component:
         labels:
           title: Rótulos
         keyValue:
-          noRows: Não há {propertyName} configurados neste recurso.
+          noRows: Não há {propertyName} neste recurso.
           showConfiguration: Mostrar configuração
           ariaLabel:
             showPreview: Mostrar visualização
