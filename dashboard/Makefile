@@ -9,7 +9,7 @@
 # go.mod at the same tag, so rdd/go.mod pins that version. A new tag also
 # needs a new SHELL_COMMIT with our shell fixes on top of it.
 RANCHER_TAG := v2.16.0
-# This commit on rancher-sandbox/dashboard's i18n-fixes-2.16 branch is
+# This commit on rancher-sandbox/dashboard's desktop-2.16 branch is
 # RANCHER_TAG plus our shell fixes. We pin the commit because a branch archive
 # does not have a stable checksum. A new pin also needs SHELL_SHA256 set to
 # the new archive's checksum, or `make` stops at the check. Also tag the new
@@ -38,8 +38,8 @@ RANCHER_TAG := v2.16.0
 # removed. They name types and groups that the shell would otherwise show in
 # English. If en-us's typeLabel messages change their arguments, change the
 # extra ones too.
-SHELL_COMMIT := cbd0f9a2842035360a67980a6ef9753d52e20fbb
-SHELL_SHA256 := f547a528b985e3fd16c39ceeb0dba466734441f0e91ebf2ea101161cebbf9374
+SHELL_COMMIT := a82023e8c1bc04e7e50b937f441fbc314b80897a
+SHELL_SHA256 := 9612176df3fccc3c4d340d8b0f7bc9559b8d83a2387a0cc588c011d9676553f5
 
 # Rancher's yarn.lock is a Yarn 1 lockfile. Naming the version keeps Corepack
 # from picking the Yarn 4 that the repo root's package.json names under
