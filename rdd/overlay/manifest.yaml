@@ -2,8 +2,10 @@
 # distro. `make build-rdd` applies this manifest with --source overlay, so a
 # source path is relative to this directory.
 #
-# download-guest-deps stages mkcert and the nerdctl-full tarball under build/,
-# and the Makefile unpacks the three binaries we use out of that tarball.
+# download-guest-deps stages mkcert, the nerdctl-full tarball and the flannel
+# CNI plugin tarball under build/, and the Makefile unpacks the binaries we use
+# out of them. Each executable has its own entry, because a tree copy would set
+# mode 0644.
 #
 # Everything goes under /usr/local, because the raw image backend cannot add
 # an entry to an htree-indexed directory such as /usr/bin.
@@ -19,6 +21,51 @@ entries:
   mode: "0755"
 - path: /usr/local/bin/buildkitd
   source: build/nerdctl/bin/buildkitd
+  mode: "0755"
+- path: /usr/local/bin/containerd
+  source: build/nerdctl/bin/containerd
+  mode: "0755"
+- path: /usr/local/bin/containerd-shim-runc-v2
+  source: build/nerdctl/bin/containerd-shim-runc-v2
+  mode: "0755"
+- path: /usr/local/bin/ctr
+  source: build/nerdctl/bin/ctr
+  mode: "0755"
+- path: /usr/local/bin/runc
+  source: build/nerdctl/bin/runc
+  mode: "0755"
+- path: /usr/local/bin/tini
+  source: build/nerdctl/bin/tini
+  mode: "0755"
+- path: /usr/local/libexec/cni/bridge
+  source: build/nerdctl/libexec/cni/bridge
+  mode: "0755"
+- path: /usr/local/libexec/cni/dhcp
+  source: build/nerdctl/libexec/cni/dhcp
+  mode: "0755"
+- path: /usr/local/libexec/cni/firewall
+  source: build/nerdctl/libexec/cni/firewall
+  mode: "0755"
+- path: /usr/local/libexec/cni/host-local
+  source: build/nerdctl/libexec/cni/host-local
+  mode: "0755"
+- path: /usr/local/libexec/cni/ipvlan
+  source: build/nerdctl/libexec/cni/ipvlan
+  mode: "0755"
+- path: /usr/local/libexec/cni/loopback
+  source: build/nerdctl/libexec/cni/loopback
+  mode: "0755"
+- path: /usr/local/libexec/cni/macvlan
+  source: build/nerdctl/libexec/cni/macvlan
+  mode: "0755"
+- path: /usr/local/libexec/cni/portmap
+  source: build/nerdctl/libexec/cni/portmap
+  mode: "0755"
+- path: /usr/local/libexec/cni/tuning
+  source: build/nerdctl/libexec/cni/tuning
+  mode: "0755"
+- path: /usr/local/libexec/cni/flannel
+  source: build/flannel-cni/flannel
   mode: "0755"
 - path: /usr/local/bin/mkcert
   source: build/mkcert
@@ -78,6 +125,8 @@ entries:
   mode: "0750"
 
 # Systemd units
+- path: /usr/local/lib/systemd/system/containerd.service
+  source: root/usr/local/lib/systemd/system/containerd.service
 - path: /usr/local/lib/systemd/system/buildkitd.service
   source: root/usr/local/lib/systemd/system/buildkitd.service
 - path: /usr/local/lib/systemd/system/buildkitd.socket

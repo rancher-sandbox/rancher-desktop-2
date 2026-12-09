@@ -50,6 +50,29 @@ type containerdWatcher struct {
 	// a delete event the watcher missed leaks an entry until it restarts.
 	starts map[string]metav1.Time
 
+	// ctx is the watcher's own context, for work that outlives one event.
+	ctx context.Context
+
+	// portsMu guards portsCache and portsPending.
+	portsMu sync.Mutex
+	// portsCache holds the port mappings read from nerdctl's
+	// network-config.json, keyed by mirror name. nerdctl writes the file once,
+	// at create time, so a container needs only one read.
+	portsCache map[string][]cniPortMapping
+	// portsPending names the containers whose file is being read.
+	// forgetContainer drops the entry, so a read that finishes after the
+	// container's delete event caches nothing.
+	portsPending map[string]bool
+	// readSlots bounds the guest reads in flight.
+	readSlots chan struct{}
+	// readGuestFile reads a file inside the guest; tests replace it.
+	readGuestFile func(ctx context.Context, path string) ([]byte, error)
+	// resync applies one container again; tests replace it.
+	resync func(ctx context.Context, ns, id string) error
+	// resyncs carries containers whose ports arrived to run, so every mirror
+	// write happens on the event goroutine, in order with deletes.
+	resyncs chan containerRef
+
 	// enqueue is used to trigger reconciliation in the engine reconciler.
 	enqueue func()
 }
@@ -87,8 +110,10 @@ func newContainerdWatcher(ctx context.Context, k8s client.Client, apiNamespace s
 		cancel:       watchCancel,
 		done:         make(chan struct{}),
 		starts:       make(map[string]metav1.Time),
+		ctx:          watchCtx,
 		enqueue:      enqueue,
 	}
+	w.initPorts()
 
 	// Subscribe before the initial fullSync, the opposite order from the
 	// Docker watcher. containerd's event service has no Since/replay, so the
@@ -183,6 +208,11 @@ func (w *containerdWatcher) run(ctx context.Context, eventCh <-chan *events.Enve
 				log.Error(err, "Failed to handle containerd event",
 					"topic", e.Topic, "namespace", e.Namespace)
 			}
+		case r := <-w.resyncs:
+			if err := w.syncContainer(ctx, r.ns, r.id); err != nil {
+				log.Error(err, "Failed to apply the port mappings",
+					"namespace", r.ns, "id", r.id)
+			}
 		}
 	}
 }
@@ -213,7 +243,7 @@ func (w *containerdWatcher) handleEvent(ctx context.Context, e *events.Envelope)
 	case *apievents.ContainerDelete:
 		log.V(1).Info("Container deleted", "namespace", e.Namespace, "id", ev.ID)
 		mirrorName := api.MirrorName[*containersv1alpha1.Container](ev.ID, e.Namespace)
-		w.forgetTaskStart(mirrorName)
+		w.forgetContainer(mirrorName)
 		return w.removeMirrorResource(ctx, &containersv1alpha1.Container{}, mirrorName)
 	case *apievents.TaskCreate:
 		log.V(1).Info("Task created", "namespace", e.Namespace, "id", ev.ContainerID)

@@ -7,24 +7,15 @@ import {
   GlobalDependency,
   GoArch,
   GUEST_DEP_VERSIONS_PATH,
-  Version,
 } from '@/scripts/lib/dependencies';
 
 const ARCHES: readonly GoArch[] = ['amd64', 'arm64'];
 
 /**
- * The newest nerdctl the containerd engine controller can mirror.  2.1.3 drops
- * the nerdctl/ports label sync_containers_containerd.go reads; 2.3.0 tags
- * through containerd's transfer service, which publishes no image event for
- * the watcher.  Close both before raising this.
- */
-const MAX_VERSION = '2.1.2';
-
-/**
  * nerdctl, which the distro overlay bakes into the guest image.  rddepman
  * tracks it like any other GitHub dependency, so there is no host install.
- * The overlay needs buildctl and buildkitd too, and only the full tarball
- * has them.
+ * The overlay takes buildctl, buildkitd, containerd, runc and the CNI plugins
+ * from the full tarball too, so containerd's version follows nerdctl's.
  */
 export class Nerdctl extends GlobalDependency(GitHubDependency) {
   readonly name = 'nerdctl';
@@ -34,12 +25,6 @@ export class Nerdctl extends GlobalDependency(GitHubDependency) {
 
   download(_context: DownloadContext): Promise<void> {
     return Promise.reject(new Error('nerdctl is a guest-only dependency and is not installed by postinstall'));
-  }
-
-  async getAvailableVersions(): Promise<Version[]> {
-    const versions = await super.getAvailableVersions();
-
-    return versions.filter(version => this.rcompareVersions(version, MAX_VERSION) >= 0);
   }
 
   async getAssets(version: string): Promise<DependencyAsset[]> {

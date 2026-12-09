@@ -1,10 +1,11 @@
 # download-guest-deps
 
 `download-guest-deps` stages the guest dependencies for the rdd build: the
-pristine distro image, the nerdctl-full tarball, and mkcert. The distro is the
+pristine distro image, the nerdctl-full tarball, the flannel CNI plugin tarball,
+and mkcert. The distro is the
 raw disk image that Lima's `vz` and `qemu` drivers boot or, for a Windows
 build, the rootfs tarball that WSL2 imports. `rdd/Makefile` writes mkcert and
-the binaries from that tarball into the image with `distro-overlay` before the
+the binaries from those tarballs into the image with `distro-overlay` before the
 build embeds it.
 
 It reads `dependencies.yaml`, which `yarn rddepman guest` writes, picks the
@@ -107,7 +108,7 @@ go run ./cmd/download-guest-deps --dest "$scratch/staged" --cache "$scratch/cach
 ```
 
 The first run downloads the raw image for this machine's architecture, 200 to
-250 MiB, plus the nerdctl tarball and mkcert, and stages all three under
+250 MiB, plus the nerdctl-full tarball, the flannel CNI plugin and mkcert, and stages them under
 `$scratch/staged`. Running the same command again reports them up to date and
 does no network work.
 

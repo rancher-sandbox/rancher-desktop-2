@@ -140,8 +140,7 @@ generator keeps that judgment honest:
   appear in the overlay or in an acknowledged list of flags that the stub
   leaves alone; a new suspect fails generation with a message naming it.
 
-A nerdctl bump therefore takes four steps. Raise `MAX_VERSION` in the
-repository's top-level `scripts/dependencies/nerdctl.ts`, so that rddepman
-moves `dependencies.yaml`.
+A nerdctl bump therefore takes four steps. Let rddepman move the
+nerdctl entry in `dependencies.yaml`; nothing caps the version.
 Move `generate/go.mod` to the same version, along with the `tigron` pin that
 its comment describes. Rerun the generator, and classify whatever it names.

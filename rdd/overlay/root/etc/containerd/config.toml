@@ -4,7 +4,7 @@ version = 2
 [grpc]
 address = "/run/k3s/containerd/containerd.sock"
 
-# It is unclear why the `cni-plugins` package puts the CNI plugins in
-# `/usr/libexec/cni` but doesn't update the default path.
+# The overlay installs the CNI plugins in /usr/local/libexec/cni, not in the
+# default /opt/cni/bin.
 [plugins."io.containerd.grpc.v1.cri".cni]
-bin_dir = "/usr/libexec/cni"
+bin_dir = "/usr/local/libexec/cni"

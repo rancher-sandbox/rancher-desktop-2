@@ -228,6 +228,16 @@ assert_containerd_socket_open() {
     nerdctl rm --force mirror-detail
 }
 
+@test "published container port is reachable from the host" {
+    # "container mirror reports published ports" checks only the mirror;
+    # this test fetches a page through the published port from the host.
+    nerdctl pull --quiet nginx
+    nerdctl run --detach --name test-connect --publish 18081:80 nginx
+    try --max 30 --delay 2 -- \
+        assert_http_body "http://localhost:18081" --partial "Welcome to nginx"
+    nerdctl rm --force test-connect
+}
+
 # --- Namespace lifecycle ---
 
 @test "creating a containerd namespace creates its mirror" {
@@ -505,6 +515,41 @@ assert_container_pid_changed() { # <container> <previous-pid>
         "${image_ref}" --timeout=60s
 
     run_e -1 nerdctl image inspect busybox:delete-me
+}
+
+# --- Runtime from nerdctl-full ---
+
+@test "the guest runs containerd and runc from the overlay" {
+    run -0 rdd limavm shell "${VM_NAME}" systemctl show containerd.service --property=ExecStart
+    assert_output --partial "/usr/local/bin/containerd"
+    run -0 rdd limavm shell "${VM_NAME}" /usr/local/bin/containerd --version
+    assert_output --partial "containerd"
+    run -0 rdd limavm shell "${VM_NAME}" test -x /usr/local/libexec/cni/flannel
+}
+
+@test "nerdctl builds an image" {
+    create_host_tmpdir
+    create_file "${HOST_TMPDIR}/Dockerfile" <<<'FROM busybox
+RUN echo built > /marker'
+    run -0 host_path "${HOST_TMPDIR}"
+    nerdctl build --tag rdd-bats-build:latest "${output}"
+    run_e -0 nerdctl run --rm rdd-bats-build:latest cat /marker
+    assert_output built
+    nerdctl rmi --force rdd-bats-build:latest
+}
+
+@test "nerdctl load imports an image and the Image mirror appears" {
+    create_host_tmpdir
+    nerdctl tag busybox:latest busybox:load-source
+    nerdctl save busybox:load-source >"${HOST_TMPDIR}/image.tar"
+    nerdctl rmi busybox:load-source
+    nerdctl load <"${HOST_TMPDIR}/image.tar"
+    # nerdctl 2.3 and later load through containerd's Transfer service; the
+    # mirror proves the watcher still sees the image.
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" image \
+        --field-selector "status.repoTag=docker.io/library/busybox:load-source" \
+        --timeout=30s
+    nerdctl rmi busybox:load-source
 }
 
 # --- Host paths ---
@@ -848,6 +893,35 @@ EOF
     nerdctl compose cp c:/file ./back
     run -0 cat "${HOST_TMPDIR}/back"
     assert_output shared
+    nerdctl compose down
+}
+
+@test "nerdctl compose up on two services yields a ComposeProject with both containers" {
+    # nerdctl sets the config-hash label that makes a ComposeProject appear
+    # only from 2.2.0.
+    create_host_tmpdir
+    create_file "${HOST_TMPDIR}/compose.yaml" <<'EOF'
+name: rdd-bats-two
+services:
+  one:
+    image: busybox
+    command: sleep 300
+  two:
+    image: busybox
+    command: sleep 300
+EOF
+    cd "${HOST_TMPDIR}"
+    nerdctl compose up --detach
+
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" \
+        ComposeProject/default.rdd-bats-two --timeout=60s
+    # HasMembers turns Found with the first member, so wait for the second.
+    rdd ctl wait --for=jsonpath='{.status.containers[1].name}' \
+        --namespace="${RDD_NAMESPACE}" ComposeProject/default.rdd-bats-two --timeout=60s
+    run -0 rdd ctl get ComposeProject/default.rdd-bats-two --namespace="${RDD_NAMESPACE}" \
+        -o jsonpath='{.status.containers[*].name}'
+    read -ra members <<<"${output}"
+    assert_equal "${#members[@]}" 2
     nerdctl compose down
 }
 

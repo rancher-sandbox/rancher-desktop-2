@@ -284,6 +284,7 @@ func TestTableSanity(t *testing.T) {
 	assert.Assert(t, commands["container cp"].handler != nil)
 	assert.Assert(t, commands["builder build"].handler != nil)
 	assert.Assert(t, commands["builder debug"].handler != nil)
+	assert.Assert(t, commands["image import"].handler != nil)
 	// Path handlers must be wired, not left as ignoredArgHandler: translate
 	// a volume argument through the live table.
 	got, err := commands["container run"].options["-v"](`C:\x:/y`)

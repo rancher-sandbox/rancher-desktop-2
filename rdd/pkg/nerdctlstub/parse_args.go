@@ -390,13 +390,13 @@ func init() {
 		}
 	}
 
-	// Positional-argument handlers. The pinned nerdctl has no `image import`;
-	// restore the 1.x imageImportHandler when a bump brings it back.
+	// Positional-argument handlers.
 	for path, handler := range map[string]commandHandlerType{
-		"builder build": builderBuildHandler,
-		"builder debug": builderBuildHandler,
+		"builder build": leadingPathHandler,
+		"builder debug": leadingPathHandler,
 		"compose cp":    containerCopyHandler,
 		"container cp":  containerCopyHandler,
+		"image import":  leadingPathHandler,
 	} {
 		def, ok := commands[path]
 		if !ok {
