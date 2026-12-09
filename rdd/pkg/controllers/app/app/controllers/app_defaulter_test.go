@@ -7,10 +7,12 @@ package controllers
 import (
 	"context"
 	"testing"
+	"time"
 
 	"gotest.tools/v3/assert"
 
 	"k8s.io/apimachinery/pkg/api/resource"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/app/v1alpha1"
 	k3sversionscontrollers "github.com/rancher-sandbox/rancher-desktop-daemon/pkg/controllers/app/k3sversions/controllers"
@@ -238,6 +240,24 @@ func Test_AppDefaulter_defaultsVMType(t *testing.T) {
 			}
 			assert.NilError(t, err)
 			assert.Equal(t, app.Spec.VirtualMachine.VMType, tt.want)
+		})
+	}
+}
+
+// Test_AppDefaulter_skipsDeletingApp checks that Default succeeds and leaves
+// the VM type unset for an App with a deletion timestamp, whatever RDD_VM_TYPE
+// holds. It is not parallel because it sets RDD_VM_TYPE via t.Setenv.
+func Test_AppDefaulter_skipsDeletingApp(t *testing.T) {
+	for _, env := range []string{"qemu", "hcs"} {
+		t.Run(env, func(t *testing.T) {
+			t.Setenv(vmTypeEnv, env)
+
+			d := NewAppDefaulter(testK3sVersions, HostInfo{})
+
+			app := &v1alpha1.App{}
+			app.DeletionTimestamp = &metav1.Time{Time: time.Now()}
+			assert.NilError(t, d.Default(context.Background(), app))
+			assert.Equal(t, app.Spec.VirtualMachine.VMType, "")
 		})
 	}
 }

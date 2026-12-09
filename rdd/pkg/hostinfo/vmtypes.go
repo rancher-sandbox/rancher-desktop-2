@@ -4,7 +4,9 @@
 
 package hostinfo
 
-import goruntime "runtime"
+import (
+	goruntime "runtime"
+)
 
 // VM types that spec.virtualMachine.vmType accepts.
 const (
@@ -73,4 +75,24 @@ func MountTypes(vmType string) []string {
 		return []string{MountTypeWSL2}
 	}
 	return nil
+}
+
+// VMType describes one hypervisor that the host can offer.
+type VMType struct {
+	// Name is the value of spec.virtualMachine.vmType that selects it.
+	Name string
+	// Available is false when the host cannot run this type right now.
+	Available bool
+	// Reason says why the type is unavailable. It is empty when Available is
+	// true.
+	Reason string
+}
+
+// vmTypeIf reports a type as available when err is nil, and otherwise as
+// unavailable for the reason that err gives.
+func vmTypeIf(name string, err error) VMType {
+	if err != nil {
+		return VMType{Name: name, Reason: err.Error()}
+	}
+	return VMType{Name: name, Available: true}
 }

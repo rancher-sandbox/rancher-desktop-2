@@ -195,7 +195,9 @@ type VirtualMachineSpec struct {
 	// +optional
 	Memory *resource.Quantity `json:"memory,omitempty"`
 	// vmType selects the hypervisor that runs the VM. When unset, rdd uses
-	// vz on macOS, qemu on Linux, and wsl2 on Windows.
+	// vz on macOS, qemu on Linux, and wsl2 on Windows. When an App is created
+	// or this field changes, the App webhook rejects a type set here that
+	// this host cannot run, but it doesn't check the default.
 	// +kubebuilder:validation:Enum=vz;qemu;krunkit;wsl2
 	// +optional
 	VMType string `json:"vmType,omitempty"`
