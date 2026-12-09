@@ -68,7 +68,7 @@ func newLimaVMEditCommand() *cobra.Command {
 	command := &cobra.Command{
 		Use:   "edit NAME",
 		Short: "Edit the Lima template ConfigMap for a VM",
-		Long:  "Open the LimaVM resource manifest in the default editor for editing.",
+		Long:  "Open the VM's Lima template in the default editor and save it back to the template ConfigMap.",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return limaVMEditAction(cmd.Context(), args[0])
