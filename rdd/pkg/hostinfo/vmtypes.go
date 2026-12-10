@@ -101,6 +101,31 @@ func CheckVMType(types []VMType, vmType string) error {
 		vmType, strings.Join(names, ", "))
 }
 
+// CheckGuestArch returns an error when vmType cannot run a guest of arch on
+// this host. arch is a Lima arch name, such as "x86_64". Lima's vz, krunkit
+// and wsl2 drivers run only the host's arch, and qemu needs the system
+// emulator for arch. The error text starts with the quoted VM type.
+func CheckGuestArch(vmType, arch string) error {
+	if arch == hostArch() {
+		return nil
+	}
+	switch vmType {
+	case VMTypeQEMU:
+		if err := checkQEMUEmulator(arch); err != nil {
+			return fmt.Errorf("%q cannot run arch %q on this host: %w", vmType, arch, err)
+		}
+	case VMTypeVZ, VMTypeKrunkit, VMTypeWSL2:
+		return fmt.Errorf("%q cannot run arch %q on this host, only %q", vmType, arch, hostArch())
+	}
+	return nil
+}
+
+// hostArch returns the Lima arch name of the host, or "" for a host arch
+// that rdd does not support.
+func hostArch() string {
+	return map[string]string{"arm64": "aarch64", "amd64": "x86_64"}[goruntime.GOARCH]
+}
+
 // CheckMountType returns an error when vmType does not accept mountType. An
 // empty mount type selects the VM type's default. The error text starts with
 // the quoted mount type, for the caller to prefix with the name of the field

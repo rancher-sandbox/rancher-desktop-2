@@ -67,6 +67,9 @@ func (v *AppValidator) ValidateUpdate(_ context.Context, oldObj, newObj *v1alpha
 	if err != nil {
 		return warnings, err
 	}
+	// The App controller patches each accepted update into the LimaVM
+	// template, so checkTemplateHostTypes must also skip the checks for
+	// unchanged fields.
 	oldVM, newVM := oldObj.Spec.VirtualMachine, newObj.Spec.VirtualMachine
 	// Check the VM type only when it changes. A type that stops being available
 	// after it was chosen, say because the user uninstalled QEMU, must not
@@ -138,7 +141,8 @@ func (v *AppValidator) validateVirtualMachine(vm v1alpha1.VirtualMachineSpec) er
 }
 
 // validateVMType rejects a type that the host does not offer or cannot run
-// right now. An empty type selects hostinfo.DefaultVMType.
+// right now. An empty type selects hostinfo.DefaultVMType and passes
+// unchecked; the LimaVM template webhook checks that default.
 func (v *AppValidator) validateVMType(vmType string) error {
 	if vmType == "" {
 		return nil
