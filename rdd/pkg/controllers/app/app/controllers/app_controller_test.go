@@ -17,6 +17,7 @@ import (
 	"gotest.tools/v3/assert"
 
 	corev1 "k8s.io/api/core/v1"
+	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	k8sruntime "k8s.io/apimachinery/pkg/runtime"
@@ -891,6 +892,51 @@ func Test_Reconcile_propagatesRunningOverStaleLimaVM(t *testing.T) {
 			assert.Equal(t, result.Spec.Running, appRunning)
 		})
 	}
+}
+
+// Test_Reconcile_reportsLimaVMCreateFailure checks that a denied LimaVM create
+// shows up as a Created=False condition on the App, so `rdd set` can report it.
+func Test_Reconcile_reportsLimaVMCreateFailure(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	scheme := newTestScheme(t)
+
+	app := &v1alpha1.App{Name: appName}
+	c := fake.NewClientBuilder().
+		WithScheme(scheme).
+		WithObjects(app).
+		WithStatusSubresource(app).
+		Build()
+
+	denial := `admission webhook "configmap-validator" denied the request: failed to validate template: vmType "qemu" is not available on this host`
+	r := &AppReconciler{
+		Client: interceptor.NewClient(c, interceptor.Funcs{
+			Create: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.CreateOption) error {
+				if _, ok := obj.(*limav1alpha1.LimaVM); ok {
+					return errors.New(denial)
+				}
+				return c.Create(ctx, obj, opts...)
+			},
+		}),
+		Scheme:           scheme,
+		LimaTemplateData: "base",
+	}
+
+	req := ctrl.Request{Name: appName}
+	// First reconcile adds the cleanup finalizer and returns early.
+	_, err := r.Reconcile(ctx, req)
+	assert.NilError(t, err)
+	_, err = r.Reconcile(ctx, req)
+	assert.ErrorContains(t, err, denial)
+
+	result := &v1alpha1.App{}
+	assert.NilError(t, c.Get(ctx, client.ObjectKey{Name: appName}, result))
+	cond := apimeta.FindStatusCondition(result.Status.Conditions, v1alpha1.AppConditionCreated)
+	assert.Assert(t, cond != nil, "expected a Created condition on the App")
+	assert.Equal(t, cond.Status, metav1.ConditionFalse)
+	assert.Equal(t, cond.Reason, v1alpha1.AppCreatedReasonCreateFailed)
+	assert.Assert(t, strings.Contains(cond.Message, denial), cond.Message)
+	assert.Equal(t, cond.ObservedGeneration, result.Generation)
 }
 
 // Test_Reconcile_reportsVirtualMachineStatus checks that status names the VM

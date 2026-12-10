@@ -9,6 +9,7 @@ package controllers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -440,7 +441,29 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 			return ctrl.Result{}, fmt.Errorf("failed to set owner reference on LimaVM: %w", err)
 		}
 		if err := r.Create(ctx, limaVM); err != nil {
-			return ctrl.Result{}, fmt.Errorf("failed to create LimaVM: %w", err)
+			createErr := fmt.Errorf("failed to create LimaVM: %w", err)
+			// Without a LimaVM there is no Created condition to mirror, so
+			// record the failure on the App itself. Once a LimaVM exists,
+			// its own Created condition replaces this one.
+			if statusErr := retry.RetryOnConflict(retry.DefaultRetry, func() error {
+				latest := &v1alpha1.App{}
+				if err := r.Get(ctx, client.ObjectKey{Name: appName}, latest); err != nil {
+					return err
+				}
+				if !apimeta.SetStatusCondition(&latest.Status.Conditions, metav1.Condition{
+					Type:               v1alpha1.AppConditionCreated,
+					Status:             metav1.ConditionFalse,
+					Reason:             v1alpha1.AppCreatedReasonCreateFailed,
+					Message:            base.TruncateConditionMessage(createErr.Error()),
+					ObservedGeneration: app.Generation,
+				}) {
+					return nil
+				}
+				return r.Status().Update(ctx, latest)
+			}); statusErr != nil {
+				return ctrl.Result{}, errors.Join(createErr, fmt.Errorf("failed to update App status: %w", statusErr))
+			}
+			return ctrl.Result{}, createErr
 		}
 		log.Info("Created LimaVM", "name", limaVMName, "namespace", namespace)
 		return ctrl.Result{}, nil
