@@ -661,6 +661,11 @@ func Test_applySpecToTemplate_VMResources(t *testing.T) {
 			wantMemory: `memory: "4294967296"`,
 		},
 		{
+			name:       "spec memory is rounded up to a whole MiB",
+			spec:       v1alpha1.AppSpec{VirtualMachine: v1alpha1.VirtualMachineSpec{Memory: mustParseQuantity("4115844096")}},
+			wantMemory: `memory: "4116709376"`,
+		},
+		{
 			name: "spec cpus and memory append both lines",
 			spec: v1alpha1.AppSpec{VirtualMachine: v1alpha1.VirtualMachineSpec{
 				CPUs:   4,
