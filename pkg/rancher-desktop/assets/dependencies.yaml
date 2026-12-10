@@ -155,29 +155,29 @@ dockerCompose:
 dockerCredentialHelperOSXKeychain:
   assets:
     - arch: amd64
-      checksum: sha256:6609c5ca7117b2863c59470e662bd055772ec682efbc5383b87b4093ebf47a42
+      checksum: sha256:598f6cbe04457a826d02c4fa4be0a1eb83f22d4509494e1617bac6364c8d4cb6
       filename: docker-credential-osxkeychain
       platform: darwin
-      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-osxkeychain-v0.9.13.darwin-amd64
+      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.14/docker-credential-osxkeychain-v0.9.14.darwin-amd64
     - arch: arm64
-      checksum: sha256:72512a79a6f1757a0b104548614dedc9de26825efcb6a4ee3e719be25578ccc2
+      checksum: sha256:477e2cfb47d738221a17c2dce777db98e80911f0fea0ea1650de0aed2f65a0cd
       filename: docker-credential-osxkeychain
       platform: darwin
-      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-osxkeychain-v0.9.13.darwin-arm64
-  version: 0.9.13
+      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.14/docker-credential-osxkeychain-v0.9.14.darwin-arm64
+  version: 0.9.14
 dockerCredentialHelperPass:
   assets:
     - arch: amd64
-      checksum: sha256:511951c3f27b3bf4f80e50c44558ca406bbbfc048e58d8c17a088c9add1913d4
+      checksum: sha256:c41102129edc7084264a088680f74c803c6b19260437d0e75af6e3ed1b8b7afd
       filename: docker-credential-pass
       platform: linux
-      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-pass-v0.9.13.linux-amd64
+      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.14/docker-credential-pass-v0.9.14.linux-amd64
     - arch: arm64
-      checksum: sha256:3d10c2a8100b8c279bd3114cf627575adf3e59acba660137ee56a171a682a44f
+      checksum: sha256:34f5dbb905c7055911ca09e8bdc36057435e382d9594ced17217644451f006c4
       filename: docker-credential-pass
       platform: linux
-      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-pass-v0.9.13.linux-arm64
-  version: 0.9.13
+      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.14/docker-credential-pass-v0.9.14.linux-arm64
+  version: 0.9.14
 dockerCredentialHelperSecretService:
   assets:
     - arch: amd64
