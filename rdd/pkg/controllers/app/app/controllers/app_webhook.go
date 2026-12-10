@@ -8,8 +8,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
-	"strings"
 
 	"k8s.io/apimachinery/pkg/api/resource"
 	ctrlwebhookadmission "sigs.k8s.io/controller-runtime/pkg/webhook/admission"
@@ -145,22 +143,10 @@ func (v *AppValidator) validateVMType(vmType string) error {
 	if vmType == "" {
 		return nil
 	}
-	vmTypes := v.detectVMTypes()
-	for _, t := range vmTypes {
-		if t.Name != vmType {
-			continue
-		}
-		if !t.Available {
-			return fmt.Errorf("spec.virtualMachine.vmType %q is not available on this host: %s", vmType, t.Reason)
-		}
-		return nil
+	if err := hostinfo.CheckVMType(v.detectVMTypes(), vmType); err != nil {
+		return fmt.Errorf("spec.virtualMachine.vmType %w", err)
 	}
-	names := make([]string, len(vmTypes))
-	for i, t := range vmTypes {
-		names[i] = t.Name
-	}
-	return fmt.Errorf("spec.virtualMachine.vmType %q is not supported on this host; supported VM types: %s",
-		vmType, strings.Join(names, ", "))
+	return nil
 }
 
 // validateMountType rejects a mount type that the VM type does not accept.
@@ -168,14 +154,9 @@ func (v *AppValidator) validateVMType(vmType string) error {
 // starts, and would start a vz VM with the wsl2 mount type without host
 // mounts. An empty mount type selects the VM type's default.
 func validateMountType(vm v1alpha1.VirtualMachineSpec) error {
-	if vm.MountType == "" {
-		return nil
-	}
 	vmType := hostinfo.VMTypeOrDefault(vm.VMType)
-	accepted := hostinfo.MountTypes(vmType)
-	if slices.Contains(accepted, vm.MountType) {
-		return nil
+	if err := hostinfo.CheckMountType(vmType, vm.MountType); err != nil {
+		return fmt.Errorf("spec.virtualMachine.mountType %w", err)
 	}
-	return fmt.Errorf("spec.virtualMachine.mountType %q is not supported by vmType %q; supported mount types: %s",
-		vm.MountType, vmType, strings.Join(accepted, ", "))
+	return nil
 }
