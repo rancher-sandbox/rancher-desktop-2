@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/lima-vm/lima/v2/pkg/driverutil"
 	"github.com/lima-vm/lima/v2/pkg/limayaml"
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -81,6 +82,17 @@ func validateTemplateData(ctx context.Context, data map[string]string) (ctrlwebh
 	y, err := limayaml.Load(ctx, []byte(templateData), "")
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse template: %w", err)
+	}
+	// Lima's callers set an unset vmType to Lima's default before they
+	// validate a template, and Validate dereferences vmType for a Windows
+	// guest, so this code does the same. It leaves a set vmType alone. For a
+	// name that isn't built in, ResolveVMType scans for Lima drivers and can
+	// write Lima's driver map without a lock while other admission requests
+	// run.
+	if y.VMType == nil {
+		if err := driverutil.ResolveVMType(y); err != nil {
+			return nil, fmt.Errorf("failed to validate template: %w", err)
+		}
 	}
 	// Second parameter controls whether to log warnings via logrus.Warn
 	if err := limayaml.Validate(y, false); err != nil {
