@@ -405,6 +405,22 @@ EOF
 # Restart tests
 # These tests verify the restart mechanism: annotation → status.restartNeeded → stop → start.
 
+assert_guest_agent_active() {
+    run --separate-stderr -0 rdd lima shell "${VM_NAME}" systemctl is-active lima-guestagent
+    assert_output "active"
+}
+
+@test "replace the guest agent unit with one that fails at every start" {
+    skip_on_windows "only the raw image has the guest agent's start-limit drop-in"
+    # This unit fails at every start until Lima rewrites it late in the next
+    # boot, as a vsock unit does after a switch to qemu.
+    rdd lima shell "${VM_NAME}" sudo sed -i 's|^ExecStart=.*|ExecStart=/usr/bin/false|' \
+        /etc/systemd/system/lima-guestagent.service
+    rdd lima shell "${VM_NAME}" sync
+    run -0 rdd lima shell "${VM_NAME}" cat /etc/systemd/system/lima-guestagent.service
+    assert_line "ExecStart=/usr/bin/false"
+}
+
 @test "restart running VM via rdd limavm restart" {
     run -0 get_restart_count "${VM_NAME}"
     local before_count=${output}
@@ -414,6 +430,12 @@ EOF
 
     run -0 get_restart_count "${VM_NAME}"
     assert_output "$((before_count + 1))"
+}
+
+@test "guest agent runs after a boot that started with a failing unit" {
+    skip_on_windows "only the raw image has the guest agent's start-limit drop-in"
+    # SSH inside the guest may not be ready immediately after Running=True
+    try --max 12 --delay 5 -- assert_guest_agent_active
 }
 
 @test "verify restartNeeded cleared and annotation removed after restart" {
