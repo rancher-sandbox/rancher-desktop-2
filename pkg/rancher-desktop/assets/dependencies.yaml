@@ -194,16 +194,16 @@ dockerCredentialHelperSecretService:
 dockerCredentialHelperWinCred:
   assets:
     - arch: amd64
-      checksum: sha256:5d22527531c4234f8a0bca7f803cb4f8a0834a6a7913042f7bc6f462f0af2ac2
+      checksum: sha256:9c775ddb9178d1b13c209faad9b851ce414d0099745f7dd557300ae54d50829f
       filename: docker-credential-wincred.exe
       platform: windows
-      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-wincred-v0.9.13.windows-amd64.exe
+      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.14/docker-credential-wincred-v0.9.14.windows-amd64.exe
     - arch: arm64
-      checksum: sha256:b74a94ac8d1a92211ece2f546274f0e12cd968330b755d7e3112343047f9a705
+      checksum: sha256:2cb36ade553a7810e7aceea8021c3d92da5bad6f8fd54c46da37ffc535d0e5e3
       filename: docker-credential-wincred.exe
       platform: windows
-      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-wincred-v0.9.13.windows-arm64.exe
-  version: 0.9.13
+      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.14/docker-credential-wincred-v0.9.14.windows-arm64.exe
+  version: 0.9.14
 electron:
   assets:
     - arch: amd64
