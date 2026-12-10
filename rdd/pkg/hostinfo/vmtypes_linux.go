@@ -6,5 +6,5 @@ package hostinfo
 
 // DetectVMTypes lists the types for Linux, where QEMU is the only choice.
 func DetectVMTypes() []VMType {
-	return []VMType{vmTypeIf(VMTypeQEMU, checkQEMU())}
+	return []VMType{vmTypeIf(VMTypeQEMU, checkQEMU(hostArch()))}
 }

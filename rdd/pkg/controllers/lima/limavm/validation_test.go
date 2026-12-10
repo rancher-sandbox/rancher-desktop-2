@@ -72,7 +72,7 @@ func TestValidateTemplateData(t *testing.T) {
 	ctx := context.Background()
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := validateTemplateData(ctx, tc.data)
+			_, err := loadTemplateData(ctx, tc.data)
 
 			if tc.expectError && err == nil {
 				t.Errorf("Expected error, but got none")

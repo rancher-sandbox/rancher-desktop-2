@@ -14,7 +14,7 @@ import (
 func DetectVMTypes() []VMType {
 	types := []VMType{
 		{Name: VMTypeVZ, Available: true},
-		vmTypeIf(VMTypeQEMU, checkQEMU()),
+		vmTypeIf(VMTypeQEMU, checkQEMU(hostArch())),
 	}
 	// Lima builds its krunkit driver for Apple silicon only.
 	if goruntime.GOARCH == "arm64" {

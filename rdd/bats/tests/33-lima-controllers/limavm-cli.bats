@@ -4,8 +4,9 @@ load '../../helpers/load'
 
 LIMA_TEST_NS="lima-test-ns"
 
-# non-functional template, but passes Lima validation
-TEMPLATE='images: [{"location":"https://foo.test."}]'
+# non-functional template, but passes Lima validation and the host check
+TEMPLATE="vmType: $(builtin_vm_type)
+images: [{\"location\":\"https://foo.test.\"}]"
 
 local_setup_file() {
     setup_rdd_control_plane "lima"

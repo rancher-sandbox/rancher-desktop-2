@@ -36,15 +36,21 @@ func TestCheckQEMU(t *testing.T) {
 	exe, err := os.Executable()
 	assert.NilError(t, err)
 	t.Setenv(env, exe+" -debug")
-	assert.NilError(t, checkQEMU(), "an executable named by the override is found")
+	assert.NilError(t, checkQEMU(hostArch()), "an executable named by the override is found")
+
+	// Lima's armv7l and ppc64le guests use QEMU's arm and ppc64 emulators.
+	for arch, archEnv := range map[string]string{"armv7l": "QEMU_SYSTEM_ARM", "ppc64le": "QEMU_SYSTEM_PPC64"} {
+		t.Setenv(archEnv, exe)
+		assert.NilError(t, checkQEMU(arch), "$%s names the emulator for %s", archEnv, arch)
+	}
 
 	spaced := filepath.Join(t.TempDir(), "qemu system")
 	assert.NilError(t, os.WriteFile(spaced, nil, 0o755))
 	t.Setenv(env, `"`+spaced+`" -debug`)
-	assert.NilError(t, checkQEMU(), "a quoted path with a space is one word")
+	assert.NilError(t, checkQEMU(hostArch()), "a quoted path with a space is one word")
 
 	t.Setenv(env, "/nonexistent/qemu-system")
-	err = checkQEMU()
+	err = checkQEMU(hostArch())
 	assert.Assert(t, err != nil)
 	assert.Assert(t, strings.Contains(err.Error(), "stat /nonexistent/qemu-system: no such file or directory"), err)
 }

@@ -6,8 +6,9 @@
 // memory) that back both the HostInfo CRD Status advertised to the GUI and the
 // ceilings enforced by the App admission webhooks. Keeping a single Detect()
 // ensures those two contracts can never drift apart. DetectVMTypes tells the
-// App admission webhook which VM types this host offers, and whether it can
-// run each one.
+// App and LimaVM template admission webhooks which VM types this host offers,
+// and whether it can run each one. Both webhooks check a named VM type with
+// CheckVMType and a mount type with CheckMountType.
 package hostinfo
 
 import (

@@ -301,7 +301,10 @@ EOF
 }
 
 @test "reject direct deletion of LimaVM while owned by App" {
-    run -1 rdd ctl delete limavm "${VM_NAME}" --namespace "${RDD_APP_NAMESPACE}" --grace-period=0
+    # With --wait=false, a delete that admission wrongly accepts fails here
+    # instead of waiting for the LimaVM's owned-by-App finalizer, which comes
+    # off only when the App is deleted.
+    run -1 rdd ctl delete limavm "${VM_NAME}" --namespace "${RDD_APP_NAMESPACE}" --grace-period=0 --wait=false
     assert_output --partial "Forbidden"
     assert_output --partial "owned by App"
     assert_output --partial "delete the App resource instead"
