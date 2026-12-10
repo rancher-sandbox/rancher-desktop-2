@@ -44,6 +44,14 @@ func TestValidateTemplateData(t *testing.T) {
 			errorContains: "failed to validate template",
 		},
 		{
+			// Lima's default VM type for riscv64 is qemu on every host, and
+			// Lima runs a Windows guest on qemu only for x86_64 and aarch64.
+			name:          "Windows guest without vmType is validated with Lima's default",
+			data:          map[string]string{v1alpha1.TemplateConfigMapKey: "os: Windows\narch: riscv64\nimages: [{location: \"https://example.com/image.qcow2\"}]"},
+			expectError:   true,
+			errorContains: "Windows guest is only supported on [",
+		},
+		{
 			name:        "valid minimal template",
 			data:        map[string]string{v1alpha1.TemplateConfigMapKey: `images: [{location: "https://example.com/image.qcow2"}]`},
 			expectError: false,
