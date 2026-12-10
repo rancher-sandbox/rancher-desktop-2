@@ -194,49 +194,49 @@ dockerCredentialHelperSecretService:
 dockerCredentialHelperWinCred:
   assets:
     - arch: amd64
-      checksum: sha256:5d22527531c4234f8a0bca7f803cb4f8a0834a6a7913042f7bc6f462f0af2ac2
+      checksum: sha256:9c775ddb9178d1b13c209faad9b851ce414d0099745f7dd557300ae54d50829f
       filename: docker-credential-wincred.exe
       platform: windows
-      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-wincred-v0.9.13.windows-amd64.exe
+      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.14/docker-credential-wincred-v0.9.14.windows-amd64.exe
     - arch: arm64
-      checksum: sha256:b74a94ac8d1a92211ece2f546274f0e12cd968330b755d7e3112343047f9a705
+      checksum: sha256:2cb36ade553a7810e7aceea8021c3d92da5bad6f8fd54c46da37ffc535d0e5e3
       filename: docker-credential-wincred.exe
       platform: windows
-      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.13/docker-credential-wincred-v0.9.13.windows-arm64.exe
-  version: 0.9.13
+      url: https://github.com/docker/docker-credential-helpers/releases/download/v0.9.14/docker-credential-wincred-v0.9.14.windows-arm64.exe
+  version: 0.9.14
 electron:
   assets:
     - arch: amd64
-      checksum: sha256:9ce4b0e25ce95e743b2d8f04ebfbfd76027060ff8b47829de22334fbdbdd4cc4
-      filename: electron-v45.5.0-darwin-x64.zip
+      checksum: sha256:46449a1acf41cb4e42a6439007051af20217df58c71db7edd502f2f749ddffa4
+      filename: electron-v45.6.0-darwin-x64.zip
       platform: darwin
-      url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-darwin-x64.zip
+      url: https://github.com/electron/electron/releases/download/v45.6.0/electron-v45.6.0-darwin-x64.zip
     - arch: arm64
-      checksum: sha256:00d345b061064de7e6e2c02bec7ffa1adb7ef488fe4b673bd8ad3e059a182245
-      filename: electron-v45.5.0-darwin-arm64.zip
+      checksum: sha256:991f1fd0f39a7583f5699db441b706972b9dc8a7bfebf729f0ce1de8e4f49a41
+      filename: electron-v45.6.0-darwin-arm64.zip
       platform: darwin
-      url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-darwin-arm64.zip
+      url: https://github.com/electron/electron/releases/download/v45.6.0/electron-v45.6.0-darwin-arm64.zip
     - arch: amd64
-      checksum: sha256:36b44cd0c3d355ee74557bea2353e4539f96e1a09733a52a052bd093134a6142
-      filename: electron-v45.5.0-linux-x64.zip
+      checksum: sha256:eff2a0a09060c5ab97420a0bcc00d23c43e704553f13d5d4407a42ffad6ac772
+      filename: electron-v45.6.0-linux-x64.zip
       platform: linux
-      url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-linux-x64.zip
+      url: https://github.com/electron/electron/releases/download/v45.6.0/electron-v45.6.0-linux-x64.zip
     - arch: arm64
-      checksum: sha256:f2bd21b4167dbf0d27968347127afa6703161fdb513b1f3c61da5de9289cac0a
-      filename: electron-v45.5.0-linux-arm64.zip
+      checksum: sha256:cfd7a0d5a21fd69a52f58447d016006486012634f10d5954772f286a3a68d395
+      filename: electron-v45.6.0-linux-arm64.zip
       platform: linux
-      url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-linux-arm64.zip
+      url: https://github.com/electron/electron/releases/download/v45.6.0/electron-v45.6.0-linux-arm64.zip
     - arch: amd64
-      checksum: sha256:20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd
-      filename: electron-v45.5.0-win32-x64.zip
+      checksum: sha256:db3d574a51ccedc5b113002b364a9f5d89def2764dc42f9c3bbcf4fb49759ce9
+      filename: electron-v45.6.0-win32-x64.zip
       platform: windows
-      url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-win32-x64.zip
+      url: https://github.com/electron/electron/releases/download/v45.6.0/electron-v45.6.0-win32-x64.zip
     - arch: arm64
-      checksum: sha256:5b00f9a9fb4dff9ce448b7ff33eae14af9318b3207f7a66170254cd541becd48
-      filename: electron-v45.5.0-win32-arm64.zip
+      checksum: sha256:288806c8f5c58faa94ae76c2df8f607972d3a5125e25a929b0b8f9a6d9c1e04e
+      filename: electron-v45.6.0-win32-arm64.zip
       platform: windows
-      url: https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-win32-arm64.zip
-  version: 45.5.0
+      url: https://github.com/electron/electron/releases/download/v45.6.0/electron-v45.6.0-win32-arm64.zip
+  version: 45.6.0
 helm:
   assets:
     - arch: amd64
