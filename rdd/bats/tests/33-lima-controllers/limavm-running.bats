@@ -226,6 +226,44 @@ EOF
     try --max 30 --delay 1 --until-fail -- assert_instance_running "${VM_NAME}"
 }
 
+# Start failure tests
+# Lima has no driver named bogus, so it cannot load an instance's lima.yaml
+# that sets vmType: bogus. The template webhook doesn't check drivers, so it
+# accepts such a template.
+UNLOADABLE_TEMPLATE="vmType: bogus
+$(sed '/^vmType:/d' <<<"${RUNNING_TEMPLATE}")"
+
+@test "update template to an unregistered VM type" {
+    rdd ctl patch configmap "${TEMPLATE_NAME}" --namespace "${NAMESPACE}" --type=merge \
+        --patch "$(jq -n --arg t "${UNLOADABLE_TEMPLATE}" '{"data":{"template":$t}}')"
+    run -0 rdd ctl get configmap "${TEMPLATE_NAME}" --namespace "${NAMESPACE}" \
+        --output jsonpath='{.metadata.resourceVersion}'
+    rdd ctl wait --for=jsonpath='{.status.observedTemplateResourceVersion}'="${output}" \
+        "limavm/${VM_NAME}" --namespace "${NAMESPACE}" --timeout=30s
+}
+
+@test "verify start fails with Lima's error when lima.yaml cannot load" {
+    rdd ctl patch limavm "${VM_NAME}" --namespace "${NAMESPACE}" \
+        --type=merge --patch '{"spec":{"running":true}}'
+    rdd ctl wait-condition "limavm/${VM_NAME}" Running=False --namespace "${NAMESPACE}" \
+        --reason=StartFailed --timeout=30s
+    run -0 rdd ctl get limavm "${VM_NAME}" --namespace "${NAMESPACE}" \
+        --output jsonpath='{.status.conditions[?(@.type=="Running")].message}'
+    assert_output --partial "vmType \`bogus\` is not a registered driver"
+
+    # The controller retries the refused start without resetting Running to
+    # Reconciling in between, so the condition changes to StartFailed only once.
+    run -0 grep --count "\"Condition changed\".*LimaVM=\"${NAMESPACE}/${VM_NAME}\".*reason=\"StartFailed\"" "${RDD_STDERR_LOG}"
+    assert_output 1
+}
+
+@test "fix the template and verify the VM starts" {
+    rdd ctl patch configmap "${TEMPLATE_NAME}" --namespace "${NAMESPACE}" --type=merge \
+        --patch "$(jq -n --arg t "${RUNNING_TEMPLATE}" '{"data":{"template":$t}}')"
+    rdd ctl wait-condition "limavm/${VM_NAME}" Running --namespace "${NAMESPACE}" \
+        --reason=Started --timeout=300s
+}
+
 # Crash recovery tests
 # These tests verify that the controller recovers when the hostagent crashes.
 # On VZ the VM dies with the hostagent (runs in-process) so Lima sees Stopped.

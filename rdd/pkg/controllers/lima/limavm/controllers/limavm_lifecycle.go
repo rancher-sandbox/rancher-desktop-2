@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -138,7 +139,14 @@ func (r *LimaVMReconciler) handleRunningState(ctx context.Context, limaVM *v1alp
 	// stopped VM with no watcher oscillates between False/Stopped and
 	// Unknown/Reconciling on every reconcile triggered by the App controller's
 	// Owns() watch.
-	if shouldRun && phase == phaseUnknown && !base.HasConditionWithReason(limaVM.Status.Conditions, ConditionRunning, metav1.ConditionUnknown, ReasonReconciling) {
+	// Skip StartFailed too. When lima.yaml cannot load, startInstance refuses
+	// the start before it writes Starting, and it doesn't start a watcher. If
+	// the reset ran, its status write would trigger the next start attempt at
+	// once, and controller-runtime's backoff for the returned error would
+	// never apply. Other failed starts write Starting first, so their own
+	// status writes trigger the next attempt at once either way.
+	if shouldRun && phase == phaseUnknown && !base.HasConditionWithReason(limaVM.Status.Conditions, ConditionRunning, metav1.ConditionUnknown, ReasonReconciling) &&
+		!base.HasConditionWithReason(limaVM.Status.Conditions, ConditionRunning, metav1.ConditionFalse, ReasonStartFailed) {
 		logger.Info("No watcher for instance, resetting Running condition to Unknown")
 		if err := r.updateCondition(ctx, limaVM, ConditionRunning, metav1.ConditionUnknown, ReasonReconciling, "Verifying instance state after controller restart"); err != nil {
 			logger.Error(err, "Failed to reset Running condition")
@@ -354,6 +362,21 @@ func wsl2RegistrationIsOrphaned(inst *limatype.Instance) bool {
 // reconciler can handle other work while the VM boots.
 func (r *LimaVMReconciler) startInstance(ctx context.Context, limaVM *v1alpha1.LimaVM, inst *limatype.Instance) (ctrl.Result, error) {
 	logger := log.FromContext(ctx)
+
+	// Lima's store.Inspect leaves Config nil only when it cannot load
+	// lima.yaml. The hostagent inspects the instance again and dereferences
+	// Config without checking inst.Errors, so it would crash. `limactl start`
+	// refuses an instance with any inspection error, but the hostagent
+	// ignores the other errors, so refuse only this one.
+	if inst.Config == nil {
+		err := fmt.Errorf("errors inspecting instance: %w", errors.Join(inst.Errors...))
+		logger.Error(err, "Refusing to start Lima instance", "instance", limaVM.Name)
+		if updateErr := r.updateCondition(ctx, limaVM, ConditionRunning, metav1.ConditionFalse, ReasonStartFailed, err.Error()); updateErr != nil {
+			logger.Error(updateErr, "Failed to update status after inspection errors")
+		}
+		return ctrl.Result{}, err
+	}
+
 	logger.Info("Starting Lima instance", "instance", limaVM.Name)
 
 	// Record the Starting condition before any slow operations (waitForPIDFile
