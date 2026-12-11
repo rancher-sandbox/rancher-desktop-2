@@ -11,6 +11,7 @@
 package embedded
 
 // Distro is the xz-compressed guest distro image, either the raw disk image
-// that Lima's vz and qemu drivers boot or, on Windows, the rootfs tarball that
-// WSL2 imports. It is empty in a build without the with_distro tag.
+// that Lima's vz, qemu, and krunkit drivers boot or, on Windows, the rootfs
+// tarball that WSL2 imports. It is empty in a build without the with_distro
+// tag.
 var Distro string

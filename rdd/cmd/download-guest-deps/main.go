@@ -134,9 +134,9 @@ func run(ctx context.Context, log io.Writer, manifestPath, destDir, cacheDir, go
 // buildSelector picks the asset a dependency ships for the build target. Guest
 // dependencies run in the Linux VM, so every asset is a linux one whatever the
 // host; only the image variant follows the host, because WSL2 imports the
-// rootfs tarball while Lima's vz and qemu drivers boot the raw ext4 image. A
-// dependency that ships one artifact per architecture records no variant and
-// matches either way.
+// rootfs tarball while Lima's vz, qemu, and krunkit drivers boot the raw ext4
+// image. A dependency that ships one artifact per architecture records no
+// variant and matches either way.
 func buildSelector(goos, goarch string) guestdeps.Selector {
 	variant := "raw"
 	if goos == "windows" {
