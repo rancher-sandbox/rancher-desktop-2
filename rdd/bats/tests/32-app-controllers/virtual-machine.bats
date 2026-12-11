@@ -45,6 +45,8 @@ local_setup_file() {
     run -0 rdd set --help
     assert_output --partial "virtualMachine.cpus"
     assert_output --partial "virtualMachine.memory"
+    assert_output --partial "virtualMachine.vmType"
+    assert_output --partial "virtualMachine.mountType"
 }
 
 @test "rdd set virtualMachine.cpus stores the value" {
@@ -128,4 +130,32 @@ local_setup_file() {
     rdd ctl patch app "${APP_NAME}" \
         --type='merge' --dry-run=server \
         -p='{"spec":{"virtualMachine":{"cpus":0}}}'
+}
+
+@test "webhook accepts the platform's default VM type and mount type" {
+    rdd ctl patch app "${APP_NAME}" \
+        --type='merge' --dry-run=server \
+        -p="{\"spec\":{\"virtualMachine\":{\"vmType\":\"$(builtin_vm_type)\",\"mountType\":\"$(builtin_mount_type)\"}}}"
+}
+
+@test "webhook rejects a mount type that the VM type does not accept" {
+    # Leave vmType alone, so the webhook checks only the mount type.
+    vm_type=$(builtin_vm_type)
+    case ${vm_type} in
+    qemu) rejected=wsl2 ;;
+    *) rejected=9p ;;
+    esac
+
+    run -1 rdd ctl patch app "${APP_NAME}" \
+        --type='merge' --dry-run=server \
+        -p="{\"spec\":{\"virtualMachine\":{\"mountType\":\"${rejected}\"}}}"
+    assert_output --partial "denied the request"
+    assert_output --partial "spec.virtualMachine.mountType \"${rejected}\" is not supported by vmType \"${vm_type}\""
+}
+
+@test "the CRD schema rejects an unknown VM type" {
+    run -1 rdd ctl patch app "${APP_NAME}" \
+        --type='merge' --dry-run=server \
+        -p='{"spec":{"virtualMachine":{"vmType":"bogus"}}}'
+    assert_output --partial "Unsupported value"
 }

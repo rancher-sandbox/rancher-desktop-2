@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: SUSE LLC
+// SPDX-FileCopyrightText: The Rancher Desktop Authors
+
+package hostinfo
+
+import goruntime "runtime"
+
+// VM types that spec.virtualMachine.vmType accepts.
+const (
+	VMTypeVZ      = "vz"
+	VMTypeQEMU    = "qemu"
+	VMTypeKrunkit = "krunkit"
+	VMTypeWSL2    = "wsl2"
+)
+
+// AllVMTypes returns every valid spec.virtualMachine.vmType value.
+func AllVMTypes() []string {
+	return []string{VMTypeVZ, VMTypeQEMU, VMTypeKrunkit, VMTypeWSL2}
+}
+
+// Mount types that spec.virtualMachine.mountType accepts.
+const (
+	MountTypeVirtiofs     = "virtiofs"
+	MountType9p           = "9p"
+	MountTypeReverseSSHFS = "reverse-sshfs"
+	MountTypeWSL2         = "wsl2"
+)
+
+// DefaultVMType returns the VM type that rdd uses when the App spec leaves it
+// unset: vz on macOS, wsl2 on Windows, and qemu elsewhere.
+func DefaultVMType() string {
+	switch goruntime.GOOS {
+	case "darwin":
+		return VMTypeVZ
+	case "windows":
+		return VMTypeWSL2
+	default:
+		return VMTypeQEMU
+	}
+}
+
+// VMTypeOrDefault returns vmType, or DefaultVMType when vmType is empty.
+func VMTypeOrDefault(vmType string) string {
+	if vmType == "" {
+		return DefaultVMType()
+	}
+	return vmType
+}
+
+// MountTypes lists the mount types that Lima accepts for vmType on this OS,
+// with rdd's default first. It returns nil for a VM type without mount types.
+func MountTypes(vmType string) []string {
+	switch vmType {
+	case VMTypeVZ, VMTypeKrunkit:
+		return []string{MountTypeVirtiofs, MountTypeReverseSSHFS}
+	case VMTypeQEMU:
+		// Lima's QEMU driver supports virtiofs only on a Linux host, and
+		// doesn't support 9p on a Windows host.
+		switch goruntime.GOOS {
+		case "linux":
+			return []string{MountType9p, MountTypeReverseSSHFS, MountTypeVirtiofs}
+		case "windows":
+			return []string{MountTypeReverseSSHFS}
+		}
+		return []string{MountType9p, MountTypeReverseSSHFS}
+	case VMTypeWSL2:
+		return []string{MountTypeWSL2}
+	}
+	return nil
+}

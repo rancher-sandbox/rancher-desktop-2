@@ -233,7 +233,7 @@ import { IoRancherdesktopAppV1alpha1AppSpecApplication, IoRancherdesktopAppV1alp
 import { IoRancherdesktopAppV1alpha1AppSpecApplicationUpdates } from '../models/IoRancherdesktopAppV1alpha1AppSpecApplicationUpdates';
 import { IoRancherdesktopAppV1alpha1AppSpecContainerEngine, IoRancherdesktopAppV1alpha1AppSpecContainerEngineNameEnum   } from '../models/IoRancherdesktopAppV1alpha1AppSpecContainerEngine';
 import { IoRancherdesktopAppV1alpha1AppSpecKubernetes } from '../models/IoRancherdesktopAppV1alpha1AppSpecKubernetes';
-import { IoRancherdesktopAppV1alpha1AppSpecVirtualMachine } from '../models/IoRancherdesktopAppV1alpha1AppSpecVirtualMachine';
+import { IoRancherdesktopAppV1alpha1AppSpecVirtualMachine  , IoRancherdesktopAppV1alpha1AppSpecVirtualMachineMountTypeEnum  , IoRancherdesktopAppV1alpha1AppSpecVirtualMachineVmTypeEnum   } from '../models/IoRancherdesktopAppV1alpha1AppSpecVirtualMachine';
 import { IoRancherdesktopAppV1alpha1AppStatus } from '../models/IoRancherdesktopAppV1alpha1AppStatus';
 import { IoRancherdesktopAppV1alpha1AppStatusConditionsInner    , IoRancherdesktopAppV1alpha1AppStatusConditionsInnerStatusEnum    } from '../models/IoRancherdesktopAppV1alpha1AppStatusConditionsInner';
 import { IoRancherdesktopAppV1alpha1Demo } from '../models/IoRancherdesktopAppV1alpha1Demo';
@@ -447,6 +447,8 @@ let primitives = [
 let enumsMap: Set<string> = new Set<string>([
     "IoRancherdesktopAppV1alpha1AppSpecApplicationAddPathEnum",
     "IoRancherdesktopAppV1alpha1AppSpecContainerEngineNameEnum",
+    "IoRancherdesktopAppV1alpha1AppSpecVirtualMachineMountTypeEnum",
+    "IoRancherdesktopAppV1alpha1AppSpecVirtualMachineVmTypeEnum",
     "IoRancherdesktopAppV1alpha1AppStatusConditionsInnerStatusEnum",
     "IoRancherdesktopContainersV1alpha1ContainerCreateRequestSpecStateEnum",
     "IoRancherdesktopContainersV1alpha1ContainerStatusStatusEnum",

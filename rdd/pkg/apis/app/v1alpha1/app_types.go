@@ -193,6 +193,18 @@ type VirtualMachineSpec struct {
 	// controller fills in the default amount.
 	// +optional
 	Memory *resource.Quantity `json:"memory,omitempty"`
+	// vmType selects the hypervisor that runs the VM. When unset, rdd uses
+	// vz on macOS, qemu on Linux, and wsl2 on Windows.
+	// +kubebuilder:validation:Enum=vz;qemu;krunkit;wsl2
+	// +optional
+	VMType string `json:"vmType,omitempty"`
+	// mountType selects how host directories are shared into the VM. When
+	// unset, rdd uses the VM type's default: virtiofs for vz and krunkit, 9p
+	// for qemu (reverse-sshfs on Windows), and wsl2 for wsl2. The App webhook
+	// rejects a mount type that the VM type does not accept.
+	// +kubebuilder:validation:Enum=virtiofs;9p;reverse-sshfs;wsl2
+	// +optional
+	MountType string `json:"mountType,omitempty"`
 }
 
 // ContainerEngineSpec defines the desired container engine configuration.
