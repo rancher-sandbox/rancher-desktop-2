@@ -86,6 +86,10 @@ NERDCTL_BIN_NAMES := buildctl buildkitd containerd containerd-shim-runc-v2 ctr n
 CNI_PLUGIN_NAMES := bridge dhcp firewall host-local ipvlan loopback macvlan portmap tuning
 NERDCTL_BINARIES := $(addprefix $(NERDCTL_DIR)/bin/,$(NERDCTL_BIN_NAMES)) \
 	$(addprefix $(NERDCTL_DIR)/libexec/cni/,$(CNI_PLUGIN_NAMES))
+DOCKER_DEB := $(OVERLAY_BUILD)/docker-ce.deb
+DOCKER_DIR := $(OVERLAY_BUILD)/docker
+DOCKER_DEB_MEMBERS := usr/bin/dockerd usr/bin/docker-proxy usr/libexec/docker/docker-init
+DOCKER_BINARIES := $(addprefix $(DOCKER_DIR)/,$(DOCKER_DEB_MEMBERS))
 FLANNEL_TARBALL := $(OVERLAY_BUILD)/flannel-cni.tgz
 FLANNEL_BINARY := $(OVERLAY_BUILD)/flannel-cni/flannel
 
@@ -103,7 +107,7 @@ NETWORKING_SRC := $(shell find src/networking -name '*.go') src/networking/go.mo
 RD_INIT_SRC := $(shell find src/rd-init -name '*.go') src/rd-init/go.mod src/rd-init/go.sum
 RDD_GUEST_SRC := $(shell find src/rdd-guest -name '*.go') src/rdd-guest/go.mod src/rdd-guest/go.sum
 
-OVERLAY_SOURCES := overlay/manifest.yaml overlay/nerdctl $(MKCERT) $(NERDCTL_BINARIES) $(FLANNEL_BINARY) \
+OVERLAY_SOURCES := overlay/manifest.yaml overlay/nerdctl $(MKCERT) $(NERDCTL_BINARIES) $(DOCKER_BINARIES) $(FLANNEL_BINARY) \
 	$(shell find overlay/root -type f 2>/dev/null) $(GUEST_BINARIES)
 OVERLAY_TOOL_SOURCES := $(filter-out %_test.go, \
 	$(wildcard cmd/distro-overlay/*.go pkg/overlay/*.go pkg/sparse/*.go))
@@ -186,7 +190,7 @@ $(PRISTINE_DISTRO): FORCE
 		--dest $(OVERLAY_BUILD) $(if $(STAGE_DISTRO),--stage 'distro=$(STAGE_DISTRO)')
 
 # That same run stages these, so they have no recipe of their own.
-$(MKCERT) $(NERDCTL_TARBALL) $(FLANNEL_TARBALL): $(PRISTINE_DISTRO) ;
+$(MKCERT) $(NERDCTL_TARBALL) $(DOCKER_DEB) $(FLANNEL_TARBALL): $(PRISTINE_DISTRO) ;
 
 # The overlay takes the container runtime from nerdctl-full, so containerd,
 # runc and the CNI plugins follow the nerdctl version we pin. tar restores the
@@ -200,6 +204,16 @@ $(NERDCTL_DIR)/bin/nerdctl: $(NERDCTL_TARBALL)
 	touch $(NERDCTL_BINARIES)
 
 $(filter-out $(NERDCTL_DIR)/bin/nerdctl,$(NERDCTL_BINARIES)): $(NERDCTL_DIR)/bin/nerdctl ;
+
+# dockerd and its two helpers come out of Docker's docker-ce deb. extract-deb
+# reads the ar and xz formats itself, since Windows has no ar to rely on. Like
+# the downloader, it runs on the host, and it writes fresh files, so make sees
+# them as newer than the deb.
+$(DOCKER_DIR)/usr/bin/dockerd: $(DOCKER_DEB)
+	WSLENV=${WSLENV}:GOOS:GOARCH GOOS=$(HOST_OS) GOARCH=$(HOST_ARCH) \
+	go$(EXE) run ./cmd/extract-deb --dest $(DOCKER_DIR) $< $(DOCKER_DEB_MEMBERS)
+
+$(filter-out $(DOCKER_DIR)/usr/bin/dockerd,$(DOCKER_BINARIES)): $(DOCKER_DIR)/usr/bin/dockerd ;
 
 # The flannel tarball holds one file, named for the architecture. Renaming it
 # on extraction keeps the manifest free of the architecture.

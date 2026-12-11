@@ -2,9 +2,9 @@
 # distro. `make build-rdd` applies this manifest with --source overlay, so a
 # source path is relative to this directory.
 #
-# download-guest-deps stages mkcert, the nerdctl-full tarball and the flannel
-# CNI plugin tarball under build/, and the Makefile unpacks the binaries we use
-# out of them. Each executable has its own entry, because a tree copy would set
+# download-guest-deps stages mkcert, the nerdctl-full tarball, the docker-ce
+# deb and the flannel CNI plugin tarball under build/, and the Makefile unpacks
+# the binaries we use out of them. Each executable has its own entry, because a tree copy would set
 # mode 0644.
 #
 # Everything goes under /usr/local, because the raw image backend cannot add
@@ -71,6 +71,18 @@ entries:
   source: build/mkcert
   mode: "0755"
 
+# dockerd and the helpers it looks for in /usr/local/libexec/docker before
+# anywhere else, from Docker's docker-ce deb.
+- path: /usr/local/bin/dockerd
+  source: build/docker/usr/bin/dockerd
+  mode: "0755"
+- path: /usr/local/libexec/docker/docker-proxy
+  source: build/docker/usr/bin/docker-proxy
+  mode: "0755"
+- path: /usr/local/libexec/docker/docker-init
+  source: build/docker/usr/libexec/docker/docker-init
+  mode: "0755"
+
 # Guest binaries built from the sources under src/. The Makefile
 # cross-compiles them for the distro's architecture into build/guest/.
 - path: /usr/local/bin/rancher-desktop-guest-agent
@@ -131,6 +143,10 @@ entries:
   source: root/usr/local/lib/systemd/system/buildkitd.service
 - path: /usr/local/lib/systemd/system/buildkitd.socket
   source: root/usr/local/lib/systemd/system/buildkitd.socket
+- path: /usr/local/lib/systemd/system/docker.service
+  source: root/usr/local/lib/systemd/system/docker.service
+- path: /usr/local/lib/systemd/system/docker.socket
+  source: root/usr/local/lib/systemd/system/docker.socket
 # journal-to-console.service mirrors the journal to the VM's serial console, and
 # Lima saves that console's output as a boot log. Lima's WSL2 driver doesn't
 # keep a console log, so only the raw profile needs this unit.
@@ -236,6 +252,10 @@ entries:
   source: root/etc/cni/net.d/10-flannel.conflist
 - path: /etc/containerd/config.toml
   source: root/etc/containerd/config.toml
+- path: /etc/docker/daemon.json
+  source: root/etc/docker/daemon.json
+- path: /usr/local/lib/sysusers.d/docker.conf
+  source: root/usr/local/lib/sysusers.d/docker.conf
 - path: /etc/sudoers.d/10-path-local
   source: root/etc/sudoers.d/10-path-local
 - path: /etc/sudoers.d/20-wsl-everyone

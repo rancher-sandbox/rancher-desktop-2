@@ -199,12 +199,16 @@ local_setup_file() {
 }
 
 @test "wait for dockerd to be ready with moby container engine" {
-    # Per-try timeout guards against an ssh session that connects but then
-    # blocks on an unresponsive dockerd socket inside the VM: `ssh` keeps
-    # the channel alive via keepalives, so the default retry loop would
-    # otherwise wait for the remote command forever.
-    try --max 10 --delay 3 --per-try-timeout 30s \
-        -- rdd limavm shell "${VM_NAME}" sudo docker info
+    if is_windows; then
+        export DOCKER_HOST="npipe:////./pipe/docker_engine"
+    else
+        run -0 rdd svc paths docker_socket
+        export DOCKER_HOST="unix://${output}"
+    fi
+    # A request can hang when dockerd accepts the connection but does not
+    # answer yet, so the per-try timeout keeps one stuck request from
+    # stalling the retry loop.
+    try --max 10 --delay 3 --per-try-timeout 30s -- docker info
 }
 
 @test "containerd is not running with moby container engine" {
