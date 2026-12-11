@@ -13,7 +13,7 @@ BATS_CORE := ./lib/bats-core/bin/bats
 # The value has to cover the slowest target on the macos-15-intel runners.
 # That target's run time varies a lot from one run to the next, so the
 # value leaves a wide margin.
-BATS_TIMEOUT ?= 4500
+BATS_TIMEOUT ?= 2700
 # --timing puts each test's duration in the TAP stream.
 BATS = $(if $(filter-out 0,$(BATS_TIMEOUT)),../scripts/bats-with-timeout.sh $(BATS_TIMEOUT) $@) $(BATS_CORE) --timing
 
