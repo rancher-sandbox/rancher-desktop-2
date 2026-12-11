@@ -38,8 +38,8 @@ RANCHER_TAG := v2.16.0
 # removed. They name types and groups that the shell would otherwise show in
 # English. If en-us's typeLabel messages change their arguments, change the
 # extra ones too.
-SHELL_COMMIT := a82023e8c1bc04e7e50b937f441fbc314b80897a
-SHELL_SHA256 := 9612176df3fccc3c4d340d8b0f7bc9559b8d83a2387a0cc588c011d9676553f5
+SHELL_COMMIT := f607dcb70c310fee1f6b2d979a7fd715fd69963a
+SHELL_SHA256 := 13937f45c0706f25d95a622f18b6d5f3969929d2e3f2a0c326143d47b1b70f87
 
 # Rancher's yarn.lock is a Yarn 1 lockfile. Naming the version keeps Corepack
 # from picking the Yarn 4 that the repo root's package.json names under
