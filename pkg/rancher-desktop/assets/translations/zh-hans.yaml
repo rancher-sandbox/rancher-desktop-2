@@ -1659,8 +1659,6 @@ volumes:
   files:
     # @source Available
     available: 可用
-    # @source Error checking volume status
-    checkError: 检查卷状态时出错
     # @source Invalid volume name "{name}"
     invalidVolumeName: 无效的卷名称"{name}"
     # @source Error listing files: {error}

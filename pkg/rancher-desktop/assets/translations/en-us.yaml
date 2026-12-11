@@ -206,8 +206,10 @@ volumes:
     loading: Loading volume files...
     volumeNotFound: Volume "{name}" not found
     invalidVolumeName: Invalid volume name "{name}"
-    checkError: Error checking volume status
     listError: 'Error listing files: {error}'
+    error:
+      UNSUPPORTED_DRIVER: Volume "{name}" uses an unsupported driver "{driver}"
+      NOT_MOUNTED: Volume "{name}" is not mounted
     noFiles: This volume is empty
     table:
       header:

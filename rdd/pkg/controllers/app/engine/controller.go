@@ -48,6 +48,9 @@ func newController() base.Controller {
 		"logs": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			c.reconciler.HandleLogs(w, r)
 		}),
+		"volumes": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			c.reconciler.HandleVolumeFiles(w, r)
+		}),
 	}
 	return c
 }

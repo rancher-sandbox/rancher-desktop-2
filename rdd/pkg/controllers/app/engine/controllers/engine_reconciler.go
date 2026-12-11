@@ -50,11 +50,22 @@ const (
 	engineContainerd = "containerd"
 )
 
-// errLogsNotSupported is returned by an engine backend that cannot serve
-// container logs at all, as opposed to failing to read them for a particular
-// container. HandleLogs reports it as 501 so the caller can tell a backend
-// that serves no logs from a read that merely failed.
-var errLogsNotSupported = errors.New("container logs are not supported with the current container engine")
+var (
+	// errLogsNotSupported is returned by an engine backend that cannot serve
+	// container logs at all, as opposed to failing to read them for a particular
+	// container. HandleLogs reports it as 501 so the caller can tell a backend
+	// that serves no logs from a read that merely failed.
+	errLogsNotSupported = errors.New("container logs are not supported with the current container engine")
+
+	// errVolumeFilesNotSupported is returned by an engine backend that has no
+	// native volume concept (containerd) when asked to list volume files.
+	// HandleVolumeFiles reports it as 501.
+	errVolumeFilesNotSupported = errors.New("volume files are not supported with the current container engine")
+
+	// errVolumeNotMounted is returned when a volume is expected to be mounted on
+	// the host but is not.
+	errVolumeNotMounted = errors.New("volume is not mounted on the host")
+)
 
 // engineRequest is the typed reconcile request for EngineReconciler.
 // It carries both the originating kind and the target namespaced name.
@@ -115,6 +126,11 @@ type engine interface {
 	// deleteVolume removes a volume from the engine. Engines without a
 	// native volume concept return nil.
 	deleteVolume(ctx context.Context, v *containersv1alpha1.Volume) error
+	// listVolumeFiles lists the entries of a directory within a volume, which
+	// must be already mounted.  path is relative to the root of the volume.
+	// Engines without a native volume concept return errVolumeFilesNotSupported.
+	// If the volume is not correctly mounted, returns errVolumeNotMounted.
+	listVolumeFiles(ctx context.Context, volume *containersv1alpha1.VolumeStatus, path string) ([]volumeFileEntry, error)
 }
 
 // EngineReconciler watches the App resource for the Running condition and
