@@ -211,8 +211,13 @@ local_setup_file() {
     try --max 10 --delay 3 --per-try-timeout 30s -- docker info
 }
 
-@test "containerd is not running with moby container engine" {
+@test "containerd is running with moby container engine" {
     run rdd limavm shell "${VM_NAME}" sudo systemctl is-active containerd
+    assert_line "active"
+}
+
+@test "buildkitd is not running with moby container engine" {
+    run rdd limavm shell "${VM_NAME}" sudo systemctl is-active buildkitd
     assert_line "inactive"
 }
 
@@ -244,12 +249,21 @@ local_setup_file() {
 }
 
 @test "wait for containerd to be ready with containerd engine" {
-    try --max 10 --delay 3 -- rdd limavm shell "${VM_NAME}" sudo nerdctl --address /run/k3s/containerd/containerd.sock info
+    try --max 10 --delay 3 -- rdd limavm shell "${VM_NAME}" sudo nerdctl info
 }
 
 @test "dockerd is not running with containerd engine" {
-    run rdd limavm shell "${VM_NAME}" sudo systemctl is-active docker
+    run rdd limavm shell "${VM_NAME}" sudo systemctl is-active docker.service
     assert_line "inactive"
+    run rdd limavm shell "${VM_NAME}" sudo systemctl is-active docker.socket
+    assert_line "inactive"
+}
+
+@test "buildkitd is running with containerd engine" {
+    run rdd limavm shell "${VM_NAME}" sudo systemctl is-active buildkitd.service
+    assert_line "active"
+    run rdd limavm shell "${VM_NAME}" sudo systemctl is-active buildkitd.socket
+    assert_line "active"
 }
 
 @test "stop VM and restore moby engine after containerd test" {

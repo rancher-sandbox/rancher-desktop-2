@@ -19,12 +19,11 @@ trap 'systemctl start --no-block rancher-desktop.target' EXIT
 
 systemctl stop rancher-desktop.target
 
-# Enable the requested container engine and disable the other.
-# containerd.service has a Conflicts=docker, so we must not start both.
-CONTAINERD_ACTION=$([[ ${CONTAINER_ENGINE} == containerd ]] && echo enable || echo disable)
-DOCKER_ACTION=$([[ ${CONTAINER_ENGINE} == moby ]] && echo enable || echo disable)
-systemctl "${CONTAINERD_ACTION}" containerd.service buildkitd.service
-systemctl "${DOCKER_ACTION}" docker.service docker.socket
+# Write out the selected container engine as a file, so that systemd units
+# can use it as a ConditionPathExists= path.
+mkdir -p /run/rdd/container-engine
+rm -f /run/rdd/container-engine/*
+touch "/run/rdd/container-engine/${CONTAINER_ENGINE}"
 
 if [[ ${KUBERNETES_ENABLED} == "true" ]]; then
     export INSTALL_K3S_VERSION="v${KUBERNETES_VERSION}+k3s1"
@@ -66,13 +65,6 @@ if [[ ${KUBERNETES_ENABLED} == "true" ]]; then
             done
         )
         systemctl add-wants rancher-desktop.target k3s.service
-    fi
-
-    if [[ ${CONTAINER_ENGINE} == "containerd" ]]; then
-        echo "K3S_CONTAINER_ENGINE_OPTIONS=--container-runtime-endpoint /run/k3s/containerd/containerd.sock" \
-            >/etc/systemd/system/k3s.service.env
-    else
-        echo "K3S_CONTAINER_ENGINE_OPTIONS=--docker" >/etc/systemd/system/k3s.service.env
     fi
 
     # Remove stale kubeconfig so k3s regenerates it on start.

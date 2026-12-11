@@ -1,12 +1,9 @@
-# Based on the containerd.service in nerdctl-full, which lacks the Conflicts=
-# and the ordering and limits below. Conflicts=docker.service keeps the two
-# engines apart: moby starts its own containerd. Starting one engine stops the
-# other, so provision.sh enables only the selected one.
+# Based on the containerd.service in nerdctl-full, which lacks the ordering and
+# limits below.
 [Unit]
 Description=containerd container runtime
 Documentation=https://containerd.io
 After=network.target dbus.service local-fs.target
-Conflicts=docker.service
 
 [Service]
 ExecStartPre=-/sbin/modprobe overlay
