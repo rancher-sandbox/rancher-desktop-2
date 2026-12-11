@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import { flushPromises, shallowMount } from '@vue/test-utils';
+import { reactive } from 'vue';
 import { createStore } from 'vuex';
 
 import PreferencesAlert from '@pkg/components/Preferences/Alert.vue';
@@ -15,6 +16,7 @@ mockModules({
 });
 
 const { default: FirstRun } = await import('@pkg/pages/FirstRun.vue');
+const { ipcRenderer } = await import('@pkg/utils/ipcRenderer');
 
 /**
  * Build a store with just enough of `preferences`, `rdd`, and
@@ -24,14 +26,16 @@ function makeStore({
   preferences = { containerEngine: { name: 'moby' } },
   commit = jest.fn(() => Promise.resolve(true)),
   ensureAppExists = jest.fn(() => Promise.resolve(true)),
+  watchResources = jest.fn(() => Promise.resolve()),
+  fetchConfig = jest.fn(() => Promise.resolve()),
 }: {
   preferences?:     Record<string, unknown>;
   commit?:          jest.Mock;
   ensureAppExists?: jest.Mock;
+  watchResources?:  jest.Mock;
+  fetchConfig?:     jest.Mock;
 } = {}) {
-  const watchResources = jest.fn(() => Promise.resolve());
   const unwatchResources = jest.fn(() => Promise.resolve());
-  const fetchConfig = jest.fn(() => Promise.resolve());
 
   const store = createStore({
     getters: {
@@ -66,7 +70,7 @@ function makeStore({
   return {
     store,
     actions: {
-      commit, ensureAppExists, watchResources, unwatchResources, fetchConfig,
+      commit, ensureAppExists, watchResources, unwatchResources,
     },
   };
 }
@@ -74,6 +78,35 @@ function makeStore({
 describe('FirstRun.vue', () => {
   afterEach(() => {
     jest.restoreAllMocks();
+    jest.mocked(ipcRenderer.send).mockClear();
+  });
+
+  it('shows the window once preferences load', async() => {
+    const preferences: Record<string, unknown> = reactive({});
+    const { store } = makeStore({ preferences });
+
+    shallowMount(FirstRun, { global: { plugins: [store] } });
+    await flushPromises();
+    expect(ipcRenderer.send).not.toHaveBeenCalledWith('dialog/ready');
+
+    preferences.containerEngine = { name: 'moby' };
+    await flushPromises();
+    expect(jest.mocked(ipcRenderer.send).mock.calls).toEqual([['dialog/ready']]);
+  });
+
+  it.each([
+    ['rdd-connection/fetchConfig', 'fetchConfig'],
+    ['rdd/watchResources', 'watchResources'],
+  ] as const)('shows the window when %s fails', async(_action, option) => {
+    const failing = jest.fn(() => Promise.reject(new Error('no connection')));
+    const { store } = makeStore({ preferences: {}, [option]: failing });
+
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    shallowMount(FirstRun, { global: { plugins: [store] } });
+    await flushPromises();
+
+    expect(console.error).toHaveBeenCalledWith(new Error('no connection'));
+    expect(jest.mocked(ipcRenderer.send).mock.calls).toEqual([['dialog/ready']]);
   });
 
   it('shows the preferences error alert and keeps the window open when preferences/commit fails', async() => {
@@ -114,6 +147,8 @@ describe('FirstRun.vue', () => {
     await flushPromises();
 
     expect(actions.ensureAppExists).toHaveBeenCalled();
+    // The window shows so the user is not left looking at the splash.
+    expect(ipcRenderer.send).toHaveBeenCalledWith('dialog/ready');
 
     // A regression that re-enables the button despite the App object never
     // having been created must fail this assertion.
