@@ -31,7 +31,7 @@ portForwards:
 - guestPortRange:
   - 0
   - 0
-  guestSocket: /run/k3s/containerd/containerd.sock
+  guestSocket: /run/containerd/containerd.sock
   hostPortRange:
   - 0
   - 0
