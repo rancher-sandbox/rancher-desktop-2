@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron';
+import { BrowserWindow, screen } from 'electron';
 
 import { windowMapping, restoreWindow } from '.';
 
@@ -40,10 +40,14 @@ export async function openDashboard() {
     return;
   }
 
+  const { width, height } = screen.getPrimaryDisplay().workAreaSize;
   const window = new BrowserWindow({
     title:           t('dashboard.windowTitle'),
-    width:           800,
-    height:          600,
+    // Wide enough for the Pods list and the table views toolbar. In a
+    // narrower window, both run past the right edge, and the user has to
+    // scroll the page sideways.
+    width:           Math.min(width, 1100),
+    height:          Math.min(height, 768),
     // On Linux and Windows this window shows the app menu, and its File > Exit
     // quits the whole app instead of closing the dashboard.
     autoHideMenuBar: true,

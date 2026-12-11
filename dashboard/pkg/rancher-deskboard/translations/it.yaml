@@ -17,6 +17,7 @@ generic:
   ascending: crescente
   and: ' e '
   back: Indietro
+  byteLimitExceeded: '{name} supera il limite di dimensione dei file di {byteLimit} byte'
   cancel: Annulla
   confirm: Conferma
   colorPicker: Selettore colore
@@ -30,6 +31,7 @@ generic:
   copyValueToClipboard: Copia {value} negli appunti
   copiedToClipboard: Testo copiato negli appunti
   create: Crea
+  createNew: Crea nuovo…
   created: Data di creazione
   custom: Personalizzato
   customize: Personalizza
@@ -41,6 +43,7 @@ generic:
   download: Scarica
   enabled: Abilitato
   error: Errore
+  errorReadingFile: Errore durante la lettura del file
   here: qui
   id: ID
   ignored: Ignorato
@@ -103,6 +106,7 @@ generic:
   type: Tipo
   unknown: Sconosciuto
   upload: Carica
+  warning: Avviso
   provisioning: —
   key: Chiave
   value: Valore
@@ -123,7 +127,6 @@ generic:
       1d: 1d
       7d: 7d
       30d: 30d
-  tooltip: Tooltip
   completed: Completato
   enable: Abilita
   disable: Disabilita
@@ -140,6 +143,7 @@ generic:
   tag: Tag
   placeholder: es. {text}
   moreInfo: Maggiori informazioni
+  hintFor: Suggerimento per {label}
   selectors:
     label: Selettore
     matchingResources:
@@ -155,7 +159,9 @@ generic:
     key: Chiave per la riga {index}
     value: Valore per la riga {index}
     remove: rimuovi la riga {index}
+    keyValueRemove: Rimuovi la coppia chiave-valore nella riga {index}
     addKeyValue: Aggiungi una nuova riga chiave-valore
+    addBtnAriaLabel: '{label} in un input chiave-valore'
     readKeyValue: leggi le coppie chiave-valore dal file
     genericAddRow: Aggiungi una nuova riga
     arrayList: Input elenco array
@@ -177,35 +183,44 @@ graph:
   loading: Caricamento dei dati del grafico...
   rendering: Rendering del grafico...
 locale:
-  menu: Menu di selezione della lingua
+  menu: Selettore della lingua
   en-us: Inglese
   zh-hans: 简体中文
   none: (Nessuno)
 nav:
   skipToContent: Vai al contenuto principale
+  jumpTo:
+    placeholder: Vai a...
+    tooltip: Inizia a digitare per trovare e raggiungere rapidamente una sezione specifica ({shortcut})
+    ariaLabel: Vai a una sezione di navigazione
+    noResults: Nessuna sezione corrispondente
+    popularHeading: Voci popolari
+    recentHeading: Usate di recente
   ariaLabel:
-    clusterIconKeyCombo: Icona della combinazione di tasti del cluster
     localClusterIcon: Icona del cluster locale
     clusterProvIcon: Icona del provider del cluster {cluster}
     topLevelMenu: Menu principale
     sideNav: Menu secondario
     homePage: Menu di navigazione della home page
     cluster: Voce di menu del cluster
-    harvesterCluster: Voce di menu del cluster Harvester
-    seeAll: Voce di menu per mostrare tutti i cluster
+    harvesterCluster: Voce di menu del cluster [[Harvester]]
     multiClusterApps: Voce del menu principale per le app multi-cluster
     configurationApps: Voce del menu principale per le app di configurazione
     support: Link alla pagina di supporto
     about: Link alla pagina Informazioni
     pinCluster: Fissa/sgancia il cluster {cluster}
     collapseExpand: Comprimi/espandi il gruppo di menu
+    expand: Espandi il gruppo di menu {group}
+    collapse: Comprimi il gruppo di menu {group}
+    collapseAllSections: Comprimi tutte le sezioni
     productAboutPage: Link alla pagina Informazioni sul prodotto
   alt:
     mainMenuIcon: Icona del menu principale
     mainMenuRancherLogo: Logo Rancher del menu principale
     userAvatar: Immagine dell’avatar utente
-  expandCollapseAppBar: Espandi/comprimi la barra dell’applicazione
-  harvesterDashboard: Dashboard di Harvester
+  expandAppBar: Espandi la barra dell’applicazione
+  collapseAppBar: Comprimi la barra dell’applicazione
+  harvesterDashboard: Dashboard di [[Harvester]]
   backToRancher: Cluster Manager
   tools: Strumenti
   clusterTools: Strumenti del cluster
@@ -226,8 +241,6 @@ nav:
   rotateCertificates: Ruota i certificati
   rotateEncryptionKeys: Ruota le chiavi di crittografia
   takeSnapshot: Crea snapshot
-  seeAllClusters: Mostra tutti i cluster
-  seeAllClustersCollapsed: Mostra tutti
   keyComboTooltip: Cambia cluster e mantieni la posizione
   group:
     cluster: Cluster
@@ -273,9 +286,7 @@ nav:
     Storagemigration: Migrazione dello storage
   ns:
     all: Tutti i namespace
-    clusterLevel: Solo risorse del cluster
     namespace: '{name}'
-    namespaced: Solo risorse con namespace
     orphan: Non in un progetto
     project: 'Progetto: {name}'
     system: Solo namespace di sistema
@@ -287,31 +298,62 @@ nav:
     legacy: App legacy
     configuration: Configurazione
     hci: HCI
+  pinClusterError: Impossibile salvare i cluster fissati
+  pinnedCluster:
+    explore: Esplora {name} o trascinalo per cambiare l’ordine dei cluster fissati
+    exploreOnlyPinned: Esplora {name}
+    blocked: Non puoi esplorare {name} ({reason}), ma puoi trascinarlo per cambiare l’ordine dei cluster fissati
+    blockedOnlyPinned: Non puoi esplorare {name} ({reason})
   search:
-    placeholder: Filtra i cluster per...
-    noResults: Nessun cluster corrispondente
-    clusters: cluster
-    ariaLabel: Filtra i cluster nel menu principale
-  resourceSearch:
-    label: Ricerca di tipi di risorsa
-    prompt: Cerca un tipo di risorsa Kubernetes o di risorsa personalizzata
-    toolTip: Ricerca di tipi di risorsa {key}
-    placeholder: Digita per cercare un tipo di risorsa...
-    filteringDescription: Questo campo filtra immediatamente i risultati nell’elenco sottostante
+    clusters: |-
+      {count, plural,
+        one {cluster}
+        other {cluster}
+      }
+  switcher:
+    ariaLabel: Selettore dei cluster
+    clusterSwitch: Cambio cluster
+    shortcutTooltip: Cambio cluster ({shortcut})
+    jumpTo: Vai a...
+    pinned: Cluster fissati
+    recent: Usati di recente
+    allClusters: Tutti i cluster
+    matches: Corrispondenze
+    managementCluster: Cluster di gestione
+    noMatch: Nessun cluster corrispondente
+    noClusters: Nessun cluster da mostrare.
+    loadError: Impossibile caricare i cluster. Chiudi e riprova.
+    aria:
+      search: Vai a un cluster (cerca in tutti i cluster)
+      clusterList: Elenco dei cluster
+      searching: Ricerca dei cluster in corso
+      results: |-
+        {count, plural,
+          one {1 cluster}
+          other {# cluster}
+        }
+      noResults: Nessun cluster corrispondente
+      notReady: non pronto
+      pinned: fissato
+      pinnedCluster: '{cluster} fissato'
+      unpinnedCluster: '{cluster} sganciato'
   header:
     setLoginPage: Imposta come pagina di accesso
     showHideBanner: Mostra/nascondi banner
+    pinCluster: Fissa il cluster ({shortcut})
+    unpinCluster: Sgancia il cluster ({shortcut})
   userMenu:
     preferences: Impostazioni
     accountAndKeys: Account e chiavi API
+    whatsNew: Novità
     logOut: Disconnetti
     label: Menu utente
     button:
       label: Apri il menu utente
   actionMenu:
-    label: Menu delle azioni della pagina
+    label: Azioni della pagina
     button:
-      label: Apri il menu delle azioni della pagina
+      label: Apri le azioni della pagina
   notifications:
     label: Centro notifiche
     button:
@@ -324,6 +366,7 @@ nav:
     resourceListNotListable: Impossibile elencare il tipo di risorsa { resource }
     resourceListNotFound: Tipo di risorsa { resource } non trovato, impossibile visualizzare l’elenco
     resourceIdNotFound: Risorsa { resource } con ID { fqid } non trovata, impossibile visualizzare i dettagli della risorsa
+    didYouMean: Forse cercavi <a href="{url}">{resource}</a>?
     reload: Ricarica
     separator: o
 product:
@@ -387,24 +430,26 @@ about:
   title: Informazioni
   versions:
     downloadImages: Scarica l’elenco delle immagini {listName}
-    downloadCli: Scarica la CLI per {os}
     githubRepo: Apri il repository GitHub del componente {name}
     title: Versioni
     component: Componente
     version: Versione
-    cli: CLI
+    cli: Rancher CLI
     helm: Helm
     machine: Machine
     rancher: Rancher
     releaseNotes: Visualizza le note di rilascio
-  os:
-    mac: macOS
-    windows: Windows
-    linux: Linux
   downloadImageList:
     title: Elenchi di immagini
-  downloadCLI:
-    title: Download della CLI
+  cli:
+    title: Rancher CLI (legacy)
+    description: Questa versione della Rancher CLI verrà deprecata in una release futura e non riceverà più nuove funzionalità. Per ora resta pienamente supportata, quindi gli script e le automazioni esistenti continuano a funzionare, ma consigliamo di iniziare con la nuova Rancher CLI riportata di seguito.
+    docsLink: Visualizza la documentazione della Rancher CLI
+    new:
+      title: Nuova Rancher CLI (AI & Agent Edition)
+      badge: Nuova
+      description: La CLI intelligente creata per l’AI, gli agenti AI e Kubernetes autonomo.
+      githubLink: Visualizza su GitHub (rancher/rancher-cli)
   diagnostic:
     title: Diagnostica
     checkboxTooltip: Integra i dati di diagnostica con i tempi di risposta delle 10 risorse principali. L’operazione può richiedere del tempo
@@ -431,6 +476,24 @@ about:
     modal:
       title: I tempi di risposta non sono ancora stati generati.
       body: Genera i tempi di risposta per offrire informazioni più specifiche.
+  licenses:
+    title: Licenze open source
+    description: Questa dashboard è basata su altro software open source. Fai clic qui sotto per visualizzare l’elenco completo dei pacchetti di terze parti e delle relative licenze.
+    viewLicenses: Visualizza le licenze
+    page:
+      title: Licenze open source
+      hint: Fai clic su una licenza per visualizzarne il testo completo.
+      error: Impossibile caricare le licenze ({error}). Riprova più tardi.
+    table:
+      package: Pacchetto
+      license: Licenza
+      viewFor: Visualizza il testo della licenza {license} per {name}
+    panel:
+      none: Nessun contenuto di licenza disponibile per questo pacchetto.
+      declaredAs: 'Licenza dichiarata: {license}'
+      rawLicense: 'Espressione originale: {expression}'
+      author: 'Autore: {author}'
+      textLabel: Testo della licenza
 accountAndKeys:
   title: Account e chiavi API
   account:
@@ -483,6 +546,102 @@ addonConfigConfirmation:
 addProjectMemberDialog:
   title: Aggiungi membro del progetto
 authConfig:
+  enableLimitReached: È già abilitato un altro provider esterno. Rancher Community consente di configurare un solo provider di autenticazione esterno alla volta. Disabilita il provider attivo per aggiungerne uno diverso oppure usa Rancher Prime per eseguirne più di uno insieme.
+  enableLimitReachedPrime: È già abilitato un altro provider esterno. Il flag di funzionalità multiple-auth-providers è disattivato, quindi è possibile abilitare un solo provider di autenticazione esterno alla volta. Disabilita il provider attivo per aggiungerne uno diverso oppure attiva il flag in Impostazioni globali > Flag di funzionalità per eseguirne più di uno insieme.
+  list:
+    title: Provider di autenticazione
+    description: Configura i provider di identità che gli utenti possono usare per accedere a Rancher.
+    create: Aggiungi provider
+    external: Provider esterni
+    local: Autenticazione locale
+    customiseLogin: Personalizza la schermata di accesso
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    empty:
+      title: Nessun provider esterno configurato
+      description: Tutti accedono con un account Rancher locale. Collega un provider di identità per consentire agli utenti di usare le credenziali aziendali che già possiedono.
+      create: Aggiungi un provider
+      learnMore: Come funziona l’autenticazione esterna
+    prime:
+      title: Esegui più provider di autenticazione contemporaneamente con SUSE Rancher Prime
+      description: Rancher Community supporta un solo provider di autenticazione esterno alla volta, quindi per cambiarlo devi disabilitare quello attivo. Con <primeUrl>SUSE Rancher Prime</primeUrl> dipendenti, collaboratori esterni e partner possono accedere ciascuno tramite il provider che già usano, tutti attivi insieme.
+      action: Scopri SUSE Rancher Prime
+    primeFlagOff:
+      title: Esegui più provider di autenticazione contemporaneamente con il flag di funzionalità multiple-auth-providers
+      description: Il flag di funzionalità multiple-auth-providers è disattivato, quindi può essere attivo un solo provider di autenticazione esterno alla volta. Disabilita quello attivo per cambiarlo oppure attiva il flag per consentire a dipendenti, collaboratori esterni e partner di accedere ciascuno tramite il provider che già usano, tutti attivi insieme.
+      action: Vai ai flag di funzionalità
+    disableLocal:
+      label: Disabilita l’accesso con utenti locali
+      description: Gli utenti accedono solo tramite provider esterni. Gli account locali restano, ma non possono essere usati per accedere.
+      risk: L’accesso locale è disattivato. Se tutti i provider esterni diventano irraggiungibili, nessuno potrà accedere e il ripristino richiederà l’accesso al cluster dalla riga di comando.
+    localRow:
+      title: Autenticazione locale
+      chip: Integrata
+      description: Account per gli amministratori. Da usare solo quando un provider non è disponibile.
+      descriptionDisabled: Gli account esistono ancora e mantengono i loro permessi, ma non possono essere usati per accedere.
+      meta: Account gestiti da Rancher
+      active: Attivo
+      disabled: Disabilitato
+      manageUsers: Gestisci gli utenti locali
+  access:
+    title: '{provider} - Accesso'
+    type: Tipo
+  create:
+    back: Provider di autenticazione
+    unknownProvider: '{provider} non è un provider supportato da questa installazione di Rancher.'
+    limitReached: È già abilitato un altro provider esterno. Rancher Community consente di configurare un solo provider di autenticazione esterno alla volta. Disabilita il provider attivo per aggiungerne uno diverso oppure usa Rancher Prime per eseguirne più di uno insieme.
+    limitReachedPrime: È già abilitato un altro provider esterno. Il flag di funzionalità multiple-auth-providers è disattivato, quindi è possibile abilitare un solo provider di autenticazione esterno alla volta. Disabilita il provider attivo per aggiungerne uno diverso oppure attiva il flag in Impostazioni globali > Flag di funzionalità per eseguirne più di uno insieme.
+    provider:
+      title: Aggiungi {provider}
+    clone:
+      title: Clona {name}
+      notFound: '{name} non è un provider di autenticazione che può essere clonato da qui.'
+    name:
+      label: Nome
+      required: Il nome è obbligatorio.
+      invalid: Usa lettere minuscole, numeri e trattini, iniziando e terminando con una lettera o un numero.
+      taken: '{name} è già usato da un altro provider.'
+    descriptionField:
+      label: Descrizione
+      placeholder: es. Ingegneria e supporto.
+  add:
+    title: Aggiungi un provider di autenticazione
+    subtitle: Seleziona il provider da collegare. Rancher supporta un solo provider esterno, quindi sarà quello con cui gli utenti accederanno. Per usarne uno diverso in seguito, elimina questo e configura quello nuovo.
+    subtitleMultiple: Seleziona il provider da collegare. È possibile abilitare più provider esterni contemporaneamente e gli utenti scelgono con quale accedere.
+    subtitlePrimeSingle: Seleziona il provider da collegare. Il flag di funzionalità multiple-auth-providers è disattivato, quindi è possibile abilitare un solo provider esterno alla volta. Attiva il flag in Impostazioni globali > Flag di funzionalità per eseguirne più di uno insieme.
+    searchPlaceholder: Cerca provider
+    filterLabel: Protocollo
+    filterAll: Tutti
+    noResults: Nessun provider corrisponde alla ricerca.
+    resultCount: |-
+      {count , plural,
+        =1 { {count} provider corrisponde alla ricerca. }
+        other { {count} provider corrispondono alla ricerca. }
+      }
+  disable:
+    action: Disabilita
+    title: Disabilitare {name}?
+    titleGeneric: Disabilitare questo provider di autenticazione?
+    loggedOut: Tutti gli utenti attualmente connessi con questo provider verranno disconnessi e reindirizzati alla schermata di accesso.
+    learnMore: Ripristino dell’accesso dopo la disabilitazione di un provider
+    docsUrl: '{docsBase}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config'
+    irreversible: Questa operazione non può essere annullata. La disabilitazione elimina tutte le risorse archiviate per questo provider.
+    acknowledge: Sono consapevole che questi utenti e permessi verranno eliminati
+    confirm: Disabilita ed elimina
+  disableLast:
+    title: Disabilitare {name}?
+    titleGeneric: Disabilitare questo provider di autenticazione?
+    soleProvider: L’accesso locale è disattivato e {name} è l’unico provider esterno. Disabilitarlo ora renderebbe impossibile accedere a Rancher.
+    remedy: Riattiva l’accesso locale, quindi disabilita il provider. Potrai disattivare di nuovo l’accesso locale quando un nuovo provider sarà configurato e funzionante.
+    refusal: Rancher non disabiliterà l’ultimo provider esterno finché l’accesso locale è disattivato.
+    locked: In questa installazione l’accesso locale è bloccato come disattivato, quindi non può essere riattivato da qui. Per ripristinare l’accesso è necessario accedere al cluster dalla riga di comando.
+    confirm: Riattiva l’accesso locale
+  disableLocal:
+    title: Disabilitare l’accesso con utenti locali?
+    effect: D’ora in poi gli utenti accedono solo tramite provider esterni. Gli account locali non vengono eliminati e mantengono i loro permessi, ma non possono essere usati per accedere.
+    recovery: Puoi disattivare di nuovo questa opzione in qualsiasi momento dall’elenco dei provider — ma solo finché riesci ancora ad accedere. Se tutti i provider esterni diventano irraggiungibili mentre questa opzione è attiva, il ripristino richiede l’accesso al cluster dalla riga di comando.
+    soleRoute: I provider esterni diventano l’unico modo per accedere, per tutti gli utenti, amministratori compresi.
+    acknowledge: Sono consapevole che gli account locali non potranno più accedere
+    confirm: Disabilita l’accesso locale
   slo:
     sloTitle: Comportamento di disconnessione
     sloOptions:
@@ -490,7 +649,7 @@ authConfig:
       logoutAll: Disconnetti da Rancher e da {name} (include tutte le altre applicazioni registrate con {name})
       choose: Consenti all’utente di scegliere una delle opzioni precedenti in un passaggio di disconnessione aggiuntivo
   accessMode:
-    label: Configura chi può accedere e usare {vendor}
+    label: Configura chi può accedere con questo provider
     required: Limita l’accesso solo agli utenti e ai gruppi autorizzati
     restricted: Consenti l’accesso ai membri di cluster e progetti, oltre che agli utenti e ai gruppi autorizzati
     unrestricted: Consenti l’accesso a qualsiasi utente valido
@@ -628,6 +787,7 @@ authConfig:
     cert: Certificato
     disabledStatusBitmask: Maschera di bit dello stato disabilitato
     groupDNAttribute: Attributo DN del gruppo
+    groupIDAttribute: Attributo identificatore del gruppo
     groupMemberMappingAttribute: Attributo di mappatura dei membri del gruppo
     groupMemberUserAttribute: Attributo utente dei membri del gruppo
     groupSearchBase:
@@ -637,6 +797,10 @@ authConfig:
       label: Nome host/IP
       placeholder: es. server1,server2
       hint: È possibile specificare più server come elenco separato da virgole
+    idAttribute:
+      tip: Attributo il cui valore identifica l’utente o il gruppo in Rancher al posto del suo nome distinto, in modo che la voce mantenga i suoi permessi anche se viene spostata o rinominata nella directory. Lascia vuoto per usare il nome distinto.
+      locked: Non può essere modificato mentre il provider è abilitato. Disabilita il provider per modificarlo.
+      samlTip: Attributo il cui valore corrisponde a quanto inviato dal provider di identità nel Campo UID per gli utenti o nel Campo gruppi per i gruppi, in modo che i risultati della ricerca corrispondano ai principal che hanno effettuato l’accesso. Lascia vuoto per usare l’Attributo di accesso per gli utenti e l’Attributo DN del gruppo per i gruppi.
     loginAttribute: Attributo di accesso
     nameAttribute: Attributo del nome
     nestedGroupMembership:
@@ -670,6 +834,7 @@ authConfig:
       tip: Se abilitata, Rancher userà il service account anziché l’account utente per cercare utenti e gruppi.
     tls: TLS
     userEnabledAttribute: Attributo di utente abilitato
+    userIDAttribute: Attributo identificatore dell’utente
     userMemberAttribute: Attributo di appartenenza dell’utente
     userLoginFilter: Filtro di accesso degli utenti
     userSearchBase:
@@ -700,6 +865,16 @@ authConfig:
     okta: Configura un account Okta
     ping: Configura un account Ping
     shibboleth: Configura un account Shibboleth
+    genericsaml: Configura un provider SAML generico
+    nameIDFormat: Formato NameID
+    nameIDFormatOptions:
+      unspecified: Non specificato
+      emailAddress: Indirizzo email
+      transient: Transitorio
+      persistent: Persistente
+    signatureMethod: Algoritmo di firma
+    allowIdpInitiated: Consenti l’accesso avviato dall’IdP
+    forceAuthn: Forza la riautenticazione
     showLdap: Configura un server OpenLDAP
     userName: Campo nome utente
     search:
@@ -817,9 +992,6 @@ authConfig:
     disabled: Il provider di autenticazione {provider} è attualmente disabilitato.
     enabled: Il provider di autenticazione {provider} è attualmente abilitato.
   testAndEnable: Testa e abilita l’autenticazione
-  noneEnabled: L’autenticazione locale è sempre abilitata, ma puoi selezionare un ulteriore provider di autenticazione tra quelli mostrati di seguito.
-  localEnabled: '{vendor} è configurato per consentire l’accesso agli account presenti nel suo database locale.'
-  manageLocal: Gestisci gli account
 authGroups:
   actions:
     refresh: Aggiorna le appartenenze ai gruppi
@@ -841,6 +1013,14 @@ assignTo:
 asyncButton:
   alt:
     iconAlt: Icona del pulsante asincrono
+  announcement:
+    waiting: In corso
+    success: Riuscito
+    error: Non riuscito
+    withLabel:
+      waiting: '{label}: in corso'
+      success: '{label}: riuscito'
+      error: '{label}: non riuscito'
   registerApplication:
     action: Aggiungi applicazione
     success: Aggiunto
@@ -959,6 +1139,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: Aggiornamento&hellip;
+    successAnnouncement: Aggiornato
+    errorAnnouncement: Aggiornamento non riuscito
   manual-refresh:
     action: ''
     actionIcon: refresh
@@ -968,6 +1151,9 @@ asyncButton:
     successIcon: checkmark
     waiting: ''
     waitingIcon: refresh
+    waitingAnnouncement: Aggiornamento&hellip;
+    successAnnouncement: Aggiornato
+    errorAnnouncement: Aggiornamento non riuscito
   remove:
     action: Rimuovi
     success: Rimosso
@@ -1187,6 +1373,7 @@ catalog:
     windowsIncompatible: Solo Linux
     versionWindowsIncompatible: Versione solo Linux
     header: Chart
+    cannotListApps: Non hai il permesso di elencare le app installate, necessario per visualizzare i chart
     noCharts:
       title: Nessun chart da mostrare
       message: <b>Suggerimenti:</b> annulla l’ultimo filtro applicato o <resetAllFilters>cancella tutti i filtri</resetAllFilters> e assicurati di avere i <repositoriesUrl>repository</repositoriesUrl> giusti.
@@ -1282,16 +1469,6 @@ catalog:
       requiresMissing: Questo chart richiede un altro chart che fornisca {name}, ma non ne è stato trovato nessuno.
       insufficientCpu: Questo chart richiede {need, number} core di CPU, ma il cluster ne ha disponibili solo {have, number}.
       insufficientMemory: Questo chart richiede {need} di memoria, ma il cluster ne ha disponibili solo {have}.
-      legacy:
-        label: Questa è un’app {legacyType} e non può essere modificata qui
-        enableLegacy:
-          prompt: Per modificare questa app devi abilitare le funzionalità legacy
-          goto: Vai alle impostazioni dei flag di funzionalità
-        navigate: Vai alle app legacy
-        mcmNotSupported: Le app multi-cluster legacy non possono essere gestite da questa interfaccia
-        category:
-          legacy: Legacy
-          mcm: Multi-cluster
     header:
       install: Installa {name}
       installGeneric: Installa il chart
@@ -1329,13 +1506,19 @@ catalog:
       chartOptions: Modifica opzioni
       valuesYaml: Modifica YAML
       diff: Confronta le modifiche
+      chartDefaults:
+        label: Valori del chart
+        hint: Modifica i valori predefiniti del chart con le eventuali sostituzioni sovrapposte qui sotto, esattamente come li risolverà Helm. Vengono salvate solo le tue modifiche, mostrate a destra. Per annullare l’impostazione di una proprietà, impostala esplicitamente su “null”.
+      overrides:
+        label: I tuoi valori
+        hint: Questi valori sostituiranno i valori predefiniti del chart. Verranno salvati solo questi valori.
     slideIn:
       dock: Aggancia alla shell
     steps:
       basics:
         label: Metadati
         subtext: Imposta i metadati dell’app
-        description: Questa procedura ti aiuterà {action, select, install { a creare } upgrade { ad aggiornare } downgrade { ad aggiornare } editVersion { ad aggiornare } }{existing, select, true {l’app} false {il chart} }. Inizia impostando alcune informazioni di base usate da {vendor} per gestire l’app.
+        description: Questa procedura ti aiuterà {action, select, install { a creare } upgrade { ad aggiornare } downgrade { ad aggiornare } editVersion { ad aggiornare } other { ad aggiornare } }{existing, select, true {l’app} false {il chart} other {il chart} }. Inizia impostando alcune informazioni di base usate da {vendor} per gestire l’app.
         nsCreationDescription: Per installare l’app in un nuovo namespace, inseriscine il nome nel campo Namespace e selezionalo.
         createNamespace: Verrà creato il namespace <code>{namespace}</code>.
         requiresImagePullSecret: Questo chart richiede un Secret di pull delle immagini per poter eseguire correttamente il pull delle immagini.
@@ -1357,6 +1540,8 @@ catalog:
         label: Valori
         subtext: Modifica il funzionamento dell’app
         description: Configura i valori usati da Helm che contribuiscono a definire l’app.
+        overridesDescription:
+          upgrade: I tuoi valori della versione {from} vengono applicati sopra i valori predefiniti della versione {to}, esattamente come fa helm upgrade.
         chartInfo:
           button: Visualizza informazioni sul chart
           label: Informazioni sul chart
@@ -1440,6 +1625,20 @@ catalog:
       enableLabel: Abilita l’intervallo di aggiornamento
     downloaded:
       label: Scaricato
+    detail:
+      overview: Panoramica
+      source: Origine
+      type: Tipo
+      status: Stato
+      authentication: Autenticazione
+      caBundle: Bundle di certificati CA
+      exponentialBackOff: Backoff esponenziale (min / max / tentativi)
+      charts:
+        label: Contenuti
+        view: Visualizza i chart
+        none: Nessun contenuto disponibile
+      extensions:
+        view: Visualizza le estensioni
     error:
       refresh: Errore durante l’aggiornamento del repository
   tools:
@@ -1550,6 +1749,8 @@ compliance:
   testsToSkip: Test da saltare
   alerting: Avvisi
   detail:
+    noReport: 'Nessun report di scansione ancora disponibile. Stato attuale della scansione: {state}. Il report verrà visualizzato qui al termine della scansione.'
+    noReportWithMessage: 'Nessun report di scansione ancora disponibile. Stato attuale della scansione: {state} - {message}. Il report verrà visualizzato qui al termine della scansione.'
     subRow:
       noNodes: Nessuna informazione aggiuntiva
 cluster:
@@ -1606,7 +1807,7 @@ cluster:
       label: vSphere
       note: <b>Importante:</b> configura le opzioni del provider cloud e del provider di storage vSphere nella scheda di configurazione degli add-on.
     harvester:
-      label: Harvester
+      label: '[[Harvester]]'
   copyConfig: Copia KubeConfig negli appunti
   copiedConfig: KubeConfig copiato negli appunti
   custom:
@@ -1767,6 +1968,11 @@ cluster:
           minimumAllocatable: Si consiglia vivamente di selezionare una vGPU con un numero di dispositivi allocabili superiore al numero di nodi (numero di macchine), per evitare errori "un-schedulable" dopo gli aggiornamenti del cluster.
         errors:
           notAllocatable: '[{vGpu}] Il dispositivo vGPU non è allocabile; richiesti: {allocated}, allocabili: {allocatable}'
+      hostDevices:
+        warnings:
+          minimumAllocatable: Si consiglia vivamente di selezionare dispositivi PCI con un numero di dispositivi allocabili superiore al numero di nodi (numero di macchine), per evitare errori "un-schedulable" dopo gli aggiornamenti del cluster. I dispositivi che condividono un gruppo IOMMU devono essere selezionati tutti insieme.
+        errors:
+          notAllocatable: '[{hostDevice}] Il dispositivo PCI non è allocabile; richiesti: {allocated}, allocabili: {allocatable}'
       volume:
         title: Volumi
         volume: Volume
@@ -1774,6 +1980,50 @@ cluster:
         addVolume: Aggiungi volume
         addVMImage: Aggiungi immagine VM
         storageClass: Classe di storage
+      storageOptions:
+        profile:
+          label: Profilo di prestazioni dello storage
+          tip: '"Prestazioni elevate" disabilita la cache dell’host, usa l’AIO nativo e assegna al disco un thread di I/O dedicato. Scegli "Personalizzato" per impostare manualmente ogni opzione.'
+          default: Predefinito
+          highPerformance: Prestazioni elevate
+          custom: Personalizzato
+        highPerformanceTip: Questo disco non userà la cache dell’host e userà l’AIO nativo e un thread di I/O dedicato.
+        cache:
+          label: Modalità cache
+          tip: Modalità con cui l’host memorizza nella cache l’I/O del disco. "Nessuna" è la scelta migliore per guest con throughput elevato su storage a blocchi, "WriteBack" privilegia le prestazioni e "WriteThrough" la durabilità.
+          default: Predefinita (hypervisor)
+          none: Nessuna (nessuna cache dell’host)
+          writeback: WriteBack
+          writethrough: WriteThrough
+        io:
+          label: Modalità I/O
+          tip: Modalità con cui QEMU invia l’I/O. "Nativa" (Linux AIO) ha l’overhead minore e richiede la modalità cache "Nessuna". "Thread" usa un pool di thread dell’host.
+          default: Predefinita (hypervisor)
+          native: Nativa (AIO)
+          threads: Thread
+          nativeTip: La modalità I/O nativa richiede che la cache dell’host sia disabilitata, quindi la modalità cache è impostata su Nessuna.
+        dedicatedIOThread:
+          label: Thread di I/O dedicato
+          tip: Assegna a questo disco un proprio thread di I/O invece di condividerne uno. Utile per dischi con I/O intenso.
+        busWarning: Questo disco usa il bus {bus}. Un thread di I/O dedicato, e quindi il profilo Prestazioni elevate, richiede il bus virtio.
+      vmStorageOptions:
+        title: Prestazioni dello storage
+        description: Queste opzioni si applicano a tutti i volumi della macchina virtuale.
+        blockMultiQueue:
+          label: Virtio Block Multi-Queue
+          tip: Distribuisce l’I/O del disco su una coda per vCPU, in modo che venga elaborato su più CPU.
+        ioThreadsPolicy:
+          label: Criterio dei thread di I/O
+          tip: '"Condiviso" usa un solo thread di I/O per tutti i dischi. "Automatico" distribuisce i dischi su un pool di thread. "Pool supplementare" usa un numero fisso di thread.'
+          default: Disabilitato (predefinito)
+          shared: Condiviso
+          auto: Automatico
+          supplementalPool: Pool supplementare
+          sharedTip: Un volume richiede un thread di I/O dedicato, quindi verrà usato il criterio Condiviso.
+        ioThreadCount:
+          label: Numero di thread di I/O
+          tip: Numero di thread di I/O nel pool supplementare.
+          invalid: Il numero di thread di I/O deve essere almeno 1 con il criterio "Pool supplementare".
       reservedMemory: Memoria riservata
       sshUser: Utente SSH
       userData:
@@ -1785,7 +2035,7 @@ cluster:
       kubeconfigContent:
         label: Contenuto del kubeconfig
       placeholder: Namespace/Nome
-      cluster: Cluster Harvester importato
+      cluster: Cluster [[Harvester]] importato
       enableTpm: Abilita TPM
       enableCpuPinning: Abilita il CPU pinning
       cpuPinningTooltip: L’abilitazione del CPU pinning offre prestazioni migliori e riduce la latenza della macchina virtuale Harvester
@@ -1793,24 +2043,24 @@ cluster:
       secureBoot: Secure Boot
       enableEfi: Avvio in modalità EFI
       installGuestAgent: Installa l’agente guest
-      tokenExpirationWarning: 'Avviso: le credenziali cloud di Harvester usano un token di autenticazione sottostante che potrebbe avere una scadenza. Consulta il seguente <a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">articolo della knowledge base</a> per le possibili implicazioni sulle operazioni di gestione.'
+      tokenExpirationWarning: 'Avviso: le credenziali cloud di [[Harvester]] usano un token di autenticazione sottostante che potrebbe avere una scadenza. Consulta il seguente <a href="https://harvesterhci.io/kb/renew_harvester_cloud_credentials" target="_blank" rel="noopener nofollow">articolo della knowledge base</a> per le possibili implicazioni sulle operazioni di gestione.'
   description:
     label: Descrizione del cluster
     placeholder: Qualsiasi testo che descriva meglio questo cluster
   harvester:
-    importNotice: Importa i cluster Harvester tramite
+    importNotice: Importa i cluster [[Harvester]] tramite
     warning:
-      label: 'Questo è un cluster Harvester: abilita il flag di funzionalità Harvester per gestirlo'
+      label: 'Questo è un cluster [[Harvester]]: abilita il flag di funzionalità [[Harvester]] per gestirlo'
       state: Avviso
       cloudProvider:
-        incompatible: Non puoi selezionare il provider cloud Harvester perché la versione corrente di Harvester non è compatibile con la versione RKE2 di Kubernetes selezionata. Fai clic <a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">qui</a> per vedere quali versioni di Kubernetes sono supportate.
+        incompatible: Non puoi selezionare il provider cloud [[Harvester]] perché la versione corrente di [[Harvester]] non è compatibile con la versione RKE2 di Kubernetes selezionata. Fai clic <a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">qui</a> per vedere quali versioni di Kubernetes sono supportate.
     clusterWarning: |-
       {count, plural,
-      =1 {C’è 1 cluster Harvester non visualizzato}
-      other {Ci sono # cluster Harvester non visualizzati}
+      =1 {C’è 1 cluster [[Harvester]] non visualizzato}
+      other {Ci sono # cluster [[Harvester]] non visualizzati}
       }
     registration:
-      step1: 1. Vai alla pagina <code>Advanced / Settings</code> dell’interfaccia utente di Harvester di destinazione.
+      step1: 1. Vai alla pagina <code>Advanced / Settings</code> dell’interfaccia utente di [[Harvester]] di destinazione.
       step2: 2. Trova l’impostazione <code>cluster-registration-url</code> e fai clic sul pulsante <code><i class="icon icon-actions" ></i></code> -> <code>Edit Setting</code>.
       step3: 3. Inserisci il seguente URL di registrazione e fai clic sul pulsante <code>Save</code>.
       step4: URL di registrazione
@@ -1834,7 +2084,7 @@ cluster:
         toolTip: Utente SSH con cui accedere all’immagine del SO selezionata.
     kubeconfigSecret:
       nameRequired: Il nome del cluster è obbligatorio.
-      error: 'Errore durante la generazione del Secret kubeconfig di Harvester: {err}'
+      error: 'Errore durante la generazione del Secret kubeconfig di [[Harvester]]: {err}'
   haveOneOwner: Deve esserci almeno un membro con il ruolo di proprietario.
   import:
     warningBanner: Non dovresti importare un cluster già connesso a un’altra istanza di Rancher, perché ciò causerebbe il danneggiamento dei dati.
@@ -1842,9 +2092,19 @@ cluster:
     commandInstructionsInsecure: 'Se ricevi un errore &quot;certificate signed by unknown authority&quot;, l’installazione di {vendor} ha un certificato SSL autofirmato o non attendibile. Esegui invece il comando seguente per saltare la verifica del certificato:'
     clusterRoleBindingInstructions: 'Se ricevi errori di permessi durante la creazione di alcune risorse, il tuo utente potrebbe non avere il ruolo <code>cluster-admin</code>. Usa questo comando per applicarlo:'
     clusterRoleBindingCommand: kubectl create clusterrolebinding cluster-admin-binding --clusterrole cluster-admin --user <your username from your kubeconfig>
+  registration:
+    serverUrlMissing:
+      import: L’impostazione <code>server-url</code> non è configurata, quindi {vendor} non può includere il proprio URL nei comandi seguenti. Sostituisci <code>&lt;SERVER_URL&gt;</code> con un URL tramite il quale questo cluster può raggiungere {vendor}, oppure chiedi a un amministratore di impostare <code>server-url</code> nelle impostazioni globali.
+      custom: L’impostazione <code>server-url</code> non è configurata, quindi {vendor} non può generare il comando di registrazione. Chiedi a un amministratore di impostare <code>server-url</code> nelle impostazioni globali.
   explore: Esplora
   importAction: Importa esistente
   manageAction: Gestisci
+  pinAction: Fissa
+  unpinAction: Sgancia
+  kubeConfig:
+    error:
+      title: Impossibile generare il KubeConfig
+      noClusters: Impossibile determinare alcun cluster dalla selezione corrente. Aggiorna la pagina e riprova.
   kubernetesVersion:
     label: Versione di Kubernetes
     current: (corrente)
@@ -1853,7 +2113,6 @@ cluster:
     manual: (aggiornata manualmente)
     deprecatedPatches: Mostra le versioni patch deprecate di Kubernetes
     deprecatedPatchWarning: Consigliamo di usare l’ultima versione patch per ogni versione secondaria di Kubernetes. Le versioni patch deprecate possono essere utili ai fini della migrazione.
-  legacyWarning: Il flag di funzionalità legacy è abilitato e non tutte le funzionalità legacy sono supportate in Kubernetes 1.21+.
   log:
     connecting: Connessione…
     noData: Non ci sono voci nel log di provisioning.
@@ -2297,15 +2556,12 @@ cluster:
     desiredNodeGroupWarning: Sono disponibili 0 nodi per eseguire l’agente del cluster. Il cluster non diventerà attivo finché non sarà disponibile almeno un nodo.
     haveArgInfo: Le informazioni di configurazione non sono disponibili per la versione di Kubernetes selezionata. Le opzioni disponibili in questa schermata saranno limitate; potresti voler usare l’editor YAML.
     cloudProviderAddConfig: Su Kubernetes 1.27 o versioni successive, il provider cloud <b>Amazon</b> richiede una configurazione aggiuntiva. Per ulteriori informazioni, consulta <a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/amazon" target="_blank" rel="noopener noreferrer nofollow">la documentazione</a>.
-    cloudProviderUnsupportedAzure: Su Kubernetes 1.30 o versioni successive, il provider cloud <b>Azure</b> è stato rimosso. Per ulteriori informazioni, consulta <a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">la documentazione</a>.
-    cloudProviderMigrateAzure: Su Kubernetes 1.30 o versioni successive, il provider cloud <b>Azure</b> è stato rimosso. Per aggiornare Kubernetes, occorre prima migrare il cluster al provider esterno.<br> Per ulteriori informazioni, consulta <a href="https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/kubernetes-clusters-in-rancher-setup/set-up-cloud-providers/azure" target="_blank" rel="noopener noreferrer nofollow">la documentazione</a>.
     machinePoolError: |-
       {count, plural,
         =1 { {pool_name}: il valore fornito per {fields} non è stato trovato nell’elenco dei valori previsti. Questo può accadere con i cluster sottoposti a provisioning al di fuori di Rancher o quando le opzioni del provider sono cambiate. }
         other { {pool_name}: i valori forniti per {fields} non sono stati trovati nell’elenco dei valori previsti. Questo può accadere con i cluster sottoposti a provisioning al di fuori di Rancher o quando le opzioni del provider sono cambiate. }
       }
     rke1DeprecationMessage: Rancher Kubernetes Engine (RKE / RKE1) ha raggiunto la fine del ciclo di vita e questi cluster non sono più supportati. Consigliamo di migrare i cluster RKE1 a RKE2 per continuare a ricevere supporto e aggiornamenti di sicurezza. Scopri di più sulla transizione <a href="https://www.suse.com/support/kb/doc/?id=000021518" target="_blank" rel="noopener noreferrer nofollow">qui</a>.
-    nginxDeprecated: Il controller NGINX è deprecato e verrà rimosso nelle prossime versioni
   rke1Unsupported: I cluster RKE1 non sono più supportati
   architecture:
     label:
@@ -2334,6 +2590,15 @@ cluster:
       validation:
         isAutoscalerMaxGreaterThanMin: Il numero massimo di macchine deve essere uguale o superiore al numero minimo di macchine.
       etcdControlPlaneWarning: Sconsigliamo di usare l’autoscaler con pool di macchine che hanno i ruoli etcd o control plane. Puoi modificare lo YAML se vuoi sostituire il valore corrente.
+      pause:
+        pausedBanner: La scalabilità automatica è in pausa per questo pool. Il pool mantiene questi valori e li applica di nuovo quando la riprendi nella scheda Pool di macchine del cluster.
+        pauseAction: Metti in pausa l’autoscaler
+        resumeAction: Riprendi l’autoscaler
+        rangeTooltip: Min {min}, max {max}
+        unconfiguredTooltip: La scalabilità automatica non è configurata per questo pool. Imposta un intervallo per il numero di macchine nella configurazione del pool.
+        clusterPausedTooltip: La scalabilità automatica è in pausa per l’intero cluster.
+        lastPoolTooltip: Questo è l’unico pool rimasto con la scalabilità automatica. Metterlo in pausa disinstallerebbe l’autoscaler.
+        error: Errore durante l’aggiornamento della scalabilità automatica per il pool di macchine
     name:
       label: Nome del pool
       notNamed: (Senza nome)
@@ -2435,7 +2700,7 @@ cluster:
     googlegke: Google GKE
     gke: GKE
     googlekubernetesengine: Google GKE (Kev1 non supportato)
-    harvester: Harvester
+    harvester: '[[Harvester]]'
     huaweicce: Huawei CCE
     import: Generico
     imported: Importato
@@ -2596,6 +2861,7 @@ cluster:
         label: Backup automatici
       snapshotScheduleCron:
         label: Pianificazione cron
+        validationError: Usa un’espressione cron valida, ad esempio 0 */5 * * * (ogni 5 ore) o @daily. I cinque campi sono minuto, ora, giorno del mese, mese e giorno della settimana (0-6, la domenica è 0).
       snapshotRetention:
         label: Numero di snapshot locali da conservare
         tooltip: Ogni backup registra 1 snapshot per nodo etcd. Se specifichi 3 snapshot e hai 3 nodi etcd, conserverai solo 1 backup completo.
@@ -2666,7 +2932,8 @@ cluster:
     enableIngress: Installa il controller Ingress per abilitare il routing esterno
     nginx:
       header: Ingress-NGINX
-      content: Scegli questa opzione solo se i tuoi workload non sono ancora pronti per Traefik.
+      contentUnsupported: Ingress-NGINX non è disponibile con Kubernetes 1.37 o versioni successive. Scegli invece Traefik.
+      content: Scegli questa opzione solo se i tuoi workload non sono ancora pronti per Traefik. Ingress-NGINX autonomo non è supportato con Kubernetes 1.37 o versioni successive.
     dual:
       header: Modalità doppia
       content: Usala per testare e migrare in sicurezza il traffico da Ingress-NGINX a Traefik.
@@ -2692,11 +2959,15 @@ cluster:
     banners:
       transitioning:
         label: Rancher sta passando a Traefik come provider predefinito. Anche se Ingress-NGINX rimane disponibile ai fini della migrazione, consigliamo di spostare i workload su Traefik per garantire compatibilità e supporto a lungo termine.
+      nginxUpgradeBlocked:
+        label: Kubernetes 1.37 o versioni successive non può usare Ingress-NGINX autonomo. Seleziona Traefik o Modalità doppia. Consigliamo vivamente di eseguire in Modalità doppia e di verificare i workload prima dell’aggiornamento. Consulta la nostra <docsUrl>documentazione sulla migrazione</docsUrl>.
+      nginxUpgradeWarning:
+        label: Dopo l’aggiornamento a Kubernetes 1.37 o versioni successive, non potrai tornare a Ingress-NGINX autonomo.
       disabled:
         label: Senza un controller Ingress, i servizi di questo cluster non saranno raggiungibili tramite URL o hostname esterni. Dovrai configurare manualmente una soluzione di routing alternativa per esporre i tuoi workload.
       selected:
         ingress-nginx:
-          label: Ingress-NGINX è ora deprecato e verrà rimosso in una release futura. Per evitare interruzioni del servizio, inizia a migrare le tue risorse Ingress a Traefik. Consulta la nostra <docsUrl>documentazione sulla migrazione</docsUrl>.
+          label: Ingress-NGINX ha raggiunto la fine del ciclo di vita a marzo 2026 e non riceve più correzioni. Non è disponibile con Kubernetes 1.37 o versioni successive. Per evitare interruzioni del servizio, inizia a migrare le tue risorse Ingress a Traefik. Consulta la nostra <docsUrl>documentazione sulla migrazione</docsUrl>.
         traefik:
           label: Prima di passare a Traefik, consulta la nostra <docsUrl>documentazione sulla migrazione</docsUrl> per assicurarti che le tue risorse Ingress siano aggiornate in modo da supportare i requisiti di configurazione di Traefik.
         dual:
@@ -2725,9 +2996,16 @@ cluster:
   rotateCertificates:
     label: Ruota i certificati
     modalTitle: Ruota i certificati del cluster
+    description: Vengono emessi nuovi certificati e i servizi interessati vengono riavviati. Il cluster risulta ‘Updating’ fino al completamento della rotazione.
     services: Servizi
-    allServices: Ruota tutti i certificati dei servizi
-    selectService: Ruota un singolo servizio
+    placeholder: Seleziona uno o più servizi
+    reset: Reimposta
+    more: + altri {count}
+    deselect: Deseleziona {service}
+    selectionSummary: 'Servizi selezionati: {count} su {total}. Vengono riavviati solo questi servizi.'
+    rotate: Ruota i certificati
+    allServices: Tutti i servizi
+    selectedServices: Servizi selezionati
   toggle:
     v1: RKE1
     v2: RKE2/K3s
@@ -2740,7 +3018,9 @@ clusterIndexPage:
     pods: Pod
     ram: Memoria
     used: Utilizzata
+    usedTooltip: La quantità attualmente in uso, incluso l’uso da parte del sistema, rispetto alla capacità totale.
     reserved: Riservata
+    reservedTooltip: La quantità richiesta dai Pod, rispetto a quella disponibile per i Pod, ovvero la capacità totale meno quanto riservato al sistema.
     allocated: Allocata
     units:
       cores: |-
@@ -2750,9 +3030,15 @@ clusterIndexPage:
   header: Dashboard del cluster
   resourceGauge:
     totalResources: Risorse totali
+  resourceStatus:
+    unhealthy:
+      title: Altri workload non integri
+      empty: Nessun altro workload non integro
   sections:
     capacity:
       label: Capacità
+      countedNodes: '{counted} di {total} nodi. Non vengono conteggiati i nodi sottoposti a cordon né i nodi control plane o etcd che non eseguono workload.'
+      reportingNodes: Il valore Utilizzata si basa solo su {reporting} di {counted} nodi, quindi risulta sottostimato. Gli altri nodi non inviano metriche.
     events:
       label: Eventi
       resource:
@@ -2821,9 +3107,27 @@ copyToClipboard:
   error: Errore durante la copia
 codeMirror:
   escapeText: Premi Maiusc+Esc per uscire dall’editor
+  leaveEditor: Premi Esc, quindi Tab per uscire dall’editor
+  foldLine: Comprimi la riga
+  unfoldLine: Espandi la riga
+  search:
+    find: Trova
+    next: Successivo
+    previous: Precedente
+    all: Seleziona tutto
+    matchCase: Maiuscole/minuscole
+    regexp: Espressione regolare
+    byWord: Parola intera
+    replaceField: Sostituisci
+    replace: Sostituisci
+    replaceAll: Sostituisci tutto
+    close: Chiudi la ricerca
+    clear: Cancella la ricerca
+    count: '{current} di {total}'
   keymap:
     tooltip: Preferenza di mappatura dei tasti.
     indicatorToolip: 'Mappatura dei tasti: {name}'
+    hideIndicator: 'Nascondi la mappatura dei tasti: {name}'
 cruResource:
   backToForm: Torna al modulo
   backBody: Perderai tutte le modifiche apportate allo YAML.
@@ -2887,6 +3191,12 @@ drivers:
     activate: Impossibile attivare il driver { name }
 detailText:
   copyAriaLabel: Copia il valore di {item} negli appunti
+  paste:
+    ariaLabel: Incolla dagli appunti un valore per {item}
+    action: Incolla
+    waiting: Incollamento in corso...
+    success: Incollato!
+    error: Impossibile incollare
   collapse: Nascondi
   binary: '<Dati binari: {n, number} byte>'
   empty: <Vuoto>
@@ -2951,6 +3261,9 @@ etcdInfoBanner:
   hasLeader: 'Etcd ha un leader:'
   leaderChanges: 'Numero di cambi di leader:'
   failedProposals: 'Numero di proposte non riuscite:'
+fileSelectorTextArea:
+  dropHint: oppure trascina il file sull’area di testo qui sopra
+  dropToReplace: Rilasciando il file qui, l’eventuale contenuto esistente verrà sostituito
 fleet:
   settings:
     label: Continuous Delivery
@@ -3097,21 +3410,21 @@ fleet:
   clusters:
     harvester: |-
       {count, plural,
-      =1 {C’è 1 cluster Harvester nascosto perché non può essere usato con Continuous Delivery}
-      other {Ci sono # cluster Harvester nascosti perché non possono essere usati con Continuous Delivery}
+      =1 {C’è 1 cluster [[Harvester]] nascosto perché non può essere usato con Continuous Delivery}
+      other {Ci sono # cluster [[Harvester]] nascosti perché non possono essere usati con Continuous Delivery}
       }
   tokens:
     harvester: |-
       {count, plural,
-      =1 {1 token è nascosto perché appartiene a un cluster Harvester che non può essere usato con Continuous Delivery}
-      other {# token sono nascosti perché appartengono a cluster Harvester che non possono essere usati con Continuous Delivery}
+      =1 {1 token è nascosto perché appartiene a un cluster [[Harvester]] che non può essere usato con Continuous Delivery}
+      other {# token sono nascosti perché appartengono a cluster [[Harvester]] che non possono essere usati con Continuous Delivery}
       }
   bundles:
     resources: Risorse
     harvester: |-
       {count, plural,
-      =1 {1 bundle è nascosto perché appartiene a un cluster Harvester che non può essere usato con Continuous Delivery}
-      other {# bundle sono nascosti perché appartengono a cluster Harvester che non possono essere usati con Continuous Delivery}
+      =1 {1 bundle è nascosto perché appartiene a un cluster [[Harvester]] che non può essere usato con Continuous Delivery}
+      other {# bundle sono nascosti perché appartengono a cluster [[Harvester]] che non possono essere usati con Continuous Delivery}
       }
   fleetSummary:
     noClusters:
@@ -3125,6 +3438,13 @@ fleet:
       unknown: Sconosciuto
       notReady: Non pronto
       waitApplied: In attesa di applicazione
+      notready: Non pronto
+      waitapplied: In attesa di applicazione
+      errapplied: Errore di applicazione
+      modified: Modificato
+      outofsync: Non sincronizzato
+      pending: In sospeso
+      waitingfordependency: In attesa di dipendenza
   clusterTargets:
     advancedConfigs: Sono definite configurazioni di destinazione avanzate, controlla il file YAML per ulteriori dettagli.
     targetMode:
@@ -3229,7 +3549,10 @@ fleet:
       description1: Per impostazione predefinita viene usata la cartella radice. Fleet analizzerà ricorsivamente tutte le cartelle e sottocartelle per trovare i file fleet.yaml.
       description2: Puoi specificare più directory diverse. Puoi anche aggiungere sottopercorsi per indicare percorsi diversi dei file di configurazione YAML.
       ariaLabel: Inserisci i percorsi per il repository Git
+      inputAriaLabel: Inserisci il percorso {index} per il repository Git
+      removeBtn: Rimuovi il percorso {index}
       placeholder: es. /directory/in/your/repo
+      addBtnAriaLabel: Aggiungi un percorso per il repository Git
       addLabel: Aggiungi percorso
       enableBundles: Specifica manualmente i sottopercorsi dei file di configurazione (Fleet non analizzerà ricorsivamente le sottocartelle per trovare i file fleet.yaml)
       subpaths:
@@ -3561,6 +3884,7 @@ fleet:
     state: Stato
     cluster: Cluster
     error: Errore
+    message: Messaggio
     ready: Pronto
     errors: Errori
   workspaces:
@@ -3570,10 +3894,75 @@ fleet:
     timeout: Timeout durante la creazione del workspace. È possibile che il workspace sia stato creato. Ti consigliamo di controllare la pagina del workspace prima di provare a crearne un altro.
     remove:
       warning: L’eliminazione di un workspace comporta anche l’eliminazione di tutte le risorse del workspace. Sono inclusi i GitRepo, ma anche i cluster.<br><br>I cluster eliminati verranno rimossi da {vendor} e, se {vendor} gestisce il ciclo di vita del cluster, verrà eliminata anche la relativa infrastruttura sottostante.
+    moved:
+      removed: 'La modifica del workspace cancella le selezioni precedenti. I seguenti elementi non sono disponibili nel workspace {workspace} e sono stati deselezionati: {names}.'
+      cluster: cluster {name}
+      clusterGroup: gruppo di cluster {name}
+      secret: Secret {name}
+      configMap: ConfigMap {name}
   restrictions:
     addTitle: allowedTargetNamespaces
     addLabel: Aggiungi
+    deprecationWarning: Le GitRepoRestriction sono deprecate e verranno rimosse in una release futura. Usa invece i <policiesLink>Criteri</policiesLink>.
+    deprecationWarningTargetNamespaces: Le GitRepoRestriction sono deprecate e verranno rimosse in una release futura. La limitazione dei namespace di destinazione consentiti si basa su GitRepoRestriction e non ha un equivalente nei Criteri di SUSE Continuous Delivery.
+    migrationGuide: Consulta la <docsLink>guida alla migrazione ai Criteri di SUSE Continuous Delivery</docsLink>.
     banner: '{count, plural, =0 { L’aggiunta di namespace qui creerà una GitRepoRestriction. } other { Qui viene gestito solo il campo <code>allowedTargetNamespaces</code> della Git Repo Restriction. Puoi apportare ulteriori modifiche alla Git Repo Restriction} }'
+  policy:
+    name:
+      label: Nome del criterio
+    serviceAccounts:
+      title: Service account
+      require:
+        label: Richiedi un service account
+        description: Impone che sulle risorse di destinazione sia specificato un ServiceAccount.
+      allowNamespaceCreation:
+        title: Creazione dei namespace
+        label: Consenti la creazione dei namespace
+        description: Quando è richiesto un service account, Fleet non crea namespace nei cluster downstream, quindi i namespace di destinazione devono già esistere. Consentila solo dove la creazione dei namespace è controllata con altri mezzi.
+        link: Creazione dei namespace nella documentazione di Fleet
+      restrict:
+        all: Consenti tutti i service account
+        selected: Consenti solo i service account selezionati
+        description: Limita l’insieme dei service account a cui possono fare riferimento le risorse GitRepo, HelmOp e Bundle.
+      allowed:
+        title: Seleziona i service account consentiti
+        label: Service account consentiti
+    gitRepo:
+      title: Criterio GitRepo
+      defaultServiceAccount:
+        label: Service account predefinito
+        description: Verrà applicato ai bundle di app GitRepo per cui non è specificato alcun service account.
+      defaultSecret:
+        label: Client secret predefinito
+        description: Verrà applicato ai bundle di app GitRepo per cui non è specificato alcun client secret.
+      restrict:
+        all: Consenti tutti i client secret
+        selected: Consenti solo i client secret selezionati
+        description: Limita l’insieme dei valori clientSecretName a cui possono fare riferimento i GitRepo.
+      allowed:
+        title: Seleziona i client secret consentiti
+        label: Client secret consentiti
+    helmOp:
+      title: Criterio HelmOps
+      defaultServiceAccount:
+        label: Service account predefinito
+        description: Verrà applicato ai bundle di app HelmOps per cui non è specificato alcun service account.
+      defaultSecret:
+        label: Secret Helm predefinito
+        description: Verrà applicato ai bundle di app HelmOps per cui non è specificato alcun Secret Helm.
+      restrict:
+        all: Consenti tutti i Secret Helm
+        selected: Consenti solo i Secret Helm selezionati
+        description: Limita l’insieme dei nomi dei Secret di credenziali a cui possono fare riferimento gli HelmOp.
+      allowed:
+        title: Seleziona i Secret Helm consentiti
+        label: Secret Helm consentiti
+    defaultServiceAccountNotAllowed: Il service account predefinito selezionato deve essere consentito nel criterio.
+    defaultSecretNotAllowed: Il Secret predefinito selezionato deve essere consentito nel criterio.
+    placeholder:
+      serviceAccount: Seleziona o inserisci il nome di un service account
+      secret: Seleziona o inserisci il nome di un Secret
+      allowList: Seleziona o inserisci i nomi
   configMaps:
     label: ConfigMap
   secrets:
@@ -4148,6 +4537,7 @@ labelSelect:
 labeledSelect:
   startTyping: Inizia a digitare per definire un elemento
   pressEnter: Premi Invio per aggiungere "{input}"
+  keptSearch: 'Ultima ricerca: {search}'
   clearSelected: Cancella selezione
   deselect: Deseleziona {option}
   loading: Caricamento...
@@ -4195,6 +4585,56 @@ landing:
       lastVisited: Portami all’ultima area visitata
       custom: 'Portami al cluster:'
   welcomeToRancher: Ti diamo il benvenuto in {vendor}
+releaseWelcome:
+  close: Chiudi
+  title: Ti diamo il benvenuto in {vendor}
+  subtitleCommunity: '{vendor} è attivo e in esecuzione. Ecco le novità di questa release.'
+  subtitlePrime: '{vendor} è attivo e in esecuzione.'
+  registerLead: Per attivare i vantaggi del tuo abbonamento, registra questo sistema nella
+  registrationPage: pagina di registrazione
+  newTab: (si apre in una nuova scheda)
+  loading: Caricamento dei contenuti della release
+  reopenHint: Puoi riaprire questa finestra in qualsiasi momento dal menu utente in alto a destra.
+  whatsNew:
+    title: Novità di questa release
+    version: '{version}'
+    releaseNotes: Note di rilascio
+    features:
+      tables:
+        title: Tabelle potenziate
+        description: Le tabelle dell’interfaccia sono ora più intelligenti, con filtri avanzati, colonne personalizzabili e prestazioni molto più rapide sugli elenchi di grandi dimensioni.
+      navigation:
+        title: Navigazione migliorata
+        description: Passa a qualsiasi cluster con il nuovo selettore e usa un menu laterale più pulito e riorganizzato.
+      rancher-cli:
+        title: Nuova CLI
+        description: Una nuova CLI sperimentale per Rancher Manager, progettata per essere ugualmente utile agli agenti di coding nel terminale e agli utenti amministrativi.
+      workload-search:
+        title: Ricerca dei workload
+        description: La Panoramica dei workload ora ha una barra di ricerca che ti consente di trovare rapidamente risorse specifiche.
+  prime:
+    title: Pronto per la produzione? Passa a Prime.
+    description: 'Tutto ciò che offre la community edition, più supporto aziendale 24×7, immagini con hardening da un registry attendibile, cicli di vita estesi e l’intera suite cloud-native di SUSE:'
+    products:
+      manager: Rancher Manager
+      distributions: RKE2, k3k e K3s
+      fleet: SUSE Continuous Integration & Delivery
+      security: SUSE Security
+      storage: SUSE Storage
+      virtualization: SUSE Virtualization
+      observability: SUSE Observability
+      appCollection: Application Collection
+    explore: Scopri SUSE Rancher Prime
+  registration:
+    title: Registrati per attivare i vantaggi di Prime
+    description: 'La registrazione su SUSE Customer Center sblocca:'
+    benefits:
+      support: 'Supporto 24×7: apri le richieste di assistenza direttamente dal tuo account'
+      appCollection: 'Application Collection: app selezionate e firmate, pronte per il deployment'
+      images: Immagini con hardening dal registry attendibile di Prime
+      academy: 'Rancher Academy: corsi di certificazione gratuiti per il tuo team'
+    supportHandbook: Manuale di supporto
+    open: Apri SUSE Customer Center
 logging:
   clusterFlow:
     noOutputsBanner: Non ci sono output del cluster nel namespace selezionato.
@@ -4390,6 +4830,7 @@ logging:
   s3:
     keyId: ID chiave da Secret
     secretKey: Chiave segreta da Secret
+    region: Regione
     endpoint: Endpoint
     bucket: Bucket
     path: Percorso
@@ -4481,7 +4922,7 @@ login:
   login: Accedi
   howdy: Ciao!
   welcome: Ti diamo il benvenuto in {vendor}
-  landscapeAlt: Immagine di paesaggio
+  logoAlt: Logo di {vendor}
   loggedOut: Disconnessione effettuata.
   loggedOutSessionIdle: Disconnessione da Rancher effettuata perché la sessione è scaduta. Accedi di nuovo per continuare.
   loggedOutFromSso: Disconnessione da Rancher effettuata, ma la sessione potrebbe essere ancora attiva nel provider di identità single sign-on.
@@ -4498,7 +4939,6 @@ login:
   clientError: Nome utente o password non validi. Riprova.
   userUnauthorized: Non disponi dell’autorizzazione per usare questo sistema.
   specificError: 'Si è verificato un errore durante l’accesso: {msg}'
-  useLocal: Usa un utente locale
   loginWithProvider: Accedi con {provider}
   username: Nome utente
   password: Password
@@ -4507,6 +4947,20 @@ login:
   loginWithLocal: Accedi con utente locale
   useProvider: Usa un utente {provider}
   useNonLocal: Usa un utente non locale
+  providers:
+    heading: Scegli come accedere
+    or: Oppure
+    choose: Scegli un altro provider di autenticazione
+    chooseDifferent: Scegli un provider diverso
+    menu: Provider di autenticazione
+    useLocal: Accedi come utente locale
+    meta: '{vendor} · {protocol}'
+    remember: Ricorda la mia scelta su questo dispositivo
+    rememberHint: Si applica a qualunque provider tu scelga. Viene salvata solo in questo browser.
+    local:
+      name: Account locale
+      description: Accedi a Rancher con nome utente e password.
+      meta: Nome utente e password
   remember:
     label: Ricorda il nome utente
   cli:
@@ -4878,6 +5332,7 @@ nameNsDescription:
     placeholder: ''
   workspace:
     label: Workspace
+    placeholder: Seleziona un workspace
   description:
     label: Descrizione
     placeholder: Qualsiasi testo che descriva meglio questa risorsa
@@ -5064,6 +5519,8 @@ node:
     nodeTaint: Taint
     scaleDown: Riduci il pool
     scaleUp: Aumenta il pool
+    scaleDownAriaLabel: Riduci il pool di macchine {name}
+    scaleUpAriaLabel: Aumenta il pool di macchine {name}
     poolDescription:
       noSize: Nessuna dimensione
       noLocation: Nessuna posizione
@@ -5082,9 +5539,8 @@ node:
         used: Utilizzata
         amount: '{used} di {total} {unit}'
         cpu: CPU
-        memory: MEMORIA
-        pods: POD
-        running: In esecuzione
+        memory: Memoria
+        pods: Pod
       diskPressure: Pressione sul disco
       kubelet: kubelet
       memoryPressure: Pressione sulla memoria
@@ -5124,6 +5580,13 @@ notificationCenter:
   title: Notifiche
   ariaLabel: 'Notifica {title}: premi Invio per interagire'
 persistentVolume:
+  detail:
+    source: Origine
+    reclaimPolicy: Criterio di recupero
+    storageClass: Classe di storage
+    claim:
+      label: Richieste
+      none: Questo volume non è associato ad alcuna richiesta di volume persistente.
   age: 'Età:'
   claim: 'Richiesta di volume persistente:'
   pluginConfiguration:
@@ -5216,7 +5679,7 @@ persistentVolume:
       disk-csi-azure-com: Azure Disk (CSI)
       file-csi-azure-com: Azure File (CSI)
       driver-longhorn-io: Longhorn (CSI)
-      driver-harvesterhci-io: Harvester (CSI)
+      driver-harvesterhci-io: '[[Harvester]] (CSI)'
       lvm-driver-harvesterhci-io: LVM
       nfs-csi-k8s-io: NFS (CSI)
       ebs-csi-aws-com: AWS Elastic Block Store (CSI)
@@ -5443,6 +5906,10 @@ persistentVolume:
       label: Sola lettura
 persistentVolumeClaim:
   name: Nome della richiesta di volume persistente
+  detail:
+    pods:
+      label: Pod
+      none: Impossibile trovare Pod che montano questa richiesta di volume persistente.
   accessModes: Modalità di accesso
   accessModesOptions:
     singleNodeRW: Lettura/scrittura su nodo singolo
@@ -5502,6 +5969,7 @@ plugins:
   currentInstalledVersionBlockedByKubeVersion: Questa versione non è compatibile con la versione corrente di Kubernetes ({ kubeVersion } vs { kubeVersionToCheck }).
   closePluginPanel: Chiudi il pannello di descrizione del plugin
   viewVersionDetails: Visualizza i dettagli/Readme della versione {version} dell’estensione {name}
+  upgradeableTo: Aggiornabile a { version }
   labels:
     isDeveloper: Caricamento sviluppatore
     primeOnly: Solo Prime
@@ -5535,6 +6003,7 @@ plugins:
     kubeVersion: Impossibile caricare l’estensione. La versione installata non è compatibile con la versione corrente di Kubernetes di Rancher
     load: Si è verificato un errore durante il caricamento del codice di questa estensione
     developerPkg: Questa estensione è stata caricata internamente, quindi la versione esterna non verrà caricata
+    extendedProductMissing: Questa estensione aggiunge pagine a un prodotto non disponibile. Installa l’estensione che fornisce quel prodotto oppure verifica che sia stata caricata senza errori
   success:
     title: Estensione {name} caricata
     message: L’estensione è stata caricata correttamente
@@ -5550,7 +6019,8 @@ plugins:
     actions: Azioni
     noActions: Nessuna azione disponibile
     detail: Dettagli
-    versions: Versioni
+    versions: Ultime versioni
+    showAllVersions: Mostra tutte
     versionError: Impossibile caricare le informazioni sulla versione
     requiresRancherPrime: Richiede Rancher Prime
     requiresRancherVersion: Richiede Rancher {required}
@@ -5753,6 +6223,7 @@ prefs:
 principal:
   loading: Caricamento&hellip;
   error: Impossibile recuperare le informazioni sul principal
+  unresolved: '{vendor} non è riuscito a trovare il nome di questo utente o gruppo, quindi viene mostrato il suo ID principal.'
   name: Nome
   loginName: Nome utente
   type: Tipo
@@ -5912,6 +6383,8 @@ promptForceRemove:
 promptScaleMachineDown:
   attemptingToRemove: Stai per eliminare {count} {type}
   attemptingToScaleDown: 'Stai per ridurre il pool. {type}:'
+  machineAlreadyDeleted: La macchina {name} è già in fase di eliminazione o è stata ricreata. Il pool di macchine non è stato ridotto.
+  machineDeleteAnnotationMissing: Impossibile contrassegnare la macchina {name} per l’eliminazione. Il pool di macchine non è stato ridotto.
   retainedMachine1: Deve esistere almeno una macchina per i ruoli control plane ed etcd.
   retainedMachine2: <b>{ name }</b> rimarrà
   scaling: |-
@@ -5945,10 +6418,19 @@ promptRemove:
   promptConfirmation: Non chiedere più conferma durante la riduzione delle repliche.
 promptRemoveApp:
   removeCrd: Elimina la CRD associata a questa app
+promptRemoveOperation:
+  attemptingToRemove: Stai per eliminare un’operazione di {kind}
+  kind:
+    etcdSnapshotSave: snapshot
+    etcdSnapshotRestore: ripristino di snapshot
+    encryptionKeyRotation: rotazione delle chiavi di crittografia
+    certificateRotation: rotazione dei certificati
+  inProgress:
+    warning: Questa operazione è in corso. Eliminarla ora potrebbe lasciare il cluster in uno stato instabile.
+    acknowledge: Sono consapevole che questo cluster potrebbe dover essere ripristinato se l’operazione viene interrotta
 promptRestore:
   title: Ripristina snapshot
   name: Nome
-  date: Data
   fromS3: Ripristina da S3
   label: Snapshot
   placeholder: Seleziona uno snapshot da ripristinare
@@ -5977,10 +6459,20 @@ promptRedeploy:
   attemptingToRedeploy: Stai per rieseguire il deployment ({type}) di {names}<br><br>Questa operazione riavvierà i workload selezionati e potrebbe causare un’interruzione temporanea del servizio.
 promptRotateEncryptionKey:
   title: Ruota le chiavi di crittografia
-  description: L’ultimo backup {name} è stato eseguito in data {date}
-  warning: Prima di procedere, assicurati che sia stato completato correttamente un backup ETCD del cluster.
+  description: La rotazione esegue di nuovo la crittografia di ogni Secret di questo cluster con una nuova chiave. Il cluster risulta ‘Updating’ mentre i nodi del control plane si riavviano uno alla volta, operazione che può richiedere diversi minuti.
+  warning:
+    noBackup: Nessuno snapshot etcd trovato per questo cluster. Crea uno snapshot, quindi ruota le chiavi una volta completato, in modo da poter ripristinare il cluster se la rotazione non riesce.
+    outdated: |-
+      {days, plural,
+        one {L’ultimo snapshot risale a # giorno fa.}
+        other {L’ultimo snapshot risale a # giorni fa.}
+      } Le modifiche apportate da allora non potranno essere ripristinate se la rotazione non riesce.
+  snapshotInfo:
+    title: Ultimo snapshot etcd
+    viewSnapshots: Visualizza gli snapshot
+    taken: Creato
+  rotateKeys: Ruota le chiavi
   error:
-    noBackup: Nessun backup trovato
     unableToResolveTargetCluster: Impossibile determinare il cluster di destinazione per la rotazione delle chiavi di crittografia
 rancherAlertingDrivers:
   msTeams: Abilita Microsoft Teams
@@ -6068,7 +6560,8 @@ rbac:
         description: |-
           Controlla l’accesso {isUser, select,
           true {dell’utente}
-          false {del gruppo}} per amministrare l’intera installazione di {appName}.
+          false {del gruppo}
+          other {del gruppo}} per amministrare l’intera installazione di {appName}.
       custom:
         label: Personalizzato
         description: Ruoli non creati da {vendor}.
@@ -6198,7 +6691,11 @@ resourceDetail:
     managedWarning: |-
       Questa risorsa {type} è gestita {hasName, select,
         no {da un’app {managedBy}}
-        yes {dall’app {managedBy} {appName}}}; le modifiche apportate qui verranno probabilmente sovrascritte alla prossima esecuzione di {managedBy}.
+        yes {dall’app {managedBy} {appName}}
+        other {da un’app {managedBy}}}; le modifiche apportate qui verranno probabilmente sovrascritte alla prossima esecuzione di {managedBy}.
+    fleetManaged: Questa risorsa è gestita da <b>{name}</b>. Per apportare modifiche permanenti, aggiorna la configurazione nel repository di origine. Tutte le modifiche manuali apportate qui verranno sovrascritte alla prossima sincronizzazione.
+    fleetManagedLink: Visualizza in {name}
+    fleetManagedBadge: Gestito
 resourceList:
   head:
     create: Crea
@@ -6208,6 +6705,7 @@ resourceList:
   nsFilteringGeneric: Seleziona un’opzione valida di namespace o progetto con il filtro qui sopra.
   nsFilterToolTip: Il filtro è limitato a progetti e namespace
   stateFilterApplied: 'Filtro stato applicato:'
+  nameFilterApplied: 'Filtro per nome applicato:'
   clearStateFilter: Cancella filtro
 resourceLoadingIndicator:
   loading: Caricamento
@@ -6263,6 +6761,8 @@ secret:
   authentication: Autenticazione
   githubApp:
     label: GitHub App
+  helmRelease:
+    dataNotEditable: I dati del Secret di una release Helm sono gestiti da Helm e non possono essere visualizzati o modificati qui. Puoi comunque modificare etichette, annotazioni e descrizione.
   certificate:
     certificate: Certificato
     certificates: Certificati
@@ -6562,8 +7062,12 @@ sortableTable:
     lastPageBtn: Icona dell’ultima pagina dei risultati
     sortingIconDesc: Icona di ordinamento decrescente dell’intestazione della tabella
     sortingIconAsc: Icona di ordinamento crescente dell’intestazione della tabella
-  genericGroupCheckbox: Casella di selezione del gruppo della tabella
-  genericRowCheckbox: Casella di selezione della riga della tabella per l’elemento {item}
+  genericGroupCheckbox: Seleziona tutte le righe
+  genericRowCheckbox: Seleziona {item}
+  genericRowCheckboxNoItem: Seleziona la riga
+  selectAllResources: 'Seleziona tutto: {resource}'
+  expandColumnHeader: Espandi
+  actionsColumnHeader: Azioni
   tableActionsLabel: Altre azioni - { resource }
   tableActionsImgAlt: Icona Altre azioni
   bulkActions:
@@ -6588,6 +7092,7 @@ sortableTable:
       other {{from} - {to} di {count} {pluralLabel}}}
   search: Filtra
   searchLabel: Filtra i risultati della tabella
+  clearFilter: Cancella il filtro dei risultati della tabella
   in: in
   addFilter: Aggiungi filtro
   filteringDescription: Questo campo filtra immediatamente i risultati nella tabella sottostante
@@ -6889,13 +7394,162 @@ storageClass:
     title: (Deprecato)
     warning: 'Il plugin in-tree {provisioner} è deprecato: trova un driver CSI <a target="_blank" rel="noopener noreferrer nofollow" href="https://kubernetes-csi.github.io/docs/drivers.html">qui.</a>'
   harvesterhci:
-    title: Harvester (CSI)
+    title: '[[Harvester]] (CSI)'
     warning:
-      unSatisfiesVersion: Aggiorna la versione del driver CSI di Harvester per usare questa funzionalità. (csi-driver >= v0.1.15)
+      unSatisfiesVersion: Aggiorna la versione del driver CSI di [[Harvester]] per usare questa funzionalità. (csi-driver >= v0.1.15)
     hostStorageClass:
       label: Classe di storage dell’host
-      placeholder: Nome della classe di storage nel cluster Harvester host
-      tooltip: Per impostazione predefinita viene usata la classe di storage predefinita del cluster Harvester host.
+      placeholder: Nome della classe di storage nel cluster [[Harvester]] host
+      tooltip: Per impostazione predefinita viene usata la classe di storage predefinita del cluster [[Harvester]] host.
+tableViews:
+  tabs:
+    all: Tutti
+    label: Viste salvate
+    newView: Aggiungi vista
+    count: '{name} ({count})'
+  view:
+    label: Vista
+    unsaved: Ci sono modifiche non salvate...
+    unsavedShort: Modifiche non salvate
+    discard: Scarta le modifiche
+    saveChanges: Salva le modifiche
+    saveAsNew: Salva le modifiche in una nuova vista
+    groupBy: Raggruppa per
+    columnsConfiguration: Configurazione delle colonne
+    columnsDefault: Predefinite
+    columnsCount: '{shown} / {total}'
+    reset: Ripristina i valori predefiniti
+  tab:
+    menu: Opzioni della vista
+    rename: Rinomina la vista
+    duplicate: Duplica la vista
+    shareView: Condividi la vista
+    importView: Importa una vista
+    copySuffix: (copia)
+    delete: Elimina la vista
+    setDefault: Imposta come vista predefinita
+    newViewName: Senza titolo
+    deleted: Vista eliminata
+    deletedMessage: La vista "{name}" è stata eliminata.
+    deletedSharedMessage: La vista "{name}" è stata ritirata dalla pubblicazione ed eliminata.
+    undo: Annulla
+    shared: Pubblicata
+    share: Pubblica
+    unshare: Ritira la pubblicazione
+  bulk:
+    selected: 'Selezionati: {count}'
+    deleteSelected: Elimina selezionati
+  query:
+    fields:
+      pinned: Fissato
+      clusterId: ID cluster
+    placeholder: Filtra in tutte le colonne o solo in alcune (es. state:error)
+    clear: Cancella filtro
+    inUse: '{count} in uso'
+    label: Etichetta
+    suggestions: Suggerimenti di filtro
+    loadingValues: Caricamento dei valori…
+    suggestionsAvailable: |-
+      {count, plural,
+      one {1 suggerimento disponibile}
+      other {{count} suggerimenti disponibili}
+      }
+    connective:
+      and: Devono corrispondere entrambi
+      or: Può corrispondere uno dei due
+      not: Escludi questi
+    problem:
+      emptyValue: <b>{label}</b> non ha alcun valore da confrontare.
+      trailingOperator: La query termina con <b>{text}</b>.
+      leadingJoiner: <b>{text}</b> non ha nulla prima di sé da collegare.
+      consecutiveOperators: <b>{text}</b> segue un altro operatore.
+      danglingNegation: <b>{text}</b> da solo non nega nulla.
+      unbalancedQuote: Una virgoletta è aperta e mai chiusa.
+      noTerms: Non c’è nulla in base a cui filtrare.
+    unsupported: |-
+      {count, plural,
+      one {Non è possibile filtrare <b>{fields}</b> in questo elenco, quindi quella parte della query è stata ignorata.}
+      other {Non è possibile filtrare <b>{fields}</b> in questo elenco, quindi quelle parti della query sono state ignorate.}
+      }
+  columns:
+    selectAll: Seleziona tutte le colonne
+    reset: Ripristina i valori predefiniti
+    locked: Questa colonna non può essere nascosta
+    reorder: Trascina per riordinare
+    moveKeys: '{modifier}+Freccia su o {modifier}+Freccia giù per spostarla'
+    moved: Colonna {label} spostata in posizione {position} di {total}
+    allShown: Visualizzate tutte le {count} colonne
+    resetDone: Colonne ripristinate ai valori predefiniti
+  group:
+    none: Nessuno
+    resetDone: Raggruppamento reimpostato su {label}
+    empty: (nessuno)
+    by:
+      namespace: Namespace
+      project: Progetto
+      node: Nodo
+      role: Ruolo
+      cluster: Cluster
+      device: Dispositivo
+      pool: Pool
+      provider: Provider
+      workspace: Workspace
+      type: Tipo
+  publish:
+    title: Pubblica
+    body: Pubblica questa vista per renderla visibile a tutti gli utenti.
+  filterWarning: Il nome e i valori del filtro sono inclusi e possono rivelare informazioni come i nomi delle risorse o dei namespace.
+  share:
+    title: Condividi la vista
+    intro: 'Copia questo testo e condividilo. Chiunque abbia il testo può importare la vista con <b>Importa una vista</b>. Contiene la vista così com’è ora, incluse le modifiche non salvate: colonne, raggruppamento, ordinamento e filtro.'
+    label: Vista
+  import:
+    title: Importa una vista
+    intro: Incolla il testo di una vista condivisa con te. Sostituisce le impostazioni di questa vista, incluse eventuali modifiche non salvate, con modifiche che puoi salvare o scartare.
+    introNew: Incolla il testo di una vista condivisa con te. Viene aggiunta come nuova vista, con le sue impostazioni come modifiche che puoi salvare o scartare.
+    placeholder: Incolla qui la vista
+    import: Importa
+    invalid: Questa non è una vista condivisa. Verifica di aver copiato tutto il testo.
+    otherTable: Questa vista è stata condivisa dall’elenco {list}. Apri Importa una vista in quell’elenco per importarla.
+    otherPage: Questa vista è stata condivisa dall’elenco {list} in un’altra pagina. Apri Importa una vista in quella pagina per importarla.
+  export:
+    label: Esporta tutti i contenuti della vista
+    title: Esporta tutti i contenuti della vista
+    intro: Stai per <b>esportare tutti gli elementi ({count, number})</b> della vista <b>{name}</b>. In base al formato scelto di seguito (es. CSV), la struttura dell’esportazione corrisponderà alle impostazioni correnti della vista, se presenti (es. metodo di raggruppamento selezionato e/o configurazione delle colonne).
+    introSlow: Stai per <b>esportare tutti gli elementi ({count, number})</b> della vista <b>{name}</b> - a seconda della connessione, l’operazione potrebbe richiedere del tempo. In base al formato scelto di seguito (es. CSV), la struttura dell’esportazione corrisponderà alle impostazioni correnti della vista, se presenti (es. metodo di raggruppamento selezionato e/o configurazione delle colonne).
+    introUncounted: Stai per <b>esportare tutti gli elementi</b> della vista <b>{name}</b>. In base al formato scelto di seguito (es. CSV), la struttura dell’esportazione corrisponderà alle impostazioni correnti della vista, se presenti (es. metodo di raggruppamento selezionato e/o configurazione delle colonne).
+    choose: <b>Scegli il formato di esportazione</b> per continuare...
+    selectionTitle: Esporta come...
+    selectionIntro: |-
+      Stai per <b>esportare {count, plural,
+      one {1 elemento selezionato}
+      other {{count, number} elementi selezionati}
+      }</b>. In base al formato scelto di seguito (es. CSV), la struttura dell’esportazione corrisponderà alle impostazioni correnti della vista, se presenti (es. metodo di raggruppamento selezionato e/o configurazione delle colonne).
+    selectionIntroSlow: Stai per <b>esportare {count, number} elementi selezionati</b> - a seconda della connessione, l’operazione potrebbe richiedere del tempo. In base al formato scelto di seguito (es. CSV), la struttura dell’esportazione corrisponderà alle impostazioni correnti della vista, se presenti (es. metodo di raggruppamento selezionato e/o configurazione delle colonne).
+    download: Scarica
+    format:
+      yaml: YAML
+      json: JSON
+      csv: CSV
+    notification:
+      title: Esportazione in corso
+      message: Esportazione di tutti gli elementi della vista {name} in formato {format}...
+      doneTitle: Esportazione completata
+      doneMessage: La vista {name} è stata esportata in {file}.
+      failedTitle: Esportazione non riuscita
+      failedMessage: Impossibile esportare la vista {name}.
+      selectionMessage: Esportazione della selezione ({count, number} {type}) in formato {format}...
+      selectionDoneMessage: |-
+        {count, plural,
+        one {La selezione (1 {type}) è stata esportata}
+        other {La selezione ({count, number} {type}) è stata esportata}
+        } in {file}.
+      selectionFailedMessage: |-
+        {count, plural,
+        one {Impossibile esportare la selezione (1 {type})}
+        other {Impossibile esportare la selezione ({count, number} {type})}
+        }.
+      items: '{count, plural, one {elemento} other {elementi}}'
 tableHeaders:
   assuredConcurrencyShares: Quote di concorrenza garantite
   autoscaler: Autoscaler
@@ -6904,6 +7558,7 @@ tableHeaders:
   accessModes: Modalità di accesso
   address: Indirizzo
   age: Età
+  badge: Badge
   apiGroup: Gruppi API
   apikey: Chiave API
   available: Disponibile
@@ -6935,9 +7590,11 @@ tableHeaders:
   completions: Completamenti
   count: Conteggio
   createdAt: Data di creazione
+  customResources: Risorsa
   customVerbs: Verbi personalizzati
   description: Descrizione
   cpu: CPU
+  cpuUsed: CPU utilizzata
   currentReplicas: Repliche correnti
   date: Data
   data: Dati
@@ -6954,6 +7611,7 @@ tableHeaders:
   effect: Effetto
   endpoints: Endpoint
   expires: Scadenza
+  explore: Esplora
   firstSeen: Prima rilevazione
   firstSeenTooltip: Ora in cui l’evento è stato registrato per la prima volta
   flow: Flow
@@ -6976,6 +7634,8 @@ tableHeaders:
   iP: IP
   image: Immagine
   imageSize: Dimensione
+  httpRouteGateways: Gateway
+  httpRouteHostnames: Nomi host
   ingressClass: Classe Ingress
   ingressDefaultBackend: Predefinito
   ingressTarget: Destinazione
@@ -7004,6 +7664,7 @@ tableHeaders:
   maxReplicas: Repliche massime
   missingPL: MissingPL
   memory: Memoria
+  memoryUsed: Memoria utilizzata
   monitored: Monitorato
   name: Nome
   nameDisplay: Nome visualizzato
@@ -7041,7 +7702,6 @@ tableHeaders:
   publicPorts: Porte pubbliche
   queues: Code
   queueLengthLimit: Limite di lunghezza della coda
-  ram: RAM
   rbac:
     create: Crea
     delete: Elimina
@@ -7183,6 +7843,8 @@ user:
       userDescription:
         label: Descrizione
         placeholder: es. Questo account è di John Smith
+    roleUpdateFailed:
+      orphaned: L’utente "{username}" è stato creato, ma non è stato possibile assegnargli i ruoli né rimuovere automaticamente l’account incompleto. Apri l’elenco degli utenti per controllarlo o eliminarlo.
   list:
     errorRefreshingGroupMemberships: Errore durante l’aggiornamento delle appartenenze ai gruppi
   retention:
@@ -7201,12 +7863,14 @@ user:
         disableAfter:
           checkbox: Disabilita gli account utente dopo un periodo di inattività (tempo trascorso dall’ultimo accesso)
           input:
+            labelDisable: Periodo di inattività - Disabilita gli account utente
             label: Periodo di inattività
             tooltip: Usa unità di durata (es. 30h per 30 ore)
         deleteAfter:
           checkbox: Elimina gli account utente dopo un periodo di inattività (tempo trascorso dall’ultimo accesso)
           input:
             label: Periodo di inattività
+            labelDelete: Periodo di inattività - Elimina gli account utente
             tooltip: Usa unità di durata (es. 30h per 30 ore)
             subLabel: Questo valore deve essere maggiore del periodo di disabilitazione, se attivo
         cron:
@@ -7309,6 +7973,10 @@ validation:
       valuesMustBeDefined: Regola [{index}] dell’{group} ({rules}) - Il valore deve essere definito se l’operatore è ‘In’ o ‘NotIn’
   port: La porta deve essere un numero compreso tra 1 e 65535.
   path: '"{key}" deve essere un percorso assoluto'
+  pemCertificate: '"{key}" deve essere un certificato con codifica PEM'
+  pemPrivateKey: '"{key}" deve essere una chiave privata con codifica PEM'
+  sshPublicKey: '"{key}" deve essere una chiave pubblica SSH, es. "ssh-ed25519 AAAA..."'
+  dataKey: '"{key}" deve essere composto da caratteri alfanumerici, "-", "_" o "."'
   prometheusRule:
     noEdit: Questa regola Prometheus non può essere modificata perché il nome contiene caratteri non validi.
     groups:
@@ -7359,6 +8027,7 @@ validation:
       url: L’URL del server deve essere un URL.
       awsStyleEndpoint: L’URL dell’endpoint deve essere un endpoint valido basato su dominio e non può iniziare con un protocollo (es. https:// o http://)
   genericUrl: Il campo deve essere un URL valido
+  url: '"{key}" deve essere un URL valido'
   stringLength:
     between: '"{key}" deve contenere tra {min} e {max} {max, plural, =1 {carattere} other {caratteri}}'
     exactly: '"{key}" deve contenere {count, plural, =1 {# carattere} other {# caratteri}}'
@@ -7372,15 +8041,12 @@ validation:
       interval: '"{key}" deve avere un formato con cifre seguite da un’unità, es. 1h, 2m, 30s'
   tab: Uno o più campi in questa scheda contengono un errore di convalida del modulo
   version: Numero di versione non valido
-carousel:
-  previous: Precedente
-  next: Successivo
-  controlItem: Vai alla diapositiva n. {number}
 wizard:
   previous: Indietro
   finish: Fine
   next: Avanti
   step: Passaggio {number}
+  stepList: Passaggi della procedura guidata
   edit: Modifica
   create: Crea
   view: Visualizza
@@ -7464,6 +8130,14 @@ workloadDashboard:
     byState: Per stato
     byType: Per tipo
     byNamespace: Per namespace
+  search:
+    ariaLabel: Trova i workload nei namespace selezionati...
+    placeholder: Trova i workload nei namespace selezionati...
+    startTyping: Inizia a digitare per cercare
+    minCharacters: Digita almeno {count} caratteri per cercare
+    noMatch: Nessun workload corrispondente
+    searching: Ricerca in corso...
+    moreResults: + altri {count} {type}
   errors:
     noAccess: Nessun accesso a {type}
     fetchType: Impossibile recuperare {type}
@@ -7687,6 +8361,7 @@ workload:
       status: Stato
       volumeClaimTemplates: Modelli di richiesta di volume
       upgrading: Criterio di scalabilità e aggiornamento
+      availability: Disponibilità
   cronSchedule: Pianificazione
   detail:
     services: Servizi
@@ -7698,6 +8373,12 @@ workload:
     cannotFindIngresses: Impossibile trovare Ingress che inoltrano il traffico ai servizi che selezionano i Pod di questo workload.
     ingressListCaption: 'I seguenti Ingress inoltrano il traffico ai servizi che selezionano i Pod di questo workload:'
     cannotViewIngressesBecauseCannotViewServices: Impossibile trovare gli Ingress pertinenti per mancanza del permesso di visualizzare i servizi.
+    httpRoutes: HTTPRoute
+    cannotFindHttpRoutes: Impossibile trovare HTTPRoute che inoltrano il traffico ai servizi che selezionano i Pod di questo workload.
+    httpRouteListCaption: 'I seguenti HTTPRoute inoltrano il traffico ai servizi che selezionano i Pod di questo workload:'
+    cannotViewHttpRoutesBecauseCannotViewServices: Impossibile trovare gli HTTPRoute pertinenti per mancanza del permesso di visualizzare i servizi.
+    storage: Storage
+    cannotFindStorage: Impossibile trovare richieste di volume persistente montate da questo workload.
     pods:
       title: Pod
   detailTop:
@@ -7740,7 +8421,7 @@ workload:
       tip: Il numero di Job terminati e riusciti da conservare.
     suspend: Sospendi
   list:
-    errorCannotScale: Impossibile scalare {workloadName}{direction, select, up { verso l’alto} down { verso il basso}}
+    errorCannotScale: Impossibile scalare {workloadName}{direction, select, up { verso l’alto} down { verso il basso} other {}}
   metrics:
     pod: Metriche del Pod
     metricsView: Vista delle metriche
@@ -7789,7 +8470,9 @@ workload:
   validation:
     containers: Container
     containerImage: Container {name} - Il campo "Immagine container" è obbligatorio.
+    containerName: Container - Il campo "Nome del container" è obbligatorio.
     localhostProfile: Container {name} - Il campo "Profilo localhost del container" è obbligatorio quando il tipo di SeccompProfile è Localhost.
+    volumeMountPath: Container {name} - Il campo "Punto di montaggio" è obbligatorio.
   replicas: Repliche
   showTabs: Mostra opzioni avanzate
   scheduling:
@@ -7797,6 +8480,8 @@ workload:
     activeDeadlineSecondsTip: La durata per cui il Pod può restare attivo prima che il sistema tenti di contrassegnarlo come non riuscito e di terminare i container associati.
     affinity:
       addNodeSelector: Aggiungi selettore di nodi
+      nodeSelectorTitle: node-selector-{i}
+      podSelectorTitle: pod-selector-{i}
       anyNode: Esegui i Pod su qualsiasi nodo disponibile
       affinityTitle: Esegui i Pod sui nodi con Pod che corrispondono a questi selettori
       antiAffinityTitle: Esegui i Pod sui nodi senza Pod che corrispondono a questi selettori
@@ -8044,8 +8729,10 @@ model:
       freeipa: FreeIPA
       googleoauth: Google
       genericoidc: OIDC generico
+      genericsaml: SAML generico
       keycloakoidc: Keycloak
       cognito: Amazon Cognito
+      oidc: OIDC
   cluster:
     name: Nome del cluster
   ingress:
@@ -8492,8 +9179,8 @@ typeLabel:
     }
   harvesterhci.io.management.cluster: |-
     {count, plural,
-      one { Cluster Harvester }
-      other { Cluster Harvester }
+      one { Cluster [[Harvester]] }
+      other { Cluster [[Harvester]] }
     }
   harvesterhci.io.cloudtemplate: |-
     {count, plural,
@@ -8987,6 +9674,7 @@ action:
   clone: Clona
   disable: Disabilita
   download: Scarica YAML
+  downloadExport: Esporta come...
   edit: Modifica configurazione
   editYaml: Modifica YAML
   enable: Abilita
@@ -9097,6 +9785,7 @@ advancedSettings:
     ui-dashboard-index: Posizione dell’indice HTML per l’interfaccia utente di {appName}.
     ui-offline-preferred: Determina se le risorse dell’interfaccia utente vengono servite localmente dal container del server o dall’URL remoto definito nell’impostazione ui-dashboard-index. L’opzione `Dinamico` usa le risorse locali nelle build di produzione di {appName}.
     ui-pl: Nome dell’azienda per il private label.
+    ui-appco-enabled: Determina la visibilità delle funzionalità di SUSE Application Collection, in particolare l’opzione per creare App Bundle in Continuous Delivery e l’opzione preconfigurata per creare un repository Application Collection.
     auth-user-info-max-age-seconds: L’età massima dei token di autenticazione di un utente prima che venga eseguita una sincronizzazione delle appartenenze ai gruppi del provider di autenticazione.
     auth-user-info-resync-cron: Pianificazione cron predefinita per la risincronizzazione delle appartenenze ai gruppi del provider di autenticazione.
     cluster-template-enforcement: Gli utenti non amministratori potranno avviare cluster solo tramite modelli RKE preapprovati.
@@ -9105,6 +9794,7 @@ advancedSettings:
     auth-token-max-ttl-minutes: TTL massimo (in minuti) per tutti i token, tranne quelli controllati da "auth-user-session-ttl-minutes" (token di sessione utente). Se impostato su 0, il token non scade mai.
     kubeconfig-generate-token: Genera automaticamente token per gli utenti quando viene richiesto un kubeconfig.
     kubeconfig-default-token-ttl-minutes: TTL (in minuti) applicato a tutti i token kubeconfig. Se impostato su 0, il token non scade mai.
+    kubeconfig-prefer-rancher-proxy: Contesto corrente preferito nei file Kubeconfig scaricati per i cluster con Authorized Cluster Endpoint (ACE) abilitato.
     rke-metadata-config: Configura i parametri di aggiornamento dei metadati RKE.
     ui-banners: Il banner di classificazione viene usato per mostrare un banner fisso personalizzato nell’intestazione, nel piè di pagina o in entrambi.
     custom-notifications: Modifica le notifiche personalizzate
@@ -9115,6 +9805,7 @@ advancedSettings:
     agent-tls-mode: Verifica del certificato di Rancher. In modalità `strict`, gli agenti (sistema, cluster, Fleet e così via) considerano attendibili solo le installazioni di Rancher che usano un certificato firmato dal CABundle nell’impostazione `cacerts`. In modalità system-store, gli agenti considerano attendibile qualsiasi certificato firmato da un CABundle nell’archivio attendibile del sistema operativo.
     k3s-based-upgrader-uninstall-concurrency: Definisce il numero massimo di cluster in cui Rancher può disinstallare contemporaneamente l’app legacy `rancher-k3s-upgrader` o `rancher-rke2-upgrader` dai cluster K3s o RKE2 importati o con driver di nodo.
     system-agent-upgrader-install-concurrency: Definisce il numero massimo di cluster in cui Rancher può installare contemporaneamente le risorse necessarie per aggiornare system-agent.
+    delete-machine-on-failure-after: Definisce il numero di secondi dopo i quali Rancher eliminerà le macchine dell’infrastruttura il cui provisioning non è riuscito. Imposta 0 per disabilitare l’eliminazione automatica delle macchine non riuscite.
     imported-cluster-version-management: Abilita la gestione delle versioni per i cluster RKE2/K3s importati e per il cluster locale, se è un cluster RKE2/K3s. L’impostazione di gestione delle versioni per singolo cluster sostituisce questa impostazione globale a livello di cluster. Per i cluster esistenti in cui la gestione delle versioni a livello di cluster è impostata su ‘system-default’, la modifica di questo flag attiva un nuovo deployment dell’agente del cluster durante la riconciliazione successiva (per impostazione predefinita ogni 5 minuti o non appena il cluster viene modificato, a seconda di quale evento si verifica prima).
     imported-cluster-day2-ops-enabled: Determina se i cluster RKE2/K3s importati hanno le operazioni day 2 (snapshot etcd, ripristini, rotazioni delle chiavi di crittografia) abilitate per impostazione predefinita. Questa impostazione influisce su tutti i cluster che usano la configurazione predefinita e può essere sostituita a livello di cluster.
   warnings:
@@ -9122,6 +9813,9 @@ advancedSettings:
   editHelp:
     ui-banners: 'Questa impostazione accetta un oggetto JSON contenente 3 parametri root: <code>banner</code>, <code>showHeader</code>, <code>showFooter</code>. <code>banner</code> è un oggetto contenente: <code>textColor</code>, <code>background</code> e <code>text</code>, dove <code>textColor</code> e <code>background</code> sono qualsiasi valore di colore CSS valido.'
   enum:
+    kubeconfig-prefer-rancher-proxy:
+      'false': ACE (Authorized Cluster Endpoint)
+      'true': Tramite proxy di Rancher
     ui-default-landing:
       ember: Cluster Manager
       vue: Cluster Explorer
@@ -9140,6 +9834,15 @@ advancedSettings:
     agent-tls-mode:
       strict: Strict
       system-store: System Store
+    ui-appco-enabled:
+      'true': Vero
+      'false': Falso
+      none: Nessuno (predefinito)
+  enumDescription:
+    ui-appco-enabled:
+      'true': Mostra sempre queste funzionalità.
+      'false': Nasconde sempre queste funzionalità. Utile per le installazioni air-gapped che non possono raggiungere il registry di Application Collection.
+      none: Eredita il comportamento dall’impostazione system-catalog. Le funzionalità sono nascoste se il catalogo è “bundled” (serve solo chart integrati) e mostrate negli altri casi.
   provisioning:
     header: Provisioning dei cluster
 featureFlags:
@@ -9160,65 +9863,12 @@ featureFlags:
     wait: L’operazione potrebbe richiedere alcuni istanti
 performance:
   label: Impostazioni delle prestazioni dell’interfaccia utente
+  removedSettingsBanner: A partire da Rancher v2.16, la funzionalità ui-sql-cache è sempre abilitata. Le impostazioni delle prestazioni interessate sono state rimosse
   settingName: Prestazioni
-  deprecatedInactivitySetting: L’impostazione <i class="mr-5">"Inattività"</i> è ora deprecata a favore dell’<a href="{settingsPageUrl}">impostazione</a>&nbsp;<i class="mr-5">auth-user-session-idle-ttl-minutes</i>.
-  deprecatedForSSP: L’impostazione <i class="mr-5">"{setting}"</i> è ora deprecata e verrà rimossa in una versione futura.
-  incrementalLoad:
-    label: Caricamento incrementale
-    setting: Puoi configurare la soglia oltre la quale verrà usato il caricamento incrementale.
-    description: Se l’opzione è abilitata, le risorse vengono visualizzate più rapidamente, ma il caricamento dell’intero set di risorse può richiedere un po’ più di tempo. Questa impostazione si applica solo alle risorse provenienti dall’API di Kubernetes
-    checkboxLabel: Abilita il caricamento incrementale
-    inputLabel: Soglia di risorse
-    incompatibleDescription: Il caricamento incrementale non è compatibile con il filtro per namespace/progetto e con la paginazione lato server. Se lo abiliti, queste funzionalità verranno disabilitate.
-  manualRefresh:
-    label: Aggiornamento manuale
-    setting: Puoi configurare una soglia oltre la quale verrà abilitato l’aggiornamento manuale.
-    buttonTooltip: Aggiorna elenco
-    description: Se l’opzione è abilitata, i dati degli elenchi non si aggiornano automaticamente e l’utente deve avviare manualmente l’aggiornamento della vista elenco. Questa impostazione si applica solo alle risorse provenienti dall’API di Kubernetes
-    checkboxLabel: Abilita l’aggiornamento manuale dei dati degli elenchi
-    inputLabel: Soglia di risorse
-    incompatibleDescription: L’aggiornamento manuale non è compatibile con il filtro per namespace/progetto e con la paginazione lato server. Se lo abiliti, queste funzionalità verranno disabilitate.
   websocketNotification:
     label: Notifiche WebSocket
     description: Se l’opzione è selezionata, le notifiche WebSocket non vengono visualizzate quando l’interfaccia utente rileva una disconnessione.
     checkboxLabel: Disabilita le notifiche WebSocket
-  gc:
-    label: Garbage collection delle risorse
-    description: L’interfaccia utente memorizza nella cache locale le risorse Kubernetes per evitare di doverle recuperare di nuovo. In alcuni casi questo può comportare il salvataggio di una grande quantità di dati nel browser. Abilita questa impostazione per rimuoverle periodicamente.
-    checkboxLabel: Abilita la garbage collection
-    whenRun:
-      description: Modifica quando viene eseguita la garbage collection
-      intervalCheckBox:
-        label: Esegui periodicamente la garbage collection
-      interval:
-        inputLabel: Esegui ogni
-      route:
-        description: Esegui la garbage collection al cambio di pagina
-        inputLabel: Cambio di pagina
-    howRun:
-      description: Modifica come viene eseguita la garbage collection
-      age:
-        description: Per essere considerati per la garbage collection, i tipi di risorsa non devono aver ricevuto accessi in questo periodo.
-        inputLabel: Età delle risorse
-      count:
-        description: Per essere considerati per la garbage collection, i tipi di risorsa devono superare questa quantità.
-        inputLabel: Numero di risorse
-  nsFiltering:
-    label: Richiedi il filtro per namespace / progetto
-    description: Richiede all’utente di selezionare namespace e/o progetti. In questo modo si limita il numero di risorse recuperate durante la visualizzazione degli elenchi, il che dovrebbe migliorare la reattività dell’interfaccia utente nei sistemi con molte risorse.
-    checkboxLabel: Abilita il filtro obbligatorio per namespace / progetto
-    incompatibleDescription: Il filtro obbligatorio per namespace / progetto non è compatibile con l’aggiornamento manuale e il caricamento incrementale. Se lo abiliti, queste funzionalità verranno disabilitate.
-  advancedWorker:
-    label: Web Worker WebSocket
-    description: Gli aggiornamenti delle risorse inviati all’interfaccia utente arrivano tramite WebSocket e vengono gestiti nel thread dell’interfaccia utente. Abilita questa opzione per gestire gli aggiornamenti WebSocket del cluster in un Web Worker, in un thread separato. Questo dovrebbe migliorare la reattività dell’interfaccia utente nei sistemi in cui le risorse cambiano spesso.
-    checkboxLabel: Abilita il Web Worker WebSocket avanzato
-  inactivity:
-    title: Inattività
-    checkboxLabel: Abilita la scadenza della sessione per inattività
-    inputLabel: Timeout di inattività (minuti)
-    information: Per cambiare il comportamento della disconnessione automatica, modifica i valori di timeout dell’autorizzazione e/o del token di sessione (<code>auth-user-session-ttl-minutes</code> e <code>auth-token-max-ttl-minutes</code>) nella pagina Impostazioni.
-    description: Se l’opzione è abilitata e l’utente resta inattivo oltre il timeout specificato, l’interfaccia utente smette di aggiornare il contenuto della pagina e l’utente deve ricaricarla per continuare.
-    authUserTTL: Questo timeout non può superare il timeout della sessione utente auth-user-session-ttl-minutes, attualmente pari a {current} minuti.
   serverPagination:
     label: Paginazione lato server
     description: Per impostazione predefinita, gli elenchi recuperano tutte le risorse e le paginano (creano la pagina in base alle impostazioni di ordinamento e filtro) localmente nel browser. La paginazione lato server sposta questa operazione dal browser al server. Ciò migliora le prestazioni dell’interfaccia utente, soprattutto nei sistemi con molte risorse.
@@ -9269,6 +9919,7 @@ branding:
   directoryName: Nome della directory degli asset del brand
   logos:
     home: Pagina principale del prodotto
+    logoLabel: Logo di Rancher
     label: Logo
     tip: 'Carica un logo per sostituire il logo di Rancher nell’intestazione di navigazione principale. L’immagine deve avere un’altezza di 21 pixel e una larghezza massima di 200 pixel. La dimensione massima del file è 20KB. Formati accettati: JPEG, PNG, SVG.'
     lightPreview: Anteprima tema chiaro
@@ -9333,6 +9984,8 @@ resourceQuota:
   helpText: Configura la quantità di risorse che il namespace nel suo complesso può consumare.
   helpTextDetail: La quantità di risorse che il namespace nel suo complesso può consumare.
   helpTextHarvester: Le VM devono riservare memoria aggiuntiva per l’overhead.
+  invalidAnnotation: L’annotazione {annotation} di questo namespace ha un formato non valido, quindi non è stato possibile leggerne la quota di risorse. Il salvataggio la sostituirà con i limiti riportati di seguito.
+  invalidAnnotationDetail: L’annotazione {annotation} di questo namespace ha un formato non valido. Non è stato possibile leggerne la quota di risorse, quindi non viene mostrato alcun limite.
   custom: Personalizzato
   resourceIdentifier:
     placeholder: es. configmaps
@@ -9597,6 +10250,7 @@ component:
           rows:
             services: Servizi
             ingresses: Ingress
+            httpRoutes: HTTPRoute
             referredToBy: Referenziato da
             refersTo: Fa riferimento a
         podsCard:
@@ -9611,6 +10265,15 @@ component:
           rows:
             conditions: Condizioni
             events: Eventi
+        statusBreakdownCard:
+          ariaLabel:
+            count: '{count} {label}, {color}'
+          color:
+            error: Errore
+            warning: Avviso
+            info: Info
+            success: Riuscito
+            disabled: Disabilitato
         extrasCard:
           title: Extra
           message: Valuta l’installazione di altre <extensionsLink>estensioni</extensionsLink> e/o <clusterToolsLink>strumenti del cluster</clusterToolsLink> per arricchire la tua esperienza con Rancher.
@@ -9654,9 +10317,28 @@ component:
         namespace: Namespace
         project: Progetto
         type: Tipo
+        ready: Pronto
+        restarts: Riavvii
+        podRestarts: Riavvii dei Pod
+        endpoints: Endpoint
+        podIp: IP del Pod
+        workload: Workload
+        node: Nodo
+        loadError: Impossibile caricare i dettagli di questa risorsa
+        externalIp: IP esterno
+        internalIp: IP interno
+        version: Versione
+        os: SO
+        cpu: CPU
+        memory: Memoria
+        pods: Pod
         ariaLabel:
           showDetails: Mostra le informazioni sulla risorsa { resource } denominata { name }
           actionMenu: Azioni della risorsa - { resource }
+          loading: Caricamento delle informazioni sulla risorsa
+          loadingUsage: Caricamento dell’utilizzo
+  resourceStatusWidget:
+    loadError: Impossibile caricare lo stato
   cron:
     expressionEditor:
       label:
@@ -9725,6 +10407,8 @@ component:
         weekdaysAt0830: Al minuto 30, ogni ora, a partire dalle 08:00, dal lunedì al venerdì
         marchToMayHourly: Ogni ora, solo a marzo, aprile e maggio
         every4Hours9to17: Al minuto 0, ogni 4 ore, tra le 09:00 e le 17:00
+  rcSection:
+    invalidFields: Alcuni campi di questa sezione non sono validi
 autoscaler:
   card:
     title: Autoscaler

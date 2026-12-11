@@ -6,17 +6,28 @@
 # README.md says why the build runs inside Rancher's dashboard tree.
 
 # Rancher pairs this tag's shell with the steve version in rancher/rancher's
-# go.mod at the same tag, so rdd/go.mod pins that version. For v2.15.3,
-# rdd/go.mod pins steve v0.10.11 instead, because that tag's v0.9.23 does not
-# build against the Kubernetes 1.37 that rdd embeds. A new tag also needs a
-# new SHELL_COMMIT with our shell fixes on top of it.
-RANCHER_TAG := v2.15.3
-# This commit on rancher-sandbox/dashboard's i18n-fixes-2.15 branch is
+# go.mod at the same tag, so rdd/go.mod pins that version. A new tag also
+# needs a new SHELL_COMMIT with our shell fixes on top of it.
+RANCHER_TAG := v2.16.0
+# This commit on rancher-sandbox/dashboard's desktop-2.16 branch is
 # RANCHER_TAG plus our shell fixes. We pin the commit because a branch archive
 # does not have a stable checksum. A new pin also needs SHELL_SHA256 set to
 # the new archive's checksum, or `make` stops at the check. Also tag the new
 # commit rd2-shell-<its first 10 hex digits> on rancher-sandbox/dashboard, so
 # GitHub keeps serving its archive after the branch is rewritten.
+#
+# Two settings in pkg/rancher-deskboard/index.ts depend on our shell fixes.
+# index.ts sets tableViews: true, but a shell without "Add a tableViews
+# option for standalone products" ignores the option, so Cluster Explorer's
+# lists go back to the classic tables. index.ts also sets the vendor name,
+# but a shell without "Keep the vendor name in Rancher Desktop" changes it to
+# Rancher's own name, such as "Rancher Community", once the user installs
+# Rancher Manager in the cluster or registers the cluster with a Rancher
+# server. The window title then starts with that name. Keep both commits on
+# top of each new tag until rancher/dashboard has them.
+#
+# Before pinning a new commit, run `yarn test:ci` in a checkout of it. A new
+# tag can add tests that expect the English text that our fixes translate.
 #
 # A new shell can add keys to its en-us.yaml, change their English or remove
 # them. In each YAML file under pkg/rancher-deskboard/translations, translate
@@ -27,8 +38,8 @@ RANCHER_TAG := v2.15.3
 # removed. They name types and groups that the shell would otherwise show in
 # English. If en-us's typeLabel messages change their arguments, change the
 # extra ones too.
-SHELL_COMMIT := d79889ccfab793c708c56ea973b38864396bdbcf
-SHELL_SHA256 := 625f4e637d18ca912690774a722b8820e5638dec0125283f2208d3230db52044
+SHELL_COMMIT := f607dcb70c310fee1f6b2d979a7fd715fd69963a
+SHELL_SHA256 := 13937f45c0706f25d95a622f18b6d5f3969929d2e3f2a0c326143d47b1b70f87
 
 # Rancher's yarn.lock is a Yarn 1 lockfile. Naming the version keeps Corepack
 # from picking the Yarn 4 that the repo root's package.json names under
