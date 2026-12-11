@@ -22,6 +22,8 @@ func ForKind(kind schema.GroupVersionKind) interface{} {
 		return &limav1alpha1.LimaVMSpecApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("LimaVMStatus"):
 		return &limav1alpha1.LimaVMStatusApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("PortForward"):
+		return &limav1alpha1.PortForwardApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("TemplateReference"):
 		return &limav1alpha1.TemplateReferenceApplyConfiguration{}
 

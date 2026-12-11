@@ -33,6 +33,12 @@ status:
   observedTemplateResourceVersion: "12345"
   restartNeeded: false
   restartCount: 3
+  portForwards:
+  - protocol: tcp
+    hostIP: 127.0.0.1
+    hostPort: 8080
+    guestIP: 0.0.0.0
+    guestPort: 8080
   conditions:
   - type: Created
     status: "True"
@@ -74,6 +80,16 @@ status:
 - **status.restartNeeded**: Indicates a restart has been requested but not yet executed. The reconciler sets this field when it processes a `restartRequested` annotation or detects a template change on a running instance. The reconciler clears the flag when stopping the instance (before the restart begins), not after the restart completes. When the instance is already stopped, the reconciler clears the flag immediately. When the instance is starting, the reconciler waits for boot to finish before stopping.
 
 - **status.restartCount**: Tracks how many times the instance has reached the Running state. The reconciler increments this counter each time it sets `Running=True/Started`. Because the next value is predictable, callers can use `kubectl wait --for=jsonpath` to block until a restart completes — something `lastTransitionTime` cannot support since `kubectl wait` matches exact values, not comparisons.
+
+- **status.portForwards**: Lists the guest ports forwarded to the host, sorted by host port. Each entry has `protocol` (`tcp` or `udp`), `hostIP`, `hostPort`, `guestIP`, and `guestPort`. The reconciler builds the list from the `portForward` events in the hostagent's event stream, and clears it whenever the instance is neither starting nor running. When a guest process listens on a port over both IPv4 and IPv6, the port shows up twice, once per guest address, with the same host address. For a TCP port on macOS and Linux, only one of the two host listeners can bind that address, but the list keeps both entries.
+
+    The list leaves out socket forwards, such as the Docker and containerd sockets in the App's template. Lima forwards a guest socket without an event, and rdd skips a forward whose host address is a socket path. The list also leaves out `static: true` rules, because Lima sets them up without events. Lima reports a forward before it binds the host port and doesn't report a failed bind, so a host port held by another process still shows up in the list. On Windows, host-switch forwards container and Kubernetes service ports, and the list doesn't include them.
+
+    To print the App VM's list:
+
+    ```shell
+    rdd ctl get limavm rd --namespace rancher-desktop --output jsonpath='{range .status.portForwards[*]}{.protocol} {.hostIP}:{.hostPort} -> {.guestIP}:{.guestPort}{"\n"}{end}'
+    ```
 
 - **status.conditions**: Standard Kubernetes conditions tracking the LimaVM state.
 
@@ -181,7 +197,7 @@ A watcher goroutine monitors each hostagent process. If the hostagent crashes, t
 
 ### Running State Lifecycle
 
-The reconciler manages the hostagent process for each `LimaVM`. A watcher goroutine monitors the hostagent and triggers reconciles on state changes. The reconciler reads the watcher's in-memory phase and writes Kubernetes conditions — the watcher never writes conditions directly.
+The reconciler manages the hostagent process for each `LimaVM`. A watcher goroutine monitors the hostagent and triggers reconciles on state changes. The reconciler reads the watcher's in-memory phase and port-forward set, and writes the Kubernetes conditions and `status.portForwards`. The watcher never writes the status itself.
 
 #### Normal Start
 

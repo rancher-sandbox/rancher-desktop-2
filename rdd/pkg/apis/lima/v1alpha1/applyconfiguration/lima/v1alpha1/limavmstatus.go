@@ -41,6 +41,9 @@ type LimaVMStatusApplyConfiguration struct {
 	// restartCount tracks how many times the instance has reached the Running state.
 	// Incremented each time the controller sets Running=True/Started.
 	RestartCount *int32 `json:"restartCount,omitempty"`
+	// portForwards lists the guest ports forwarded to the host, sorted by host
+	// port. It is empty while the instance is neither starting nor running.
+	PortForwards []PortForwardApplyConfiguration `json:"portForwards,omitempty"`
 }
 
 // LimaVMStatusApplyConfiguration constructs a declarative configuration of the LimaVMStatus type for use with
@@ -91,5 +94,18 @@ func (b *LimaVMStatusApplyConfiguration) WithRestartNeeded(value bool) *LimaVMSt
 // If called multiple times, the RestartCount field is set to the value of the last call.
 func (b *LimaVMStatusApplyConfiguration) WithRestartCount(value int32) *LimaVMStatusApplyConfiguration {
 	b.RestartCount = &value
+	return b
+}
+
+// WithPortForwards adds the given value to the PortForwards field in the declarative configuration
+// and returns the receiver, so that objects can be build by chaining "With" function invocations.
+// If called multiple times, values provided by each call will be appended to the PortForwards field.
+func (b *LimaVMStatusApplyConfiguration) WithPortForwards(values ...*PortForwardApplyConfiguration) *LimaVMStatusApplyConfiguration {
+	for i := range values {
+		if values[i] == nil {
+			panic("nil value passed to WithPortForwards")
+		}
+		b.PortForwards = append(b.PortForwards, *values[i])
+	}
 	return b
 }
