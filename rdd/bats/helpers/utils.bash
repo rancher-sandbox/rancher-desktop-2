@@ -311,6 +311,10 @@ trace() {
 # Right now the command is **always** run with --separate-stderr, and stderr
 # is output after all of stdout. This is subject to change, if we can figure
 # out a way to detect if the caller used `run --separate-stderr try …` or not.
+#
+# Each attempt goes through bats' run, which turns errexit off. So a function
+# with several steps must return on a failed step (`|| return 1`), or try
+# sees only the status of its last command.
 try() {
     local max=24
     local delay=5
