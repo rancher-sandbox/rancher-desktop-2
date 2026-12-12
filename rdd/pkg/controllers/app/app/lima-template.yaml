@@ -31,7 +31,7 @@ portForwards:
 - guestPortRange:
   - 0
   - 0
-  guestSocket: /run/k3s/containerd/containerd.sock
+  guestSocket: /run/containerd/containerd.sock
   hostPortRange:
   - 0
   - 0
@@ -105,8 +105,6 @@ provision:
 - mode: system
   script: |
     #!/bin/bash
-
-    set -o errexit -o nounset -o pipefail -o xtrace
 
     systemctl start rancher-desktop-provision.service || true
 
