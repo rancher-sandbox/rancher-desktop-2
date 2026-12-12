@@ -893,6 +893,70 @@ func Test_Reconcile_propagatesRunningOverStaleLimaVM(t *testing.T) {
 	}
 }
 
+// Test_Reconcile_reportsVirtualMachineStatus checks that status names the VM
+// type and mount type once the LimaVM has applied the current template, and
+// not before.
+func Test_Reconcile_reportsVirtualMachineStatus(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct{ reported, upToDate bool }{
+		"current template":     {reported: true, upToDate: true},
+		"stale template":       {reported: true},
+		"no template reported": {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			ctx := context.Background()
+			scheme := newTestScheme(t)
+
+			spec := v1alpha1.AppSpec{VirtualMachine: v1alpha1.VirtualMachineSpec{VMType: "qemu"}}
+			template, err := applySpecToTemplate("base", spec, 0)
+			assert.NilError(t, err)
+			app := &v1alpha1.App{Name: appName, Spec: spec}
+			templateCM := &corev1.ConfigMap{
+				Name:      "template",
+				Namespace: v1alpha1.AppNamespace,
+				Data:      map[string]string{limav1alpha1.TemplateConfigMapKey: template},
+			}
+			limaVM := &limav1alpha1.LimaVM{Name: limaVMName, Namespace: v1alpha1.AppNamespace}
+			c := fake.NewClientBuilder().
+				WithScheme(scheme).
+				WithObjects(app, limaVM, templateCM).
+				WithStatusSubresource(app, limaVM).
+				Build()
+
+			if tc.reported {
+				assert.NilError(t, c.Get(ctx, client.ObjectKeyFromObject(templateCM), templateCM))
+				limaVM.Status.TemplateConfigMap = templateCM.Name
+				limaVM.Status.ObservedTemplateResourceVersion = "stale"
+				if tc.upToDate {
+					limaVM.Status.ObservedTemplateResourceVersion = templateCM.ResourceVersion
+				}
+				assert.NilError(t, c.Status().Update(ctx, limaVM))
+			}
+
+			r := &AppReconciler{Client: c, Scheme: scheme, LimaTemplateData: "base"}
+			req := ctrl.Request{Name: appName}
+			// First reconcile adds the cleanup finalizer and returns early.
+			_, err = r.Reconcile(ctx, req)
+			assert.NilError(t, err)
+			_, err = r.Reconcile(ctx, req)
+			assert.NilError(t, err)
+
+			result := &v1alpha1.App{}
+			assert.NilError(t, c.Get(ctx, client.ObjectKeyFromObject(app), result))
+			if !tc.upToDate {
+				assert.Assert(t, result.Status.VirtualMachine == nil, "got %+v", result.Status.VirtualMachine)
+				return
+			}
+			assert.DeepEqual(t, result.Status.VirtualMachine, &v1alpha1.VirtualMachineStatus{
+				VMType:    "qemu",
+				MountType: hostinfo.MountTypes("qemu")[0],
+			})
+		})
+	}
+}
+
 func Test_networkSetupExtraArgs(t *testing.T) {
 	t.Run("unset RDD_KEEP_LOGS yields no extra args", func(t *testing.T) {
 		t.Setenv("RDD_KEEP_LOGS", "")

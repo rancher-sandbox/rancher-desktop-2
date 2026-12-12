@@ -497,16 +497,19 @@ func linkWSL2BaseDisk(inst *limatype.Instance, imagePath string) error {
 // machinery handles the stop/start cycle.
 //
 // When a restart is pending, the method defers the observedTemplateResourceVersion
-// update until after the restart completes. This prevents a race where observers
-// see the new version while Running=True still reflects the pre-restart state.
-// The next reconcile re-enters this method (stale observed version), finds the
-// on-disk template identical, and records the version then.
+// update until the restart has stopped the old instance. It waits for
+// restartNeeded to clear, and handleRestartNeeded clears it in the same status
+// write that sets Running=False. So observers never see the new version while
+// Running=True still reflects the old instance. The next reconcile re-enters
+// this method (stale observed version), finds the on-disk template identical,
+// and records the version then, before the new instance boots.
 //
-// The same deferral covers a change arriving mid-restart: its template
+// The same deferral covers a change that arrives mid-restart. Its template
 // differs from the on-disk copy, so the method rewrites the copy and keeps
 // deferring the version update. observedTemplateResourceVersion catches up
-// only once the running instance matches the latest ConfigMap, so a burst
-// of changes settles on the last one.
+// only once the on-disk template matches the latest ConfigMap and any
+// instance started from an older template has stopped, so a burst of
+// changes settles on the last one.
 //
 // All paths return an empty result so the caller falls through to
 // handleRunningState.
@@ -523,7 +526,7 @@ func (r *LimaVMReconciler) handleTemplateUpdate(ctx context.Context, limaVM *v1a
 
 	if string(diskTemplate) == newTemplate {
 		if limaVM.Status.RestartNeeded {
-			// Defer the version update until after the restart completes.
+			// Defer the version update until the restart has stopped the old instance.
 			return ctrl.Result{}, nil
 		}
 		// A ConfigMap update that doesn't change the template key (e.g. label
@@ -559,7 +562,7 @@ func (r *LimaVMReconciler) handleTemplateUpdate(ctx context.Context, limaVM *v1a
 	}
 
 	if limaVM.Status.RestartNeeded {
-		// Defer the version update until after the restart completes.
+		// Defer the version update until the restart has stopped the old instance.
 		return ctrl.Result{}, nil
 	}
 

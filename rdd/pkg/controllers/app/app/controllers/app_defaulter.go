@@ -112,9 +112,19 @@ func (d *AppDefaulter) defaultVirtualMachine(vm *v1alpha1.VirtualMachineSpec) er
 func envChoice(name string, valid ...string) (string, error) {
 	val := os.Getenv(name)
 	if val != "" && !slices.Contains(valid, val) {
-		return "", fmt.Errorf("invalid %s value %q: want one of %s", name, val, strings.Join(valid, ", "))
+		return "", invalidEnvError(name, val, "one of "+strings.Join(valid, ", "))
 	}
 	return val, nil
+}
+
+// invalidEnvError returns the error for the invalid value val of the
+// environment variable called name; want describes the accepted values. The
+// daemon inherits the variable from the command that started it, such as
+// `rdd svc start`, so the command that fails may come from a shell that does
+// not set the variable at all. The message names the daemon's environment so
+// that the user does not look for the mistake in that command.
+func invalidEnvError(name, val, want string) error {
+	return fmt.Errorf("invalid %s value %q in the daemon's environment: want %s", name, val, want)
 }
 
 // defaultVMCPUCount writes a concrete cpu count into an unset (0)
@@ -130,7 +140,7 @@ func defaultVMCPUCount(vm *v1alpha1.VirtualMachineSpec, hostInfo HostInfo) error
 	if val := os.Getenv(vmCPUsEnv); val != "" {
 		n, err := strconv.Atoi(val)
 		if err != nil || n < 1 {
-			return fmt.Errorf("invalid %s value %q: want a positive integer", vmCPUsEnv, val)
+			return invalidEnvError(vmCPUsEnv, val, "a positive integer")
 		}
 		cpus = n
 	}

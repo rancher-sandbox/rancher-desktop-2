@@ -8,7 +8,6 @@
 package controllers
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -135,6 +134,20 @@ func (r *AppReconciler) pathManagementEnabled(ctx context.Context) bool {
 	return slices.Contains(enabled, v1alpha1.PathManagementControllerName)
 }
 
+// virtualMachineStatus returns the VM type and mount type that
+// applySpecToTemplate writes for spec. Each is the spec's value, or rdd's
+// default when the spec leaves it unset.
+func virtualMachineStatus(spec v1alpha1.VirtualMachineSpec) v1alpha1.VirtualMachineStatus {
+	vmType := hostinfo.VMTypeOrDefault(spec.VMType)
+	mountType := spec.MountType
+	if mountType == "" {
+		if accepted := hostinfo.MountTypes(vmType); len(accepted) > 0 {
+			mountType = accepted[0]
+		}
+	}
+	return v1alpha1.VirtualMachineStatus{VMType: vmType, MountType: mountType}
+}
+
 func applySpecToTemplate(baseTemplate string, spec v1alpha1.AppSpec, kubernetesPort int) (string, error) {
 	hostHome, err := os.UserHomeDir()
 	if err != nil {
@@ -147,18 +160,13 @@ func applySpecToTemplate(baseTemplate string, spec v1alpha1.AppSpec, kubernetesP
 	}
 
 	// The template always sets the VM type, and also the mount type when the
-	// VM type has one, so Lima never fills in a default of its own.
+	// VM type has one. So Lima never fills in a default of its own, and status
+	// can report what the VM runs with.
 	lines := []string{baseTemplate}
-	vmType := cmp.Or(spec.VirtualMachine.VMType, hostinfo.DefaultVMType())
-	lines = append(lines, fmt.Sprintf("vmType: %s", vmType))
-	mountType := spec.VirtualMachine.MountType
-	if mountType == "" {
-		if accepted := hostinfo.MountTypes(vmType); len(accepted) > 0 {
-			mountType = accepted[0]
-		}
-	}
-	if mountType != "" {
-		lines = append(lines, fmt.Sprintf("mountType: %s", mountType))
+	vm := virtualMachineStatus(spec.VirtualMachine)
+	lines = append(lines, fmt.Sprintf("vmType: %s", vm.VMType))
+	if vm.MountType != "" {
+		lines = append(lines, fmt.Sprintf("mountType: %s", vm.MountType))
 	}
 	// cpus and memory are appended here rather than baked into the template so
 	// the spec drives them directly. Lima falls back to its own default when a
@@ -462,10 +470,15 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 	}
 
 	// Propagate app spec.containerEngine and spec.kubernetes into the LimaVM's
-	// template ConfigMap. templateUpToDate reports whether the LimaVM is running
+	// template ConfigMap. templateUpToDate reports whether the LimaVM has applied
 	// the current template; computeSettledCondition gates on it so `rdd set`
 	// cannot return before a template change has actually been applied.
+	// templateApplied is true once the LimaVM has written the current template
+	// to its lima.yaml and stopped any instance started from an older one, so
+	// the next boot uses it. templateUpToDate also holds while the LimaVM has
+	// not reported a template yet.
 	templateUpToDate := true
+	templateApplied := false
 	if limaVM.Status.TemplateConfigMap != "" {
 		templateCM := &corev1.ConfigMap{}
 		if err := r.Get(ctx, client.ObjectKey{Name: limaVM.Status.TemplateConfigMap, Namespace: namespace}, templateCM); err != nil {
@@ -492,15 +505,19 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 					"kubernetesVersion", app.Spec.Kubernetes.Version)
 				// ConfigMaps are not watched, so requeue to let the reconciler
 				// evaluate remaining spec fields (e.g. running). Settled stays
-				// False until the LimaVM restarts into the new template, because
-				// the templateUpToDate check below sees the stale observed
-				// version.
+				// False until the VM boots with the new template. The
+				// templateUpToDate check below keeps it False until the old VM
+				// stops, and the Running condition keeps it False through the
+				// new boot.
 				return ctrl.Result{RequeueAfter: 1}, nil
 			}
-			// LimaVM defers ObservedTemplateResourceVersion until the restart
-			// completes, so a matching resourceVersion means the running
-			// instance reflects the current template.
-			templateUpToDate = templateCM.ResourceVersion == limaVM.Status.ObservedTemplateResourceVersion
+			// LimaVM records ObservedTemplateResourceVersion once its lima.yaml
+			// holds the current template and any instance started from an older
+			// template has stopped. It doesn't wait for the new boot, so a match
+			// doesn't mean the VM is running. Settled waits for that through
+			// the Running condition.
+			templateApplied = templateCM.ResourceVersion == limaVM.Status.ObservedTemplateResourceVersion
+			templateUpToDate = templateApplied
 		}
 	}
 
@@ -549,6 +566,15 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 			pathManagementEnabled: pathManagementEnabled,
 		})
 		changed = apimeta.SetStatusCondition(&latest.Status.Conditions, settled) || changed
+		// Take the types from app.Spec, because templateApplied checked the
+		// template built from it. latest may already hold a newer spec.
+		if templateApplied {
+			vm := virtualMachineStatus(app.Spec.VirtualMachine)
+			if latest.Status.VirtualMachine == nil || *latest.Status.VirtualMachine != vm {
+				latest.Status.VirtualMachine = &vm
+				changed = true
+			}
+		}
 		if !changed {
 			return nil
 		}
@@ -571,8 +597,10 @@ type settledInputs struct {
 	// it also gates on spec.kubernetes.enabled so a stopped cluster does not
 	// hold Settled pending.
 	kubernetesEnabled bool
-	// templateUpToDate is false when the LimaVM has not yet restarted into the
-	// current template; it holds Settled at False with reason ApplyingTemplate.
+	// templateUpToDate is false when the LimaVM's lima.yaml doesn't hold the
+	// current template yet, or an instance started from an older template is
+	// still running. While it is false, Settled stays False with reason
+	// ApplyingTemplate.
 	templateUpToDate bool
 	// pathManagementEnabled is false when no controller writes
 	// PathManagementReady; in that case the PATH management condition is ignored.
@@ -605,10 +633,11 @@ func computeSettledCondition(app *v1alpha1.App, in settledInputs) metav1.Conditi
 		ObservedGeneration: app.Generation,
 	}
 
-	// A template change triggers a VM restart; until the LimaVM is running the
-	// current template, the spec change has not taken effect. Hold Settled to
-	// False even when the feeding conditions are momentarily all True at the
-	// new generation against the not-yet-restarted VM.
+	// A template change triggers a VM restart, and the spec change takes
+	// effect only once the VM boots with the new template. The conditions
+	// that feed Settled can all be True at the new generation while the old
+	// VM still runs, so hold Settled at False until that VM stops. After the
+	// stop, the Running condition keeps Settled False until the new boot.
 	if !in.templateUpToDate {
 		settled.Status = metav1.ConditionFalse
 		settled.Reason = v1alpha1.AppSettledReasonApplyingTemplate
