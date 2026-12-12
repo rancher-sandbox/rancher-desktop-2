@@ -157,12 +157,12 @@ func Test_AppDefaulter_defaultsVMCPUs(t *testing.T) {
 		{
 			name:    "non-numeric env value errors",
 			env:     "many",
-			wantErr: "invalid RDD_VM_CPUS",
+			wantErr: `invalid RDD_VM_CPUS value "many" in the daemon's environment`,
 		},
 		{
 			name:    "zero env errors",
 			env:     "0",
-			wantErr: "invalid RDD_VM_CPUS",
+			wantErr: `invalid RDD_VM_CPUS value "0" in the daemon's environment`,
 		},
 	}
 
@@ -216,7 +216,7 @@ func Test_AppDefaulter_defaultsVMType(t *testing.T) {
 		{
 			name:    "invalid RDD_VM_TYPE errors",
 			env:     "hcs",
-			wantErr: "invalid RDD_VM_TYPE",
+			wantErr: `invalid RDD_VM_TYPE value "hcs" in the daemon's environment`,
 		},
 	}
 
@@ -270,7 +270,7 @@ func Test_AppDefaulter_defaultsMountType(t *testing.T) {
 		{
 			name:    "invalid RDD_MOUNT_TYPE errors",
 			env:     "nfs",
-			wantErr: "invalid RDD_MOUNT_TYPE",
+			wantErr: `invalid RDD_MOUNT_TYPE value "nfs" in the daemon's environment`,
 		},
 	}
 
