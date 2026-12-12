@@ -37,16 +37,16 @@ distro:
 docker-ce:
   assets:
     - arch: amd64
-      checksum: sha256:af77252e0f414f3fdb957592d3f39ce94a60307ca37fb728ce2318f9d52d68a5
+      checksum: sha256:65d17c2375af8ad5279245b3aa47ffa353321d4de1c25eabe17f8b1e42519d4c
       filename: docker-ce.deb
       platform: linux
-      url: https://download.docker.com/linux/debian/dists/trixie/pool/stable/amd64/docker-ce_29.10.1-1~debian.13~trixie_amd64.deb
+      url: https://download.docker.com/linux/debian/dists/trixie/pool/stable/amd64/docker-ce_29.10.2-1~debian.13~trixie_amd64.deb
     - arch: arm64
-      checksum: sha256:036b3b9c4d2acc68e8c00792c00d28c2f3f662cf20d0795a01cc0a7e013d1c88
+      checksum: sha256:a6b8b81a10a6cb8d0e1da9ba3de6b86a84749eccb73f31ed77466f389d7a8ec8
       filename: docker-ce.deb
       platform: linux
-      url: https://download.docker.com/linux/debian/dists/trixie/pool/stable/arm64/docker-ce_29.10.1-1~debian.13~trixie_arm64.deb
-  version: 29.10.1
+      url: https://download.docker.com/linux/debian/dists/trixie/pool/stable/arm64/docker-ce_29.10.2-1~debian.13~trixie_arm64.deb
+  version: 29.10.2
 flannel-cni:
   assets:
     - arch: amd64
