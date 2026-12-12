@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -16,6 +17,7 @@ import (
 
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/app/v1alpha1"
 	k3sversionscontrollers "github.com/rancher-sandbox/rancher-desktop-daemon/pkg/controllers/app/k3sversions/controllers"
+	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/hostinfo"
 )
 
 const (
@@ -27,6 +29,12 @@ const (
 	// vmCPUsEnv overrides the default VM cpu count for CI. An explicit
 	// spec.virtualMachine.cpus still takes precedence over this override.
 	vmCPUsEnv = "RDD_VM_CPUS"
+	// vmTypeEnv selects the app VM's type for test runs. An explicit
+	// spec.virtualMachine.vmType still takes precedence.
+	vmTypeEnv = "RDD_VM_TYPE"
+	// mountTypeEnv selects the app VM's mount type for test runs. An explicit
+	// spec.virtualMachine.mountType still takes precedence.
+	mountTypeEnv = "RDD_MOUNT_TYPE"
 )
 
 // AppDefaulter resolves channel aliases in App resources via a mutating
@@ -47,7 +55,8 @@ func NewAppDefaulter(versions k3sversionscontrollers.K3sVersions, hostInfo HostI
 var _ ctrlwebhookadmission.Defaulter[*v1alpha1.App] = &AppDefaulter{}
 
 // Default resolves a channel alias in spec.kubernetes.version to a concrete
-// version and fills in the default VM cpu count and memory. All run before the
+// version, fills in the default VM cpu count and memory, and fills an unset VM
+// type and mount type from RDD_VM_TYPE and RDD_MOUNT_TYPE. All run before the
 // validating webhook, so an alias such as "stable" becomes a concrete version
 // and cpus/memory become concrete values that AppValidator can accept or reject.
 func (d *AppDefaulter) Default(_ context.Context, app *v1alpha1.App) error {
@@ -75,12 +84,37 @@ func (d *AppDefaulter) defaultKubernetesVersion(k8s *v1alpha1.KubernetesSpec) {
 // defaultVirtualMachine writes concrete cpu and memory values into an unset
 // spec.virtualMachine. Keeping this in the admission controller lets the CLI and
 // the reconciler treat cpus/memory as plain values instead of special-casing the
-// zero value.
+// zero value. It also fills an unset VM type from RDD_VM_TYPE and an unset
+// mount type from RDD_MOUNT_TYPE.
 func (d *AppDefaulter) defaultVirtualMachine(vm *v1alpha1.VirtualMachineSpec) error {
+	if vm.VMType == "" {
+		val, err := envChoice(vmTypeEnv, hostinfo.AllVMTypes()...)
+		if err != nil {
+			return err
+		}
+		vm.VMType = val
+	}
+	if vm.MountType == "" {
+		val, err := envChoice(mountTypeEnv, hostinfo.AllMountTypes()...)
+		if err != nil {
+			return err
+		}
+		vm.MountType = val
+	}
 	if err := defaultVMCPUCount(vm, d.hostInfo); err != nil {
 		return err
 	}
 	return defaultVMMemory(vm, d.hostInfo)
+}
+
+// envChoice returns the value of the environment variable called name, or
+// an error when the variable is set to a value outside valid.
+func envChoice(name string, valid ...string) (string, error) {
+	val := os.Getenv(name)
+	if val != "" && !slices.Contains(valid, val) {
+		return "", fmt.Errorf("invalid %s value %q: want one of %s", name, val, strings.Join(valid, ", "))
+	}
+	return val, nil
 }
 
 // defaultVMCPUCount writes a concrete cpu count into an unset (0)
