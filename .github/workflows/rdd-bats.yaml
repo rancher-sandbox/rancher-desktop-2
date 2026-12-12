@@ -1,9 +1,46 @@
 name: BATS
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch'
+  && format('BATS: runner {0}, vm-type {1}, mount-type {2}', inputs.runner, inputs.vm-type, inputs.mount-type)
+  || '' }}
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Test on all three runners, or only on the one picked here.
+        type: choice
+        options:
+        - all
+        - macos-15-intel
+        - ubuntu-latest
+        - windows-latest
+        default: all
+      vm-type:
+        description: >-
+          RDD_VM_TYPE for the run, or the runner's default VM type. Each VM
+          type runs on only some runners, so pick a runner too.
+        type: choice
+        options:
+        - default
+        - vz
+        - qemu
+        - wsl2
+        default: default
+      mount-type:
+        description: >-
+          RDD_MOUNT_TYPE for the run, or the VM type's default mount type. Each
+          mount type works with only some VM types.
+        type: choice
+        options:
+        - default
+        - virtiofs
+        - 9p
+        - reverse-sshfs
+        - wsl2
+        default: default
 
 permissions:
   contents: read
@@ -60,10 +97,8 @@ jobs:
       fail-fast: false
       matrix:
         # Using macos-intel because macos-aarch64 does not have nested virtualization.
-        runs-on:
-        - macos-15-intel
-        - ubuntu-latest
-        - windows-latest
+        # A manual run can pick one of the three in its runner input.
+        runs-on: ${{ fromJSON(inputs.runner && inputs.runner != 'all' && format('["{0}"]', inputs.runner) || '["macos-15-intel", "ubuntu-latest", "windows-latest"]') }}
         # bats-app, bats-docker, and bats-nerdctl each run on their own runner
         # so their VMs do not collide with bats-lima's on Windows (Lima
         # hard-codes SSH port 22 per instance), and so each can grow
@@ -85,6 +120,8 @@ jobs:
     - name: "Linux: Install prerequisites"
       if: needs.check-paths.outputs.should-run && runner.os == 'Linux'
       working-directory: ${{ runner.temp }}
+      env:
+        MOUNT_TYPE: ${{ inputs.mount-type }}
       run: |
         # Enable KVM access
         test -w /dev/kvm || sudo chmod a+rwx /dev/kvm
@@ -98,6 +135,12 @@ jobs:
         sudo apt-get update
         sudo apt-get install --yes qemu-system-x86 qemu-utils
 
+        # Lima's QEMU driver needs virtiofsd for a virtiofs mount. Only a
+        # manual run picks that mount type.
+        if test "${MOUNT_TYPE}" = virtiofs; then
+          sudo apt-get install --yes virtiofsd
+        fi
+
         # Set up run-in-shell helper script (as a symlink to bash)
         mkdir -p bin
         ln -s $(which bash) bin/run-in-shell
@@ -110,6 +153,8 @@ jobs:
     - name: "macOS: Install prerequisites"
       if: needs.check-paths.outputs.should-run && runner.os == 'macOS'
       working-directory: ${{ runner.temp }}
+      env:
+        VM_TYPE: ${{ inputs.vm-type }}
       run: |
         # Homebrew no longer publishes bottles for Intel Macs. By default,
         # brew reads formulae from its JSON API, which serves the latest
@@ -135,6 +180,11 @@ jobs:
         brew --version
 
         brew install bash coreutils make docker docker-buildx docker-compose
+
+        # The qemu VM type needs QEMU, and only a manual run picks it.
+        if test "${VM_TYPE}" = qemu; then
+          brew install qemu
+        fi
 
         # The docker formula installs only the CLI; symlink the buildx and
         # compose plugins so `docker buildx` and `docker compose` resolve.
@@ -325,6 +375,8 @@ jobs:
       env:
         RDD_TRACE: true
         RDD_LOG_LEVEL: trace
+        RDD_VM_TYPE: ${{ inputs.vm-type != 'default' && inputs.vm-type || '' }}
+        RDD_MOUNT_TYPE: ${{ inputs.mount-type != 'default' && inputs.mount-type || '' }}
 
     - name: "Unix: stop resource sampler"
       if: always() && needs.check-paths.outputs.should-run && runner.os != 'Windows'
