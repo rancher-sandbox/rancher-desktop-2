@@ -37,6 +37,7 @@ import (
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/hostinfo"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/instance"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/service/controllers"
+	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/util/vmsize"
 )
 
 // ControllerDiscovery enumerates controllers enabled across all controller
@@ -167,7 +168,7 @@ func applySpecToTemplate(baseTemplate string, spec v1alpha1.AppSpec, kubernetesP
 		lines = append(lines, fmt.Sprintf("cpus: %d", cpus))
 	}
 	if mem := spec.VirtualMachine.Memory; mem != nil {
-		lines = append(lines, fmt.Sprintf("memory: %q", strconv.FormatInt(mem.Value(), 10)))
+		lines = append(lines, fmt.Sprintf("memory: %q", strconv.FormatInt(vmsize.MemoryBytes(*mem), 10)))
 	}
 
 	lines = append(lines,
