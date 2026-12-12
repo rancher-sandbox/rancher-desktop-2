@@ -8,8 +8,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
-	"strings"
 
 	"k8s.io/apimachinery/pkg/api/resource"
 	ctrlwebhookadmission "sigs.k8s.io/controller-runtime/pkg/webhook/admission"
@@ -30,12 +28,19 @@ const (
 type AppValidator struct {
 	supportedK8sVersions map[string]string
 	hostInfo             HostInfo
+	// detectVMTypes runs for each check instead of once at startup, so the
+	// webhook accepts QEMU when it was installed after rdd started.
+	detectVMTypes func() []hostinfo.VMType
 }
 
 // NewAppValidator returns a new AppValidator using the given k3s channel
 // information.  hostInfo provides the upper bounds for CPU and memory validation.
 func NewAppValidator(versions k3sversionscontrollers.K3sVersions, hostInfo HostInfo) *AppValidator {
-	return &AppValidator{supportedK8sVersions: versions.Versions, hostInfo: hostInfo}
+	return &AppValidator{
+		supportedK8sVersions: versions.Versions,
+		hostInfo:             hostInfo,
+		detectVMTypes:        hostinfo.DetectVMTypes,
+	}
 }
 
 // ValidateCreate validates a new App resource.
@@ -44,21 +49,42 @@ func (v *AppValidator) ValidateCreate(_ context.Context, obj *v1alpha1.App) (ctr
 	if err != nil {
 		return warnings, err
 	}
+	if err := v.validateVMType(obj.Spec.VirtualMachine.VMType); err != nil {
+		return warnings, err
+	}
 	return warnings, validateMountType(obj.Spec.VirtualMachine)
 }
 
 // ValidateUpdate validates an updated App resource.
 func (v *AppValidator) ValidateUpdate(_ context.Context, oldObj, newObj *v1alpha1.App) (ctrlwebhookadmission.Warnings, error) {
+	// To finish deleting an App, the App controller updates it to remove its
+	// finalizer. If a spec check rejected that update, the App would never go
+	// away.
+	if !newObj.DeletionTimestamp.IsZero() {
+		return nil, nil
+	}
 	warnings, err := v.validate(newObj)
 	if err != nil {
 		return warnings, err
+	}
+	// The App controller copies an accepted update into the LimaVM template
+	// with a patch. If the template webhook denied that patch, the App could
+	// never apply the update. So keep the update rule of checkTemplateHostTypes
+	// no stricter than the two type checks below.
+	oldVM, newVM := oldObj.Spec.VirtualMachine, newObj.Spec.VirtualMachine
+	// Check the VM type only when it changes. A type that stops being available
+	// after it was chosen, say because the user uninstalled QEMU, must not
+	// block other updates, such as starting or stopping the App.
+	if newVM.VMType != oldVM.VMType {
+		if err := v.validateVMType(newVM.VMType); err != nil {
+			return warnings, err
+		}
 	}
 	// Check the mount type when either type changes, because a new VM type
 	// may not accept the mount type already in the spec. An update that
 	// changes neither type skips the check. Otherwise, after an rdd upgrade
 	// that stops accepting the stored pair, every update would fail, even one
 	// that only stops the App.
-	oldVM, newVM := oldObj.Spec.VirtualMachine, newObj.Spec.VirtualMachine
 	if newVM.VMType != oldVM.VMType || newVM.MountType != oldVM.MountType {
 		return warnings, validateMountType(newVM)
 	}
@@ -115,19 +141,27 @@ func (v *AppValidator) validateVirtualMachine(vm v1alpha1.VirtualMachineSpec) er
 	return nil
 }
 
+// validateVMType rejects a type that the host does not offer or cannot run
+// right now. An empty type selects hostinfo.DefaultVMType and passes
+// unchecked; the LimaVM template webhook checks that default.
+func (v *AppValidator) validateVMType(vmType string) error {
+	if vmType == "" {
+		return nil
+	}
+	if err := hostinfo.CheckVMType(v.detectVMTypes(), vmType); err != nil {
+		return fmt.Errorf("spec.virtualMachine.vmType %w", err)
+	}
+	return nil
+}
+
 // validateMountType rejects a mount type that the VM type does not accept.
 // Without this check, Lima would reject most mismatches only when the VM
 // starts, and would start a vz VM with the wsl2 mount type without host
 // mounts. An empty mount type selects the VM type's default.
 func validateMountType(vm v1alpha1.VirtualMachineSpec) error {
-	if vm.MountType == "" {
-		return nil
-	}
 	vmType := hostinfo.VMTypeOrDefault(vm.VMType)
-	accepted := hostinfo.MountTypes(vmType)
-	if slices.Contains(accepted, vm.MountType) {
-		return nil
+	if err := hostinfo.CheckMountType(vmType, vm.MountType); err != nil {
+		return fmt.Errorf("spec.virtualMachine.mountType %w", err)
 	}
-	return fmt.Errorf("spec.virtualMachine.mountType %q is not supported by vmType %q; supported mount types: %s",
-		vm.MountType, vmType, strings.Join(accepted, ", "))
+	return nil
 }

@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/lima-vm/lima/v2/pkg/limatype"
+
 	admissionregistrationv1 "k8s.io/api/admissionregistration/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -23,6 +25,7 @@ import (
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/lima/v1alpha1"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/controllers/base"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/controllers/lima/limavm/controllers"
+	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/hostinfo"
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/instance"
 )
 
@@ -164,7 +167,7 @@ func (c *controller) setupWebhookWithRuntimeConfig(mgr ctrl.Manager) error {
 			admissionregistrationv1.Update,
 			admissionregistrationv1.Delete,
 		},
-		Validator: &ConfigMapValidator{Client: mgr.GetClient()},
+		Validator: &ConfigMapValidator{Client: mgr.GetClient(), detectVMTypes: hostinfo.DetectVMTypes},
 	}
 
 	managers, err = base.SetupWebhookForResource(mgr, &corev1.ConfigMap{}, configMapWebhookConfig)
@@ -280,18 +283,32 @@ func (d *defaulter) fetchTemplateRefData(ctx context.Context, limavm *v1alpha1.L
 // ValidateDelete is inherited from the embedded OwnedDeletionGuard.
 type ConfigMapValidator struct {
 	Client client.Client
+	// detectVMTypes returns the host's VM types.
+	detectVMTypes func() []hostinfo.VMType
 	base.OwnedDeletionGuard[*corev1.ConfigMap]
 }
 
 var _ ctrlwebhookadmission.Validator[*corev1.ConfigMap] = &ConfigMapValidator{}
 
-// ValidateCreate validates template data in newly created ConfigMaps.
+// ValidateCreate validates template data in newly created ConfigMaps, and
+// checks that the host can run the template's VM type, arch and mount type.
 func (v *ConfigMapValidator) ValidateCreate(ctx context.Context, configMap *corev1.ConfigMap) (ctrlwebhookadmission.Warnings, error) {
-	return v.validateTemplateConfigMap(ctx, configMap)
+	y, err := v.validateTemplateConfigMap(ctx, configMap)
+	if err != nil {
+		return nil, err
+	}
+	return nil, checkTemplateHostTypes(v.detectVMTypes, y, nil)
 }
 
 // ValidateUpdate rejects removing the template label while an owned finalizer is present,
-// and validates template data in updated ConfigMaps.
+// and validates template data in updated ConfigMaps. It checks the template's
+// VM type and arch against the host only when the template's vmType or arch
+// changes, and its mount type only when vmType, arch or mountType changes. So
+// if the VM type stops being available after the VM was created, say because
+// the user uninstalled QEMU, other edits of the template still pass, and so
+// does the patch that removes the template's finalizer when the LimaVM is
+// deleted. A new mount type is still checked against the VM type, but the VM
+// type isn't checked against the host.
 func (v *ConfigMapValidator) ValidateUpdate(ctx context.Context, oldConfigMap, newConfigMap *corev1.ConfigMap) (ctrlwebhookadmission.Warnings, error) {
 	// Reject removing the template label while an owned finalizer is present.
 	// Without the label the ObjectSelector stops routing DELETEs to this webhook,
@@ -301,13 +318,20 @@ func (v *ConfigMapValidator) ValidateUpdate(ctx context.Context, oldConfigMap, n
 			return nil, fmt.Errorf("cannot remove %s label: resource is owned", controllers.TemplateConfigMapLabel)
 		}
 	}
-	return v.validateTemplateConfigMap(ctx, newConfigMap)
+	y, err := v.validateTemplateConfigMap(ctx, newConfigMap)
+	if err != nil {
+		return nil, err
+	}
+	// If the old template does not load, old is nil and the check runs.
+	old, _ := loadTemplateData(ctx, oldConfigMap.Data)
+	return nil, checkTemplateHostTypes(v.detectVMTypes, y, old)
 }
 
-// validateTemplateConfigMap validates the template data in a ConfigMap.
-func (v *ConfigMapValidator) validateTemplateConfigMap(ctx context.Context, configMap *corev1.ConfigMap) (ctrlwebhookadmission.Warnings, error) {
+// validateTemplateConfigMap validates the template data in a ConfigMap and
+// returns the loaded template.
+func (v *ConfigMapValidator) validateTemplateConfigMap(ctx context.Context, configMap *corev1.ConfigMap) (*limatype.LimaYAML, error) {
 	if base.IsDryRun(ctx) {
 		klog.V(1).Infof("[DryRun] Webhook validating template ConfigMap %s/%s\n", configMap.Namespace, configMap.Name)
 	}
-	return validateTemplateData(ctx, configMap.Data)
+	return loadTemplateData(ctx, configMap.Data)
 }

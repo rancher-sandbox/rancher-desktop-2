@@ -17,6 +17,7 @@ import (
 	"gotest.tools/v3/assert"
 
 	corev1 "k8s.io/api/core/v1"
+	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	k8sruntime "k8s.io/apimachinery/pkg/runtime"
@@ -889,6 +890,115 @@ func Test_Reconcile_propagatesRunningOverStaleLimaVM(t *testing.T) {
 			result := &limav1alpha1.LimaVM{}
 			assert.NilError(t, c.Get(ctx, client.ObjectKeyFromObject(limaVM), result))
 			assert.Equal(t, result.Spec.Running, appRunning)
+		})
+	}
+}
+
+// Test_Reconcile_reportsLimaVMCreateFailure checks that a denied LimaVM create
+// shows up as a Created=False condition on the App, so `rdd set` can report it.
+func Test_Reconcile_reportsLimaVMCreateFailure(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	scheme := newTestScheme(t)
+
+	app := &v1alpha1.App{Name: appName}
+	c := fake.NewClientBuilder().
+		WithScheme(scheme).
+		WithObjects(app).
+		WithStatusSubresource(app).
+		Build()
+
+	denial := `admission webhook "configmap-validator" denied the request: failed to validate template: vmType "qemu" is not available on this host`
+	r := &AppReconciler{
+		Client: interceptor.NewClient(c, interceptor.Funcs{
+			Create: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.CreateOption) error {
+				if _, ok := obj.(*limav1alpha1.LimaVM); ok {
+					return errors.New(denial)
+				}
+				return c.Create(ctx, obj, opts...)
+			},
+		}),
+		Scheme:           scheme,
+		LimaTemplateData: "base",
+	}
+
+	req := ctrl.Request{Name: appName}
+	// First reconcile adds the cleanup finalizer and returns early.
+	_, err := r.Reconcile(ctx, req)
+	assert.NilError(t, err)
+	_, err = r.Reconcile(ctx, req)
+	assert.ErrorContains(t, err, denial)
+
+	result := &v1alpha1.App{}
+	assert.NilError(t, c.Get(ctx, client.ObjectKey{Name: appName}, result))
+	cond := apimeta.FindStatusCondition(result.Status.Conditions, v1alpha1.AppConditionCreated)
+	assert.Assert(t, cond != nil, "expected a Created condition on the App")
+	assert.Equal(t, cond.Status, metav1.ConditionFalse)
+	assert.Equal(t, cond.Reason, v1alpha1.AppCreatedReasonCreateFailed)
+	assert.Assert(t, strings.Contains(cond.Message, denial), cond.Message)
+	assert.Equal(t, cond.ObservedGeneration, result.Generation)
+}
+
+// Test_Reconcile_reportsVirtualMachineStatus checks that status names the VM
+// type and mount type once the LimaVM has applied the current template, and
+// not before.
+func Test_Reconcile_reportsVirtualMachineStatus(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct{ reported, upToDate bool }{
+		"current template":     {reported: true, upToDate: true},
+		"stale template":       {reported: true},
+		"no template reported": {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			ctx := context.Background()
+			scheme := newTestScheme(t)
+
+			spec := v1alpha1.AppSpec{VirtualMachine: v1alpha1.VirtualMachineSpec{VMType: "qemu"}}
+			template, err := applySpecToTemplate("base", spec, 0)
+			assert.NilError(t, err)
+			app := &v1alpha1.App{Name: appName, Spec: spec}
+			templateCM := &corev1.ConfigMap{
+				Name:      "template",
+				Namespace: v1alpha1.AppNamespace,
+				Data:      map[string]string{limav1alpha1.TemplateConfigMapKey: template},
+			}
+			limaVM := &limav1alpha1.LimaVM{Name: limaVMName, Namespace: v1alpha1.AppNamespace}
+			c := fake.NewClientBuilder().
+				WithScheme(scheme).
+				WithObjects(app, limaVM, templateCM).
+				WithStatusSubresource(app, limaVM).
+				Build()
+
+			if tc.reported {
+				assert.NilError(t, c.Get(ctx, client.ObjectKeyFromObject(templateCM), templateCM))
+				limaVM.Status.TemplateConfigMap = templateCM.Name
+				limaVM.Status.ObservedTemplateResourceVersion = "stale"
+				if tc.upToDate {
+					limaVM.Status.ObservedTemplateResourceVersion = templateCM.ResourceVersion
+				}
+				assert.NilError(t, c.Status().Update(ctx, limaVM))
+			}
+
+			r := &AppReconciler{Client: c, Scheme: scheme, LimaTemplateData: "base"}
+			req := ctrl.Request{Name: appName}
+			// First reconcile adds the cleanup finalizer and returns early.
+			_, err = r.Reconcile(ctx, req)
+			assert.NilError(t, err)
+			_, err = r.Reconcile(ctx, req)
+			assert.NilError(t, err)
+
+			result := &v1alpha1.App{}
+			assert.NilError(t, c.Get(ctx, client.ObjectKeyFromObject(app), result))
+			if !tc.upToDate {
+				assert.Assert(t, result.Status.VirtualMachine == nil, "got %+v", result.Status.VirtualMachine)
+				return
+			}
+			assert.DeepEqual(t, result.Status.VirtualMachine, &v1alpha1.VirtualMachineStatus{
+				VMType:    "qemu",
+				MountType: hostinfo.MountTypes("qemu")[0],
+			})
 		})
 	}
 }

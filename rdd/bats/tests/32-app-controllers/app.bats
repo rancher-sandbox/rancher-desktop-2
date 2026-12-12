@@ -38,6 +38,19 @@ spec:
 EOF
 }
 
+# assert_app_vm_status checks that the App's status names the VM type and a
+# mount type, and that they match RDD_VM_TYPE and RDD_MOUNT_TYPE when set.
+assert_app_vm_status() {
+    run -0 rdd ctl get app "${APP_NAME}" -o jsonpath='{.status.virtualMachine.vmType}' || return 1
+    assert_output "${RDD_VM_TYPE:-$(builtin_vm_type)}" || return 1
+    run -0 rdd ctl get app "${APP_NAME}" -o jsonpath='{.status.virtualMachine.mountType}' || return 1
+    if [[ -n ${RDD_MOUNT_TYPE:-} ]]; then
+        assert_output "${RDD_MOUNT_TYPE}"
+    else
+        assert_output
+    fi
+}
+
 local_setup_file() {
     setup_rdd_control_plane
 }
@@ -134,6 +147,11 @@ local_setup_file() {
     # Creating the VM decodes the embedded distro image.
     rdd ctl wait --for=condition=Created \
         limavm/"${VM_NAME}" --namespace "${RDD_APP_NAMESPACE}" --timeout=5m
+}
+
+@test "App status reports the VM type and mount type" {
+    # The App controller writes them once the LimaVM has applied the template.
+    try assert_app_vm_status
 }
 
 @test "verify App status mirrors LimaVM Created condition" {
@@ -283,7 +301,10 @@ EOF
 }
 
 @test "reject direct deletion of LimaVM while owned by App" {
-    run -1 rdd ctl delete limavm "${VM_NAME}" --namespace "${RDD_APP_NAMESPACE}" --grace-period=0
+    # With --wait=false, a delete that admission wrongly accepts fails here
+    # instead of waiting for the LimaVM's owned-by-App finalizer, which comes
+    # off only when the App is deleted.
+    run -1 rdd ctl delete limavm "${VM_NAME}" --namespace "${RDD_APP_NAMESPACE}" --grace-period=0 --wait=false
     assert_output --partial "Forbidden"
     assert_output --partial "owned by App"
     assert_output --partial "delete the App resource instead"

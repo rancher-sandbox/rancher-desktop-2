@@ -61,6 +61,8 @@ status:
 
     The `status.templateConfigMap` can be modified, but must pass Lima validation for the update to succeed. If `spec.running` is `true` and the template has changed, then the instance will be restarted. The `status.templateConfigMap` cannot be deleted, except by deleting the `LimaVM` resource itself, which will clean up owned resources automatically.
 
+    Admission also checks the template against the host. It rejects the template when the host doesn't offer its VM type or can't run it, when that VM type can't run the template's arch on this host, or when that VM type doesn't accept the template's mount type. So a dry run reports the problem before the `LimaVM` exists. rdd offers only the VM types built into it, so admission also rejects a template that sets `vmType` to an external Lima driver. A template without `vmType` is checked as Lima's default for the host and the template's arch. On an update, the VM type and arch checks run only when the update changes the template's `vmType` or `arch`, and the mount type check only when it changes `vmType`, `arch` or `mountType`. So a VM whose type later stops being available can still have its template edited and can still be deleted. A new mount type is still checked against the VM type, but the VM type isn't checked against the host.
+
     When the first image for the instance's arch has a location starting with `embedded:`, the controller uses the distro image built into the binary that runs it, `rdd` or a standalone `lima-controller`. That image is the raw disk image, or on Windows the rootfs tarball that WSL2 imports. A binary built without the image fails to create such an instance and sets `Created` to `False` with reason `CreateFailed`. Lima downloads and decompresses any other image itself, and needs `xz` on the host for an `.xz` one.
 
 - **spec.params**: Override `spec.params` settings in the template. These values will be merged with the template before validation, and when creating/updating the `lima.yaml` file of the actual instance on disk.
@@ -69,7 +71,7 @@ status:
 
 - **status.templateConfigMap**: Name of the ConfigMap containing the validated template. The reconciler creates this ConfigMap after copying and validating the template from `spec.templateRef`. This ConfigMap is owned by the LimaVM and deleted automatically when the LimaVM is deleted.
 
-- **status.observedTemplateResourceVersion**: Tracks the `resourceVersion` of the template ConfigMap last applied to the instance. When this differs from the ConfigMap's current `resourceVersion`, the reconciler compares the on-disk template with the ConfigMap data. If they differ, it writes the new template and restarts the instance (if running). For running instances, the version update is deferred until the restart completes, so observers can wait on this field to confirm that a template change has been fully applied. If the template data is identical (e.g. a label-only ConfigMap update), it records the new version without restarting.
+- **status.observedTemplateResourceVersion**: Tracks the `resourceVersion` of the template ConfigMap last applied to the instance. When this differs from the ConfigMap's current `resourceVersion`, the reconciler compares the on-disk template with the ConfigMap data. If they differ, it writes the new template and restarts the instance (if running). For running instances, the version update is deferred until the restart has stopped the old instance and set `Running=False`. So a match means that the next boot uses the new template. To confirm that the change has been fully applied, wait for the match and then for `Running=True`. If the template data is identical (e.g. a label-only ConfigMap update), it records the new version without restarting.
 
 - **status.restartNeeded**: Indicates a restart has been requested but not yet executed. The reconciler sets this field when it processes a `restartRequested` annotation or detects a template change on a running instance. The reconciler clears the flag when stopping the instance (before the restart begins), not after the restart completes. When the instance is already stopped, the reconciler clears the flag immediately. When the instance is starting, the reconciler waits for boot to finish before stopping.
 
@@ -137,7 +139,7 @@ sequenceDiagram
     User->>MW: Create LimaVM
     MW->>MW: Validate name uniqueness
     MW->>VW: Create template ConfigMap
-    VW->>VW: Validate template YAML
+    VW->>VW: Validate template YAML and its VM type
     MW->>MW: Add finalizer to LimaVM
     MW-->>User: LimaVM created
 
@@ -169,7 +171,7 @@ sequenceDiagram
 | Component | Responsibility | Hands off to |
 |-----------|---------------|--------------|
 | **Mutating Webhook** | Creates template ConfigMap, adds finalizer, validates name uniqueness | ConfigMap Validator |
-| **ConfigMap Validator** | Validates template YAML, blocks deletion of in-use templates | Reconciler |
+| **ConfigMap Validator** | Validates template YAML, checks its VM type, arch and mount type against the host, blocks deletion of in-use templates | Reconciler |
 | **Reconciler** | Sets owner reference, creates Lima instance, manages running state | Finalizer (on deletion) |
 | **Finalizer** | Stops and deletes Lima instance, cleans up owned resources | — |
 

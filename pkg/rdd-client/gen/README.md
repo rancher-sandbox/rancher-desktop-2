@@ -1,4 +1,4 @@
-## @rancher/rdd-client@0.0.1-faa25f305ada0f78f86ade0f288fd5af2fbe3ca483a4c4c6f7b69b3cfd087e58d9a1f98c2eddd48642756403ce002625b50dfb91fd718da17005ebaab12da9dc
+## @rancher/rdd-client@0.0.1-faa25f305ada0f78f86ade0f288fd5af2fbe3ca483a4c4c6f7b69b3cfd087e58acbc7321e8bfef1e283286f8e0d95be84c42ebe393408f3024b07b1768ca6e31
 
 This generator creates TypeScript/JavaScript client that utilizes fetch-api.
 
@@ -21,7 +21,7 @@ Navigate to the folder of your consuming project and run one of the following co
 _published:_
 
 ```
-npm install @rancher/rdd-client@0.0.1-faa25f305ada0f78f86ade0f288fd5af2fbe3ca483a4c4c6f7b69b3cfd087e58d9a1f98c2eddd48642756403ce002625b50dfb91fd718da17005ebaab12da9dc --save
+npm install @rancher/rdd-client@0.0.1-faa25f305ada0f78f86ade0f288fd5af2fbe3ca483a4c4c6f7b69b3cfd087e58acbc7321e8bfef1e283286f8e0d95be84c42ebe393408f3024b07b1768ca6e31 --save
 ```
 
 _unPublished (not recommended):_

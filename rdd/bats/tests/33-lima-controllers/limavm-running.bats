@@ -101,7 +101,10 @@ editor_cmd() {
 }
 
 delete_test_vm() {
-    rdd ctl delete limavm "${VM_NAME}" --namespace "${NAMESPACE}"
+    # --wait=false returns without waiting for the finalizer. Otherwise a
+    # stalled reconciler would hang the delete itself, and the recovery below
+    # would never run.
+    rdd ctl delete limavm "${VM_NAME}" --namespace "${NAMESPACE}" --wait=false
     # Wrap with an outer timeout because rdd ctl wait --timeout may not be
     # enforced when the reconciler is stalled. On WSL2, a failed
     # wsl.exe --unregister can deadlock wslservice.exe, blocking all
@@ -206,7 +209,7 @@ EOF
     assert_output --partial "is not running"
 
     # Cleanup
-    rdd ctl delete limavm "stopped-vm" --namespace "${NAMESPACE}" --grace-period=0
+    rdd ctl delete limavm "stopped-vm" --namespace "${NAMESPACE}" --grace-period=0 --timeout=90s
 }
 
 @test "stop the VM by setting running=false" {
@@ -537,8 +540,9 @@ assert_guest_env_var() {
 
 @test "wait for instance restart after template change" {
     load_var PATCHED_TEMPLATE_RV
-    # The controller defers the observedTemplateResourceVersion update until
-    # after the restart completes, so this wait implies the full restart cycle.
+    # The controller records observedTemplateResourceVersion once the restart
+    # has stopped the old instance and set Running=False, so the Running=True
+    # wait below waits for the new instance to boot.
     # shellcheck disable=SC2031
     rdd ctl wait --for=jsonpath='{.status.observedTemplateResourceVersion}'="${PATCHED_TEMPLATE_RV}" \
         "limavm/${VM_NAME}" --namespace "${NAMESPACE}" --timeout=120s
@@ -602,12 +606,15 @@ env:
         "limavm/${VM_NAME}" --namespace "${NAMESPACE}" --timeout="30s"
 
     # Since we can't interact with the editor in tests, we'll use a fake editor script that modifies the template file directly.
+    # The edited template sets vmType to builtin_vm_type. Without it, Windows would get Lima's default, qemu, which rdd doesn't build there.
+    # The image is named like a tar archive, because Lima's WSL2 driver rejects any other image, and Lima checks the image even to delete the instance. With another image, cleanup could never delete this LimaVM.
+    edited="{\"vmType\":\"$(builtin_vm_type)\",\"images\":[{\"location\":\"https://bar.test/rootfs.tar.gz\"}]}"
     # Set EDITOR to a script that modifies the file
     local editor_script="${BATS_TEST_TMPDIR}/fake-editor.sh"
-    cat >"${editor_script}" <<'SCRIPT'
+    cat >"${editor_script}" <<SCRIPT
 #!/bin/bash
 # Replace the template content
-echo 'images: [{"location":"https://bar.test."}]' > "$1"
+echo '${edited}' > "\$1"
 SCRIPT
 
     chmod +x "${editor_script}"
@@ -619,7 +626,7 @@ SCRIPT
     # Verify ConfigMap was updated
     run -0 rdd ctl get configmap "${TEMPLATE_NAME}" --namespace "${NAMESPACE}" \
         -o jsonpath='{.data.template}'
-    assert_output "images: [{\"location\":\"https://bar.test.\"}]"
+    assert_output "${edited}"
 }
 
 @test "limavm edit aborts when all content is deleted" {
@@ -669,9 +676,28 @@ SCRIPT
     assert_output --partial 'LimaVM \"nonexistent-vm\" not found in any namespace'
 }
 
-@test "limavm edit rejects invalid template" {
-    skip
-    # TODO: Implement test for invalid template edit once validation is wired in.
+@test "limavm edit rejects a template whose vmType the host doesn't offer" {
+    run -0 rdd ctl get configmap "${TEMPLATE_NAME}" --namespace "${NAMESPACE}" \
+        -o jsonpath='{.data.template}'
+    original_template=${output}
+
+    unsupported=wsl2
+    is_windows && unsupported=vz
+    editor_script="${BATS_TEST_TMPDIR}/unsupported-editor.sh"
+    cat >"${editor_script}" <<SCRIPT
+#!/bin/bash
+echo '{"vmType":"${unsupported}","images":[{"location":"https://bar.test/rootfs.tar.gz"}]}' > "\$1"
+SCRIPT
+    chmod +x "${editor_script}"
+
+    # On a rejected update, edit asks whether to retry, and an empty stdin means no.
+    EDITOR="$(editor_cmd "${editor_script}")" run -1 rdd limavm edit "${VM_NAME}" </dev/null
+    assert_output --partial "vmType \"${unsupported}\" is not supported on this host"
+    assert_output --partial "aborted"
+
+    run -0 rdd ctl get configmap "${TEMPLATE_NAME}" --namespace "${NAMESPACE}" \
+        -o jsonpath='{.data.template}'
+    assert_output "${original_template}"
 }
 
 @test "cleanup LimaVM edit test" {

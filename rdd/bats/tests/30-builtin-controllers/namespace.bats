@@ -41,7 +41,8 @@ spec:
 EOF
 
     # LimaVM (lima.rancherdesktop.io)
-    rdd ctl create configmap lima-template -n multi-ns --from-literal=template='images: [{"location":"https://example.invalid"}]'
+    rdd ctl create configmap lima-template -n multi-ns --from-literal=template="vmType: $(builtin_vm_type)
+images: [{\"location\":\"https://example.invalid\"}]"
     rdd ctl apply -f - <<EOF
 apiVersion: lima.rancherdesktop.io/v1alpha1
 kind: LimaVM

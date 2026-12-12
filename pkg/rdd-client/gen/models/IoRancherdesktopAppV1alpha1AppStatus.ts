@@ -11,6 +11,7 @@
  */
 
 import { IoRancherdesktopAppV1alpha1AppStatusConditionsInner } from '../models/IoRancherdesktopAppV1alpha1AppStatusConditionsInner';
+import { IoRancherdesktopAppV1alpha1AppStatusVirtualMachine } from '../models/IoRancherdesktopAppV1alpha1AppStatusVirtualMachine';
 import { HttpFile } from '../http/http';
 
 /**
@@ -29,6 +30,7 @@ export class IoRancherdesktopAppV1alpha1AppStatus {
     * supportsNamespaces reports whether the selected container engine scopes containers and images into namespaces: true for containerd, false for moby. The engine controller writes it together with the ContainerEngineReady condition; the field is absent until that first write, so absence means unknown.
     */
     'supportsNamespaces'?: boolean;
+    'virtualMachine'?: IoRancherdesktopAppV1alpha1AppStatusVirtualMachine;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -51,6 +53,12 @@ export class IoRancherdesktopAppV1alpha1AppStatus {
             "name": "supportsNamespaces",
             "baseName": "supportsNamespaces",
             "type": "boolean",
+            "format": ""
+        },
+        {
+            "name": "virtualMachine",
+            "baseName": "virtualMachine",
+            "type": "IoRancherdesktopAppV1alpha1AppStatusVirtualMachine",
             "format": ""
         }    ];
 
