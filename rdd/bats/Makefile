@@ -10,9 +10,10 @@ BATS_CORE := ./lib/bats-core/bin/bats
 # support-bundle capture; for long local runs, set a large value
 # (e.g. 86400) instead of 0.
 #
-# bats-app on macos-15-intel is the run this value has to cover. Raising it is
-# a stopgap; splitting the suite and cutting VM restarts is the real fix.
-BATS_TIMEOUT ?= 4500
+# The value has to cover the slowest target on the macos-15-intel runners.
+# That target's run time varies a lot from one run to the next, so the
+# value leaves a wide margin.
+BATS_TIMEOUT ?= 2700
 # --timing puts each test's duration in the TAP stream.
 BATS = $(if $(filter-out 0,$(BATS_TIMEOUT)),../scripts/bats-with-timeout.sh $(BATS_TIMEOUT) $@) $(BATS_CORE) --timing
 
@@ -76,6 +77,11 @@ bats-app: check-bats build-rdd
 	RDD_INSTANCE=bats-app-controller $(BATS) tests/32-app-controllers/
 .PHONY: bats-app
 
+# Run app API group container engine tests
+bats-app-engines: check-bats build-rdd
+	RDD_INSTANCE=bats-app-engines $(BATS) tests/32-app-engines/
+.PHONY: bats-app-engines
+
 # Run lima API group controller tests
 bats-lima: check-bats build-rdd
 	RDD_INSTANCE=bats-lima-controller $(BATS) tests/33-lima-controllers/
@@ -97,7 +103,7 @@ bats-nerdctl: check-bats build-rdd
 .PHONY: bats-nerdctl
 
 # Run all controller tests.
-BATS_CONTROLLERS_TARGETS := bats-builtin bats-rdd bats-app bats-lima bats-containers
+BATS_CONTROLLERS_TARGETS := bats-builtin bats-rdd bats-app bats-app-engines bats-lima bats-containers
 bats-controllers: $(BATS_CONTROLLERS_TARGETS)
 .PHONY: bats-controllers
 
