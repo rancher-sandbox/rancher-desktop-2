@@ -190,9 +190,9 @@ dump_memory_pressure() {
     case "$(uname)" in
         Darwin)
             # Jetsam (macOS memory pressure killer) entries land in the
-            # unified log with sender=kernel. --last 1h covers any single
-            # bats target (30-min timeout + slack). --style compact keeps
-            # output small.
+            # unified log with sender=kernel. --last 1h covers a whole bats
+            # target as long as BATS_TIMEOUT (rdd/bats/Makefile) stays at
+            # an hour or less. --style compact keeps output small.
             if command -v log >/dev/null 2>&1; then
                 local predicate=(
                     '(sender == "kernel") AND'
