@@ -55,7 +55,13 @@ jobs:
   bats:
     name: BATS
     needs: [get-pr-number, check-paths]
-    if: ${{ ! needs.get-pr-number.outputs.number }}
+    # A push to a fork skips the tests, because the matrix's macOS jobs would
+    # take all of the fork owner's macOS runners. To test a fork branch, start
+    # this workflow by hand. A pull request, in the fork or upstream, also
+    # runs the tests, but only when it changes files under rdd/.
+    if: >-
+      (github.event_name != 'push' || github.repository_owner == 'rancher-sandbox') &&
+      !needs.get-pr-number.outputs.number
     strategy:
       fail-fast: false
       matrix:
