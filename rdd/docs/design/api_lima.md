@@ -87,6 +87,7 @@ status:
     | `Running` | `False`   | `Stopped`      | Lima instance is stopped                                     |
     | `Running` | `False`   | `StartFailed`  | Lima instance failed to start                                |
     | `Running` | `False`   | `StopFailed`   | Lima instance failed to stop cleanly                         |
+    | `Running` | `Unknown` | `Reconciling`  | Controller restarted; instance state not yet verified        |
 
     ```mermaid
     stateDiagram-v2
@@ -94,6 +95,7 @@ status:
       Created=Unknown/Pending --> Created=True/Created: Lima instance created
       Created=Unknown/Pending --> Created=False/CreateFailed: Creation failed
       Created=True/Created --> Running=False/Starting: Hostagent launched
+      Created=True/Created --> Running=False/StartFailed: lima.yaml cannot load
       Running=False/Starting --> Running=True/Started: VM running
       Running=False/Starting --> Running=False/StartFailed: Start failed
       Running=True/Started --> Running=False/Stopped: VM stopped
