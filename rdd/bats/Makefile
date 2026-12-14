@@ -108,8 +108,15 @@ bats-controllers: $(BATS_CONTROLLERS_TARGETS)
 .PHONY: bats-controllers
 
 # Run all BATS tests.
-bats-all: $(filter-out $(BATS_EXCLUDES),bats-helpers bats-cli bats-service bats-docker $(BATS_CONTROLLERS_TARGETS))
+BATS_ALL_TARGETS := bats-helpers bats-cli bats-service bats-docker $(BATS_CONTROLLERS_TARGETS)
+bats-all: $(BATS_ALL_TARGETS)
 .PHONY: bats-all
+
+# Targets that start a VM. CI runs each as its own job, so the suite matrix in
+# .github/workflows/rdd-bats.yaml has to list the same targets.
+BATS_VM_TARGETS := bats-app bats-app-engines bats-lima bats-docker bats-nerdctl
+bats-others: $(filter-out $(BATS_VM_TARGETS),$(BATS_ALL_TARGETS))
+.PHONY: bats-others
 
 # Run specific BATS test file
 # Usage: make bats-file FILE=bats/tests/31-rdd-controllers/configmapreplicaset.bats
