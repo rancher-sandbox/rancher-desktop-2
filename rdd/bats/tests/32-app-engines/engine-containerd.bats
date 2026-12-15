@@ -42,8 +42,10 @@ guest_path() { # <host-path>
 
 # buildctl runs as root in the guest and sets the owner of each exported file.
 # The 9p and reverse-sshfs mounts of the home directory refuse that lchown
-# (#1129), and so does virtiofs under QEMU, where Lima runs virtiofsd as the
-# user.
+# (#1129), and so does virtiofs under QEMU. Under QEMU, virtiofsd passes the
+# lchown on to the host, where it fails because Lima runs virtiofsd as the
+# host user. Under krunkit, libkrun serves virtiofs and never changes the
+# file's owner on the host, so the lchown succeeds, as it does under vz.
 skip_if_home_mount_refuses_lchown() {
     local vm_type
     local mount_type
