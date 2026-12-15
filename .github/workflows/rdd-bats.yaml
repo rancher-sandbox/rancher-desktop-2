@@ -70,10 +70,11 @@ jobs:
         - macos-15-intel
         - ubuntu-latest
         - windows-latest
-        # bats-app, bats-app-engines, bats-docker, and bats-nerdctl each run on
-        # their own runner so their VMs do not collide with bats-lima's on
-        # Windows (Lima hard-codes SSH port 22 per instance), and so each can
-        # grow independently of the rest of the suite.
+        # Each suite that starts a VM runs as its own job. Lima's WSL2 driver
+        # uses SSH port 22 for every instance, so two VMs on one Windows
+        # runner collide. BATS_VM_TARGETS in rdd/bats/Makefile has to list
+        # the same VM suites, because bats-others runs every bats-all target
+        # missing from that list.
         suite:
         - bats-app
         - bats-app-engines
@@ -285,24 +286,6 @@ jobs:
         echo "KERNEL_PARAMS=tsc_early_khz=$(( $(sysctl -n machdep.tsc.frequency) / 1000 ))" \
           >> "$GITHUB_ENV"
 
-    - name: Configure BATS targets
-      if: needs.check-paths.outputs.should-run
-      shell: bash
-      run: |
-        case "${{ matrix.suite }}" in
-          bats-app|bats-app-engines|bats-lima|bats-docker|bats-nerdctl)
-            echo "BATS_TARGET=${{ matrix.suite }}" >> "$GITHUB_ENV"
-            ;;
-          bats-others)
-            echo "BATS_EXCLUDES=bats-app bats-app-engines bats-lima bats-docker" >> "$GITHUB_ENV"
-            echo "BATS_TARGET=bats-all" >> "$GITHUB_ENV"
-            ;;
-          *)
-            echo "Unknown test suite: ${{ matrix.suite }}" >&2
-            exit 1
-            ;;
-        esac
-
     # Build ahead of the test step so the timed step runs bats alone. A build
     # inside it varies with the Go cache and distorts the duration.
     - name: Build rdd
@@ -325,7 +308,7 @@ jobs:
         output-dir: rdd/rdd-logs/_diag
       continue-on-error: true
 
-    - run: make -C bats ${{ env.BATS_TARGET }} --keep-going
+    - run: make -C bats ${{ matrix.suite }} --keep-going
       if: needs.check-paths.outputs.should-run
       working-directory: rdd
       shell: run-in-shell {0}
