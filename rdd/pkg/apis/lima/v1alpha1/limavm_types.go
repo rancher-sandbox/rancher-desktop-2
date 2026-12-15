@@ -70,7 +70,8 @@ type LimaVMStatus struct {
 	// observedTemplateResourceVersion tracks the resourceVersion of the template
 	// ConfigMap last applied to the instance. For stopped instances, this is
 	// updated after writing lima.yaml to disk. For running instances, it is
-	// deferred until the restart completes.
+	// deferred until the restart has stopped the old instance, before the new
+	// one boots.
 	// When this differs from the ConfigMap's current resourceVersion, the
 	// reconciler checks for template changes.
 	// +optional

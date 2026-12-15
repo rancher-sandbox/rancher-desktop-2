@@ -311,6 +311,14 @@ trace() {
 # Right now the command is **always** run with --separate-stderr, and stderr
 # is output after all of stdout. This is subject to change, if we can figure
 # out a way to detect if the caller used `run --separate-stderr try …` or not.
+#
+# Each attempt goes through bats' run, and load.bash sets BATS_RUN_ERREXIT,
+# so a function passed as the command stops at its first failed step. But
+# bash ignores errexit in a function called from an `if` or `while`
+# condition, after `!`, or before `||` or `&&`. When try itself is called
+# that way, the function runs all its steps, and try sees only the last
+# one's status. So a function with several steps must return on each
+# failed step (`|| return 1`) to work both ways.
 try() {
     local max=24
     local delay=5

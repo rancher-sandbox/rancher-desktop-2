@@ -271,6 +271,22 @@ spec:
                   ContainerEngineReady condition; the field is absent until that
                   first write, so absence means unknown.
                 type: boolean
+              virtualMachine:
+                description: |-
+                  virtualMachine reports the VM type and mount type set in the VM's
+                  template, with rdd's defaults filled in for unset spec fields. The App
+                  controller writes it once the LimaVM has applied the current template,
+                  and the field is absent until then.
+                properties:
+                  mountType:
+                    description: mountType is the mount type set in the VM's template.
+                    type: string
+                  vmType:
+                    description: vmType is the hypervisor set in the VM's template.
+                    type: string
+                required:
+                - vmType
+                type: object
             type: object
         type: object
         x-kubernetes-validations:
@@ -2299,7 +2315,8 @@ spec:
                   observedTemplateResourceVersion tracks the resourceVersion of the template
                   ConfigMap last applied to the instance. For stopped instances, this is
                   updated after writing lima.yaml to disk. For running instances, it is
-                  deferred until the restart completes.
+                  deferred until the restart has stopped the old instance, before the new
+                  one boots.
                   When this differs from the ConfigMap's current resourceVersion, the
                   reconciler checks for template changes.
                 type: string
