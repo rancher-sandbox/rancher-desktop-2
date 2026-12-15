@@ -1,9 +1,5 @@
 version = 2
 
-# Set the GRPC socket address for compatibility with Rancher Desktop 1.x
-[grpc]
-address = "/run/k3s/containerd/containerd.sock"
-
 # The overlay installs the CNI plugins in /usr/local/libexec/cni, not in the
 # default /opt/cni/bin.
 [plugins."io.containerd.grpc.v1.cri".cni]

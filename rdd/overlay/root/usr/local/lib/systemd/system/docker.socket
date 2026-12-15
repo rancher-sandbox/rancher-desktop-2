@@ -5,6 +5,7 @@ Description=Docker Socket for the API
 # with Docker (Docker must always start at boot if enabled, otherwise
 # containers will not run until some administrator interacts with Docker).
 BindsTo=docker.service
+ConditionPathExists=/run/rdd/container-engine/moby
 
 [Socket]
 # If /var/run is not implemented as a symlink to /run, you may need to

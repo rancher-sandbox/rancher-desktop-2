@@ -10,6 +10,7 @@ load '../../helpers/load'
 # KubernetesReady condition on the App resource.
 
 APP_NAME="app"
+VM_NAME="rd"
 # The resolver does not accept the embedded kubectl for a 1.32 server, so
 # when the kubectl cache does not hold a v1.32 or v1.33 kubectl (a fresh CI
 # runner), the first `rdd kubectl --context` fetches one from dl.k8s.io. If
@@ -206,10 +207,11 @@ wait_for_k3s_bootstrap() {
     # The 240s rollout below is tight on a slow CI runner. coredns and traefik
     # are still starting (KubernetesReady gates on node-Ready only), and a cold
     # image pull would also eat the budget, so drain the herd and warm nginx
-    # before deploying. moby pulls via cri-dockerd, so rdd run docker picks the
-    # right context.
+    # before deploying.  We make k3s use system containerd, so pull the image
+    # with nerdctl; however, we need to use it from inside the VM because the
+    # container engine on the app is moby.
     wait_for_k3s_bootstrap
-    rdd run docker pull --quiet nginx
+    rdd limavm shell "${VM_NAME}" sudo nerdctl --namespace k8s.io pull --quiet nginx
 
     rdd kubectl --context "${CONTEXT_NAME}" create deployment test-connect --image=nginx
     rdd kubectl --context "${CONTEXT_NAME}" expose deployment test-connect \

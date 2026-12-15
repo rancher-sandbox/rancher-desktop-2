@@ -1,6 +1,7 @@
 [Unit]
 Description=BuildKit Socket
 StopPropagatedFrom=rancher-desktop.target
+ConditionPathExists=/run/rdd/container-engine/containerd
 
 [Socket]
 ListenStream=/run/buildkit/buildkitd.sock
