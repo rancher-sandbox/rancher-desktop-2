@@ -821,8 +821,8 @@ github.com/rancher/remotedialer v0.6.2 h1:H3NpVN5kSFK1GbNNlqphfLtJXnRbGp+5wowqo8
 github.com/rancher/remotedialer v0.6.2/go.mod h1:FJANe+bjhNMD8/mB6QnJ/j8WohZAVlWe/HOnGxLVRCg=
 github.com/rancher/steve v0.10.11 h1:3fYYSYT8mOdShkvT3mp4AjbNGkN16X+9mqAnF38w9z8=
 github.com/rancher/steve v0.10.11/go.mod h1:GIV7j5GccxhxG1Ginr12HO8unuBrRST0XccwqctkjHk=
-github.com/rancher/wrangler/v3 v3.8.0 h1:t+tE6dquqD4VIc9PEm6SZMAt5VTuCqUyWWEWL2PzCO0=
-github.com/rancher/wrangler/v3 v3.8.0/go.mod h1:Q3uCyt5yvT99SeNbksrSwxlWn8P4lu4WHenWQDzUa9E=
+github.com/rancher/wrangler/v3 v3.8.1 h1:gzuEHutcW1Xru5ZIpy/TriiWfV7PtgxFnn0cTTxtMVw=
+github.com/rancher/wrangler/v3 v3.8.1/go.mod h1:qFRIgegXRsKJ+nyxWHLgxBHldz5QEm9ySaGiZDNAe/A=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
 github.com/rivo/uniseg v0.1.0/go.mod h1:J6wj4VEh+S6ZtnVlnTBMWIodfgj8LQOQFoIToxlJtxc=
