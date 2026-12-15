@@ -44,3 +44,9 @@ This repository holds the Rancher Desktop Electron app under `pkg/rancher-deskto
 - In a PR that changes both the rdd API and the app, put the rdd changes first, then the regenerated client in a commit of its own, then the app changes that use the new bindings.
 - Every e2e spec that calls `startRancherDesktop` must call `teardown(electronApp, testInfo)`, from `test.afterAll` when its tests share one app. Only `teardown` saves the trace and deletes the spec's rdd instance. Without it, the spec leaks a control plane and loses its diagnostics while every test still passes.
 - Components answer questions about store state through getters used in `computed()`. In new component code, use such a getter, or add one, instead of working the answer out from `store.state`. This matters most where a getter already computes part of the answer, such as `preferences/canApply`. Older components still read state directly; don't copy them.
+
+## Comments and docs
+
+- Keep API and design docs to the contract, and leave implementation detail to the code. Leave out, for example, a doc table that maps each action to its internal call.
+- In a new TODO, name the issue that tracks the work, and open an issue if none exists.
+- Write comments, docs and examples for a human reader. Leave out trailing clauses of filler, and text addressed to an AI assistant, such as a README paragraph phrased like a prompt. Leave out review finding IDs too, because they don't mean anything once the review is over.
