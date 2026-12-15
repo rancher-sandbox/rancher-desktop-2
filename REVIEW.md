@@ -28,3 +28,11 @@ This file tells reviewers, people and AI assistants alike, what to flag in a cha
   - A missing license header on a `.ts`, `.js` or `.vue` file. The app tree doesn't follow a header convention, and CI's header check doesn't cover those files.
   - A nested assertion in an `assert_*` helper that pairs `run -0` with `assert_output` and is polled by `try`. That nesting is the suite's convention.
   - `assert [ ... ]` on a variable other than `${output}`. It prints the expanded expression on failure.
+
+## What to check
+
+- Controllers share state through one kine/SQLite store, and one controller's cleanup can break another's assumptions. Trace into related controllers, not just the changed files, and check status updates, finalizer changes and multi-step create/delete sequences against other controllers' writes.
+- Read the controller's design doc in `rdd/docs/design/` (`api_app.md`, `api_lima.md` and the rest). Flag code that goes beyond the documented responsibilities, and doc comments that contradict the design doc.
+- Type errors, wrong-arity calls and unused imports in the app pass CI (see `AGENTS.md`), so check type claims with `tsc` on the branch and the merge-base, and on a signature change grep every caller.
+- Rate an ESLint warning on a changed line as Important. `Lint TypeScript` fails on warnings, but `main` doesn't require that check, so a PR can merge with it red, and every later PR then fails it.
+- Ask for a change outside the subject of the PR's title to go in a PR of its own, even when it is a separate commit, because reviewing the two together costs more than reviewing each alone. A trivial fix in a commit of its own may stay.
