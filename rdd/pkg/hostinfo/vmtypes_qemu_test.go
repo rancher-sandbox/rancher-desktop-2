@@ -32,6 +32,9 @@ func qemuEnv(t *testing.T) string {
 
 func TestCheckQEMU(t *testing.T) {
 	env := qemuEnv(t)
+	bin := t.TempDir()
+	assert.NilError(t, os.WriteFile(filepath.Join(bin, "qemu-img"), nil, 0o755))
+	t.Setenv("PATH", bin)
 
 	exe, err := os.Executable()
 	assert.NilError(t, err)
@@ -47,4 +50,10 @@ func TestCheckQEMU(t *testing.T) {
 	err = checkQEMU()
 	assert.Assert(t, err != nil)
 	assert.Assert(t, strings.Contains(err.Error(), "stat /nonexistent/qemu-system: no such file or directory"), err)
+
+	t.Setenv(env, exe)
+	t.Setenv("PATH", t.TempDir())
+	err = checkQEMU()
+	assert.Assert(t, err != nil, "the emulator is found, but qemu-img is missing")
+	assert.Assert(t, strings.Contains(err.Error(), `exec: "qemu-img": executable file not found in $PATH`), err)
 }

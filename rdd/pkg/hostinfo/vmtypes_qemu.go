@@ -16,9 +16,9 @@ import (
 	"github.com/mattn/go-shellwords"
 )
 
-// checkQEMU looks for the QEMU system emulator for the host architecture, so
-// that rdd reports qemu as available only when Lima can find the emulator.
-// When $QEMU_SYSTEM_<ARCH> is set, Lima runs the executable that it names
+// checkQEMU looks for the QEMU system emulator for the host architecture and
+// for qemu-img, so that rdd reports qemu as available only when Lima can find
+// both. When $QEMU_SYSTEM_<ARCH> is set, Lima runs the executable that it names
 // instead of qemu-system-<arch>, and looks a bare name up in PATH. Lima splits
 // the value into words with shellwords, so this does too.
 func checkQEMU() error {
@@ -35,6 +35,12 @@ func checkQEMU() error {
 	if len(words) > 0 {
 		exe = words[0]
 	}
-	_, err = exec.LookPath(exe)
+	if _, err = exec.LookPath(exe); err != nil {
+		return err
+	}
+	// Lima's QEMU driver runs qemu-img to set up the VM's disk on its first
+	// start. Lima doesn't read an override variable for qemu-img, so it always
+	// runs qemu-img from PATH.
+	_, err = exec.LookPath("qemu-img")
 	return err
 }
