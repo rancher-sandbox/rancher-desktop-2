@@ -10,7 +10,6 @@ load '../../helpers/load'
 # KubernetesReady condition on the App resource.
 
 APP_NAME="app"
-VM_NAME="rd"
 # The resolver does not accept the embedded kubectl for a 1.32 server, so
 # when the kubectl cache does not hold a v1.32 or v1.33 kubectl (a fresh CI
 # runner), the first `rdd kubectl --context` fetches one from dl.k8s.io. If
@@ -204,14 +203,17 @@ wait_for_k3s_bootstrap() {
     # opens the NodePort on the node's 0.0.0.0; the Lima template forwards
     # that port to the host, so localhost:<nodePort> reaches the application.
 
-    # The 240s rollout below is tight on a slow CI runner. coredns and traefik
-    # are still starting (KubernetesReady gates on node-Ready only), and a cold
-    # image pull would also eat the budget, so drain the herd and warm nginx
-    # before deploying.  We make k3s use system containerd, so pull the image
-    # with nerdctl; however, we need to use it from inside the VM because the
-    # container engine on the app is moby.
+    # The 240s rollout below is tight on a slow CI runner. KubernetesReady is
+    # True as soon as the node is Ready, so coredns and traefik are still
+    # starting, and a cold pull of nginx would take more of the 240s. So wait
+    # for coredns and traefik, and pull nginx with docker, before deploying.
+    # docker's pull puts nginx's blobs in containerd's content store, and every
+    # namespace shares that store. The deployment names nginx without a tag,
+    # so kubelet pulls it under Always, but that pull finds the blobs and
+    # fetches only the manifest. But the pull still unpacks the layers,
+    # because each namespace keeps its own snapshots.
     wait_for_k3s_bootstrap
-    rdd limavm shell "${VM_NAME}" sudo nerdctl --namespace k8s.io pull --quiet nginx
+    rdd run docker pull --quiet nginx
 
     rdd kubectl --context "${CONTEXT_NAME}" create deployment test-connect --image=nginx
     rdd kubectl --context "${CONTEXT_NAME}" expose deployment test-connect \
