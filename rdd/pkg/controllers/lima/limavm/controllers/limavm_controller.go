@@ -405,8 +405,8 @@ func (r *LimaVMReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctr
 // when the first image for the instance's arch has an embedded: location,
 // which Lima cannot fetch. Every other image is left to Prepare.
 //
-// Lima reads the image under two names: the vz/qemu path (Prepare) reads
-// <inst.Dir>/image, while the WSL2 driver (EnsureFs) reads <inst.Dir>/basedisk.
+// Lima reads the image under two names. Prepare reads <inst.Dir>/image for
+// every driver, and the WSL2 driver's EnsureFs reads <inst.Dir>/basedisk.
 // rdd writes image and, for WSL2, hardlinks basedisk to it, so Lima finds each
 // ready and skips its own download-and-decompress.
 func extractEmbeddedImage(ctx context.Context, inst *limatype.Instance) error {
