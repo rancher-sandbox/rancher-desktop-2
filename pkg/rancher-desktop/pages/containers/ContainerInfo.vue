@@ -113,7 +113,7 @@
       <div class="tab-content">
         <!--
         TODO: Re-enabling this feature is filed as
-        https://github.com/rancher-sandbox/rancher-desktop-app/issues/38
+        https://github.com/rancher-sandbox/rancher-desktop-2/issues/428
         <container-inspect
           v-if="containerId && activeTab === 'tab-info'"
           :container-id="containerId"
@@ -136,7 +136,7 @@
         />
         <!--
         TODO: Re-enabling this feature is filed as
-        https://github.com/rancher-sandbox/rancher-desktop-app/issues/38
+        https://github.com/rancher-sandbox/rancher-desktop-2/issues/428
         <container-shell
           v-if="shellEverActivated && containerId"
           v-show="activeTab === 'tab-shell'"
