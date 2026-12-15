@@ -1,6 +1,9 @@
 import crypto from 'crypto';
 
 import * as openpgp from 'openpgp';
+import semver from 'semver';
+
+import { Nerdctl } from './nerdctl';
 
 import {
   DependencyAsset,
@@ -117,6 +120,45 @@ export function dockerCEReleases(stanzas: PackageStanza[]): Map<string, PackageS
 }
 
 /**
+ * Reads the containerd version that nerdctl's `Dockerfile` bundles into
+ * nerdctl-full, from its first `ARG CONTAINERD_VERSION=` line.  The value looks
+ * like `v2.1.1@sha1:...`.
+ */
+export function parseContainerdVersion(dockerfile: string): string {
+  const match = /^ARG CONTAINERD_VERSION=v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)/m.exec(dockerfile);
+
+  if (!match) {
+    throw new Error('nerdctl\'s Dockerfile has no ARG CONTAINERD_VERSION with a version');
+  }
+
+  return match[1];
+}
+
+/**
+ * The oldest containerd that a docker-ce stanza accepts, from its
+ * `Depends: containerd.io (>= X)`, or null when it sets no minimum.  A
+ * constraint in any other form throws, because guessing could let through a
+ * dockerd that the guest's containerd cannot serve.
+ */
+export function containerdMinimum(stanza: PackageStanza): string | null {
+  const entries = (stanza.Depends ?? '').split(',').map(entry => entry.trim()).filter(entry => /^containerd\.io\b/.test(entry));
+
+  if (entries.length === 0) {
+    return null;
+  }
+  if (entries.length > 1) {
+    throw new Error(`docker-ce ${ stanza.Version } has several containerd.io dependencies: ${ entries.join(', ') }`);
+  }
+  const match = /^containerd\.io(?:\s*\(>=\s*(\d+\.\d+\.\d+)[^)\s]*\s*\))?$/.exec(entries[0]);
+
+  if (!match) {
+    throw new Error(`docker-ce ${ stanza.Version } has a containerd.io dependency that is not a ">=" minimum: ${ entries[0] }`);
+  }
+
+  return match[1] ?? null;
+}
+
+/**
  * The docker-ce package from Docker's Debian repository, which supplies dockerd
  * to the guest.  rddepman verifies the repository's `InRelease` against
  * Docker's signing key and reads the deb's URL and sha256 out of the `Packages`
@@ -124,6 +166,12 @@ export function dockerCEReleases(stanzas: PackageStanza[]): Map<string, PackageS
  *
  * Docker freezes a distro's repository when that distro reaches end of life,
  * so `SUITE` has to move to the next Debian suite before trixie freezes.
+ *
+ * The guest runs the containerd from nerdctl-full, not Docker's `containerd.io`,
+ * and each docker-ce release declares a minimum `containerd.io`.  So
+ * `getAvailableVersions` leaves out releases that need a newer containerd than
+ * the pinned nerdctl bundles.  If the pinned docker-ce falls out of that set,
+ * `canUpgrade` fails, which flags a nerdctl downgrade.
  */
 export class DockerCE extends GlobalDependency(VersionedDependency) {
   readonly name = 'docker-ce';
@@ -159,12 +207,27 @@ export class DockerCE extends GlobalDependency(VersionedDependency) {
     return dockerCEReleases(parsePackages(packages));
   }
 
+  /** The containerd version in the pinned nerdctl-full, read from nerdctl's Dockerfile at the pinned tag. */
+  private async bundledContainerdVersion(): Promise<string> {
+    const nerdctlVersion = await new Nerdctl().currentVersion;
+
+    return parseContainerdVersion(await getResource(`https://raw.githubusercontent.com/containerd/nerdctl/v${ nerdctlVersion }/Dockerfile`));
+  }
+
   async getAvailableVersions(): Promise<string[]> {
+    const [containerd, perArch] = await Promise.all([
+      this.bundledContainerdVersion(),
+      Promise.all(ARCHES.map(arch => this.releases(arch))),
+    ]);
+    const supported = (stanza: PackageStanza) => {
+      const minimum = containerdMinimum(stanza);
+
+      return minimum === null || semver.gte(containerd, minimum);
+    };
+
     // A release missing for one architecture would leave the other with a
     // version it cannot install, so offer only what both have.
-    const perArch = await Promise.all(ARCHES.map(arch => this.releases(arch)));
-
-    return [...perArch[0].keys()].filter(version => perArch.every(releases => releases.has(version)));
+    return [...perArch[0].keys()].filter(version => perArch.every(releases => releases.has(version) && supported(releases.get(version)!)));
   }
 
   async getAssets(version: string): Promise<DependencyAsset[]> {
