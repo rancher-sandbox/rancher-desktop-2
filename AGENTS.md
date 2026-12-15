@@ -50,3 +50,26 @@ This repository holds the Rancher Desktop Electron app under `pkg/rancher-deskto
 - Keep API and design docs to the contract, and leave implementation detail to the code. Leave out, for example, a doc table that maps each action to its internal call.
 - In a new TODO, name the issue that tracks the work, and open an issue if none exists.
 - Write comments, docs and examples for a human reader. Leave out trailing clauses of filler, and text addressed to an AI assistant, such as a README paragraph phrased like a prompt. Leave out review finding IDs too, because they don't mean anything once the review is over.
+
+## Shell scripts and BATS
+
+Older scripts and tests don't all follow these rules; hold new code to them.
+
+- Shell must pass `shellcheck --enable=all` and `shfmt --indent=4`. For `.bats` files and `.bash` files under `rdd/bats/`, use the flags and `--exclude` list of the `lint` target in `rdd/bats/Makefile`. CI lints shell only under `rdd/bats/`, so run both tools yourself on any other script you change.
+- Hold shell in a workflow `run:` block to `shellcheck --enable=all`, except SC2154, but not to shfmt; keep the YAML file's indentation. CI doesn't lint it.
+- In scripts, Makefiles, Dockerfiles and workflows, prefer long options where every target platform accepts them, such as `set -o errexit -o nounset -o pipefail` over `set -euo pipefail`. Shell runs on macOS, Linux and MSYS2, and BSD `rm` and `mkdir` reject long options, so keep `rm -f`, `rm -rf` and `mkdir -p` short, along with `-v` and `-h`. shellcheck doesn't catch GNU-only options.
+- Declare one variable per `local` line. Write `local a=$1` and `local b` on separate lines instead of `local a=$1 b`. Neither shellcheck nor shfmt enforces this, and older code breaks it, so don't copy the old form. A `local x=(a b)` array is one variable.
+- Don't use `local` inside a `@test` block; each test already runs in its own subshell.
+- Use `run -0` only when a later check reads its result: `${output}`, `${status}`, or a bats-assert call such as `assert_line`. When a command's success is the whole assertion, call it directly; bats's `set -e` fails the test on a non-zero exit.
+- Prefer `run -0 cmd; value=${output}` to `value=$(cmd)`. When the command fails, `run -0` reports the command, its status and its output, while a failed substitution doesn't show the command's stdout. `local value=$(cmd)` hides the failure altogether.
+- Make a failing check show the expected and actual values. Use bats-assert (`assert_output`, `assert_line`, `assert_equal`) instead of a bare `grep --quiet`, `test` or `[[ ... ]]`.
+- `assert_output` with no argument checks only that `${output}` is non-empty, and `refute_output` that it is empty; use them instead of `[ -n "${output}" ]` or `[ -z "${output}" ]`. Pass a heredoc as `assert_output -`. Without the `-`, `assert_output` ignores the heredoc and checks only for non-empty output.
+- Under MSYS2 on Windows:
+  - Pass host paths to a native Windows executable, such as `docker` or `wsl.exe`, through a helper from `rdd/bats/helpers/paths.bash`: `host_path` (`C:/x`) for the docker CLI, `winpath` (`C:\x`) for other tools. `load.bash` exports `MSYS_NO_PATHCONV=1`, so MSYS2 doesn't convert them for you.
+  - Stop or check Windows processes with `process_kill` and `assert_process_alive` from `rdd/bats/helpers/os.bash`. MSYS2's `kill` can't reach Win32 processes.
+  - Bats converts the `RDD_*` paths out of native Windows form, so they never equal what a native tool prints, such as a registry value or `powershell.exe` output. Convert with `winpath` before comparing, or fold case and slash direction on both sides. Otherwise a presence check fails, and an absence check passes without testing anything.
+- On Windows and across platforms:
+  - Set `WSL_UTF8=1` on `wsl.exe` calls so non-ASCII output decodes, and capture stdout and stderr together.
+  - Don't base a cross-platform feature on symlinks, which Windows can't always honor.
+  - Write BATS fixture files with `create_file` (`rdd/bats/helpers/utils.bash`). Under WSL it writes through PowerShell, so Windows isn't left with ghost files it can't delete.
+  - Describe a feature that Windows lacks as a known gap in one place, instead of in caveats scattered across unrelated code.
