@@ -20,7 +20,7 @@ The GUI will still be a system-wide singleton and only communicate with the `App
 
 ### Lima VM
 
-The `App` will create a `LimaDisk` and have it automatically mounted on a `LimaVM`.
+The `App` will create a `LimaDisk` and attach it to its `LimaVM` through `spec.disks`. The App owns the disk, so deleting the `LimaVM` keeps the disk and its data.
 
 #### Instance name
 
@@ -195,7 +195,7 @@ status:
 
   `Settled` carries its own `observedGeneration`: the App's generation observed when the reconciler computed the condition. `rdd set` therefore waits for `Settled=True` with `observedGeneration` at least the post-patch `metadata.generation`, so it settles on its own change rather than a stale snapshot from an earlier generation.
 
-Deleting the `App` resource triggers the finalizer to stop and delete the owned LimaVM (and wait for the LimaVM controller to complete its own cleanup before removing the App finalizer).
+Deleting the `App` resource triggers the finalizer to stop and delete the owned LimaVM (and wait for the LimaVM controller to complete its own cleanup before removing the App finalizer). After the LimaVM is gone, the finalizer deletes the App's other resources, including its `LimaDisk` and the data on it.
 
 ## GUI
 

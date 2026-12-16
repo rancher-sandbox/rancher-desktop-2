@@ -28,9 +28,13 @@ spec:
     namespace: lima-templates
   params:
     DOCKER_ROOTFUL: "true"
+  disks:
+  - name: alpine-data
+    mountPoint: /data
 status:
   templateConfigMap: alpine-template
   observedTemplateResourceVersion: "12345"
+  observedGeneration: 4
   restartNeeded: false
   restartCount: 3
   conditions:
@@ -63,9 +67,19 @@ status:
 
     When the first image for the instance's arch has a location starting with `embedded:`, the controller uses the distro image built into the binary that runs it, `rdd` or a standalone `lima-controller`. That image is the raw disk image, or on Windows the rootfs tarball that WSL2 imports. A binary built without the image fails to create such an instance and sets `Created` to `False` with reason `CreateFailed`. Lima downloads and decompresses any other image itself, and needs `xz` on the host for an `.xz` one.
 
-- **spec.params**: Override `spec.params` settings in the template. These values will be merged with the template before validation, and when creating/updating the `lima.yaml` file of the actual instance on disk.
+- **spec.params** (not implemented yet): Override `spec.params` settings in the template. These values will be merged with the template before validation, and when creating/updating the `lima.yaml` file of the actual instance on disk.
 
     If the template provisioning scripts are properly parameterized, then the instance settings can be modified by just updating `spec.params`, which is simpler than modifying the `template` inside the ConfigMap. If `spec.running` is `true` then changing `spec.params` will restart the instance.
+
+- **spec.disks** (not implemented yet): The disks to attach to the instance. Each entry names a [`LimaDisk`](#limadisk) in the `LimaVM`'s namespace. An entry can also set `mountPoint`, which defaults to `/mnt/lima-<name>`, and `mount`, which defaults to `true`. Setting `mount` to `false` attaches the disk without mounting it. The webhook rejects the mount points that Lima rejects, such as a relative path, a system directory like `/etc`, or the guest user's home. The controller writes these entries into the instance's `lima.yaml` as Lima `additionalDisks`, each with the `fsType` of its `LimaDisk`.
+
+    The ConfigMap validator rejects a template that lists `additionalDisks`, so the `LimaVM` objects show which VMs use a disk.
+
+    The controller starts the instance only when every listed disk has a `LimaDisk` whose `Ready` condition is `True`. Until then it sets `Running` to `False` with reason `DiskNotReady`. It watches `LimaDisk` objects, so it starts the instance once its disks are ready. Lima locks a disk to the instance that uses it, so a second instance that lists the same disk fails to start while the first one runs.
+
+    Changing `spec.disks` rewrites `lima.yaml` and, like a template change, restarts the instance if it is running. Removing a disk from the list leaves the `LimaDisk` and its data alone.
+
+- **status.observedGeneration** (not implemented yet): The `metadata.generation` last applied to `lima.yaml`. A spec change, such as an edit of `spec.disks`, changes the generation but not the template ConfigMap, so `status.observedTemplateResourceVersion` alone would miss it. When either field is out of date, the reconciler builds the instance's `lima.yaml` from the template and `spec.disks`, then compares the result with the file on disk. If they differ, it writes the new file and restarts the instance if it is running, as it does for a template change.
 
 - **status.templateConfigMap**: Name of the ConfigMap containing the validated template. The reconciler creates this ConfigMap after copying and validating the template from `spec.templateRef`. This ConfigMap is owned by the LimaVM and deleted automatically when the LimaVM is deleted.
 
@@ -87,6 +101,7 @@ status:
     | `Running` | `False`   | `Stopped`      | Lima instance is stopped                                     |
     | `Running` | `False`   | `StartFailed`  | Lima instance failed to start                                |
     | `Running` | `False`   | `StopFailed`   | Lima instance failed to stop cleanly                         |
+    | `Running` | `False`   | `DiskNotReady` | A disk in `spec.disks` has no ready `LimaDisk` yet           |
     | `Running` | `Unknown` | `Reconciling`  | Controller restarted; instance state not yet verified        |
 
     ```mermaid
@@ -96,6 +111,8 @@ status:
       Created=Unknown/Pending --> Created=False/CreateFailed: Creation failed
       Created=True/Created --> Running=False/Starting: Hostagent launched
       Created=True/Created --> Running=False/StartFailed: lima.yaml cannot load
+      Created=True/Created --> Running=False/DiskNotReady: Disk not ready
+      Running=False/DiskNotReady --> Running=False/Starting: Disks ready
       Running=False/Starting --> Running=True/Started: VM running
       Running=False/Starting --> Running=False/StartFailed: Start failed
       Running=True/Started --> Running=False/Stopped: VM stopped
@@ -104,7 +121,7 @@ status:
 
     The App reconciler forwards each `Running` reason ending in `Failed`, with its `message`, to the App's `Settled` condition (see [App API](api_app.md)). Name new failure reasons so App consumers can read them directly.
 
-Deleting a `LimaVM` object triggers the finalizer to force-stop the running instance, delete the Lima instance from disk, and remove the template ConfigMap. Users who want a graceful shutdown should stop the instance before deleting it.
+Deleting a `LimaVM` object triggers the finalizer to force-stop the running instance, delete the Lima instance from disk, and remove the template ConfigMap. It leaves the instance's `LimaDisk`s and their data alone. Users who want a graceful shutdown should stop the instance before deleting it.
 
 #### Future: Grace Period Support
 
@@ -171,7 +188,7 @@ sequenceDiagram
 | Component | Responsibility | Hands off to |
 |-----------|---------------|--------------|
 | **Mutating Webhook** | Creates template ConfigMap, adds finalizer, validates name uniqueness | ConfigMap Validator |
-| **ConfigMap Validator** | Validates template YAML, blocks deletion of in-use templates | Reconciler |
+| **ConfigMap Validator** | Validates template YAML, rejects `additionalDisks`, blocks deletion of in-use templates | Reconciler |
 | **Reconciler** | Sets owner reference, creates Lima instance, manages running state | Finalizer (on deletion) |
 | **Finalizer** | Stops and deletes Lima instance, cleans up owned resources | — |
 
@@ -325,7 +342,60 @@ sequenceDiagram
 
 ## LimaDisk
 
-While a `LimaVM` object is specific to an OS, a `LimaDisk` object is just an `ext4` filesystem that can be copied between host operating systems. (Needs verification!)
+Not implemented yet.
+
+A `LimaDisk` resource is a disk that `LimaVM`s attach through `spec.disks`. The disk keeps its data when a VM that uses it is deleted, so it can hold data that must outlive the VM, such as the App VM's images, containers and volumes.
+
+`LimaDisk` resources can be created in different namespaces, but the disk names must be unique across the whole `rdd` instance. The name is also the Lima disk name, and Lima keeps every disk in `$LIMA_HOME/_disks/<name>`. So the name must also be a valid Lima identifier, which is at most 76 characters long.
+
+Windows isn't supported yet, because Lima's wsl2 driver ignores `additionalDisks`.
+
+### Example `LimaDisk` object
+
+```yaml
+apiVersion: lima.rancherdesktop.io/v1alpha1
+kind: LimaDisk
+metadata:
+  name: alpine-data
+  namespace: default
+spec:
+  size: 20Gi
+  fsType: btrfs
+status:
+  size: 20Gi
+  format: raw
+  inUseBy: alpine
+  conditions:
+  - type: Ready
+    status: "True"
+    reason: Created
+    message: Disk created
+```
+
+- **spec.size**: The size of the disk, as a Kubernetes quantity. The default is `100Gi`, the size Lima gives a VM's root disk. The size is immutable for now, because growing a disk also means growing its filesystem in the guest. Lima's boot script does that only for `ext2`, `ext3`, `ext4` and `xfs`, and only when the guest has `growpart` and `resize2fs`.
+
+- **spec.fsType**: The filesystem on the disk: `ext4` (the default), `xfs` or `btrfs`. When an instance boots with an unformatted disk, Lima formats it with `mkfs.<fsType>`, so the guest needs that tool. The field is immutable, because Lima formats a disk only once. A changed `fsType` wouldn't reformat the disk, and Lima would fail to mount it with the new type.
+
+- **status.size** and **status.format**: The size and image format of the disk file, as Lima reads them. The controller creates a raw image, which the vz, krunkit and qemu drivers all attach without converting it.
+
+- **status.inUseBy**: The Lima instance that holds the disk's lock, or empty when no instance does. The controller watches the `LimaVM`s that list the disk and refreshes this field when one of them starts or stops.
+
+- **status.conditions**: Standard Kubernetes conditions tracking the LimaDisk state.
+
+    | Type    | Status    | Reason         | Description                                                    |
+    |---------|-----------|----------------|----------------------------------------------------------------|
+    | `Ready` | `Unknown` | `Pending`      | Reconciler has seen the resource; disk not yet created         |
+    | `Ready` | `True`    | `Created`      | Disk file exists                                               |
+    | `Ready` | `False`   | `CreateFailed` | Disk creation failed (see `message`)                           |
+    | `Ready` | `False`   | `Deleting`     | Deletion waits for `LimaVM`s to drop the disk and its lock     |
+
+The reconciler creates the directory `_disks/<name>` and its `limadisk-uid` file, which holds the `LimaDisk`'s UID, in one atomic step, for example by renaming a prepared directory into place. Then it creates `_disks/<name>/datadisk` as a raw image of `spec.size`. The directory can already exist when the controller stopped before it set `Ready`. In that case `limadisk-uid` holds the `LimaDisk`'s own UID, and the reconciler adopts the directory. For any other directory it sets `CreateFailed`. So two `LimaDisk`s never share a disk file, even when `LimaDisk`s with the same name are created in two namespaces at the same moment and both pass the webhook's name check.
+
+Lima's lock is a symlink, `_disks/<name>/in_use_by`, to the directory of the instance that uses the disk. Lima takes it when the instance starts and removes it when the instance stops. But a crashed hostagent or host leaves it behind, and so does rdd when it removes an instance directory left behind by an earlier run. rdd treats a lock as stale when the locking instance has neither a running hostagent nor a running VM driver. That includes an instance whose directory is gone. The `LimaVM` controller removes a stale lock before it starts an instance, and the `LimaDisk` controller removes one before it decides whether a disk is still in use.
+
+Deleting a `LimaDisk` deletes its data. A finalizer keeps the object while a `LimaVM` in its namespace still lists the disk in `spec.disks`, or while an instance holds its lock and the lock isn't stale. After the last `LimaVM` drops the disk and the last instance releases its lock, the controller removes `_disks/<name>` and then the finalizer. Meanwhile, `Ready` stays `False` with reason `Deleting`, so a VM won't start with the disk. Kubernetes protects a PersistentVolumeClaim in use by a Pod in the same way.
+
+Because a `LimaVM` doesn't own its disks, the creator of a disk decides how long it lives. The App, for example, owns its `LimaDisk` through an owner reference, and the App's finalizer deletes the disk after the App's `LimaVM` is gone.
 
 ## LimaNetwork
 

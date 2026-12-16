@@ -26,9 +26,9 @@ An App snapshot can be stored in cross-platform format (likely tarball) that can
 
 ### LimaVM snapshot
 
-Captures a single `LimaVM` instance and all owned objects (LimaDisks, LimaNetworks, ConfigMaps, resource Checkouts).
+Captures a single `LimaVM` instance, the LimaDisks in its `spec.disks`, and all owned objects (LimaNetworks, ConfigMaps, resource Checkouts).
 
-Can be restored within the same RDD instance but needs to change the `LimaVM` instance name.
+Can be restored within the same RDD instance but needs to change the `LimaVM` instance name and the names of its LimaDisks, because disk names must be unique across the RDD instance too.
 
 ### Namespace snapshot
 
