@@ -4,7 +4,7 @@ This repository holds the Rancher Desktop control plane, RDD (the `rdd` binary),
 
 ## Languages and platforms
 
-- Write new code in Go, bash or make. The Electron app may also use TypeScript, but write a new helper program in Go even there. Use PowerShell only where Windows needs it, and don't add another language, such as Python, Perl or Rust.
+- Write new code in Go, bash or make. The Electron app may also use TypeScript, but write a new helper program in Go even there. A build script under `scripts/` may use TypeScript too. Use PowerShell only where Windows needs it, and don't add another language, such as Python, Perl or Rust.
 - `.github/workflows/smoke-test.yaml` lists the Linux distributions we support. We don't support older releases such as RHEL 8 or SLES 15, so don't add code for them.
 
 ## Build and test
