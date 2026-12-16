@@ -50,7 +50,7 @@ export class Tray {
       type:    'normal',
       icon:    '',
     },
-    /* TODO: https://github.com/rancher-sandbox/rancher-desktop-app/issues/26
+    /* TODO: https://github.com/rancher-sandbox/rancher-desktop-2/issues/426
     {
       id:      'container-engine',
       enabled: false,
@@ -68,7 +68,7 @@ export class Tray {
         openMain();
       },
     },
-    /* TODO: https://github.com/rancher-sandbox/rancher-desktop-app/issues/26
+    /* TODO: https://github.com/rancher-sandbox/rancher-desktop-2/issues/426
     {
       id:    'preferences',
       label: t('tray.openPreferences'),
@@ -76,7 +76,7 @@ export class Tray {
       click: openPreferences,
     },
     */
-    /* TODO: https://github.com/rancher-sandbox/rancher-desktop-app/issues/27
+    /* TODO: https://github.com/rancher-sandbox/rancher-desktop-2/issues/1529
     {
       id:      'dashboard',
       enabled: false,
@@ -86,7 +86,7 @@ export class Tray {
     },
     { type: 'separator' },
     */
-    /* TODO: https://github.com/rancher-sandbox/rancher-desktop-app/issues/39
+    /* TODO: https://github.com/rancher-sandbox/rancher-desktop-2/issues/429
     {
       id:      'contexts',
       label:   t('tray.kubernetesContexts'),
