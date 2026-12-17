@@ -37,12 +37,7 @@ local_setup_file() {
     # set, so no explicit --controllers selection is needed.
     rdd svc delete
     rdd set running=true
-    if is_windows; then
-        export DOCKER_HOST="npipe:////./pipe/docker_engine"
-    else
-        run_e -0 rdd svc paths docker_socket
-        export DOCKER_HOST="unix://${output}"
-    fi
+    export_docker_host
     # The resources under test are in the App namespace.
     RDD_NAMESPACE=${RDD_APP_NAMESPACE}
     export RDD_NAMESPACE

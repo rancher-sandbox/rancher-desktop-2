@@ -45,12 +45,7 @@ local_setup_file() {
     rdd set --wait=false running=true kubernetes.enabled=true kubernetes.version="${K3S_VERSION}"
     rdd ctl wait --for=condition=KubernetesReady app/"${APP_NAME}" --timeout=900s
 
-    if is_windows; then
-        export DOCKER_HOST="npipe:////./pipe/docker_engine"
-    else
-        run_e -0 rdd svc paths docker_socket
-        export DOCKER_HOST="unix://${output}"
-    fi
+    export_docker_host
 }
 
 guest() {

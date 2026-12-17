@@ -213,6 +213,10 @@ wait_for_k3s_bootstrap() {
     # fetches only the manifest. But the pull still unpacks the layers,
     # because each namespace keeps its own snapshots.
     wait_for_k3s_bootstrap
+    # `rdd run` selects the instance's docker context. On Windows that context
+    # points at the named pipe that every docker engine listens on (see
+    # export_docker_host), so check the engine it reaches.
+    assert_docker_engine_in_app_vm rdd run
     rdd run docker pull --quiet nginx
 
     rdd kubectl --context "${CONTEXT_NAME}" create deployment test-connect --image=nginx
