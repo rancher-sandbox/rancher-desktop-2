@@ -38,7 +38,12 @@ const (
 	// event for a record without this label, it claims the record and writes
 	// back the target it read when it started on the event. If the copier
 	// retargeted the record in between, that write undoes the retarget. The
-	// copier sets the label on its copies, so CRI doesn't claim them.
+	// copier sets the label on its copies, so CRI doesn't claim them. But CRI
+	// pins some names, such as the sandbox image, and expects labelCRIPinned
+	// on their records too. A copy of such a name lacks that label, so CRI
+	// still claims it, and the race above stays open for it. Without a write
+	// in between, CRI's claim adds only labelCRIPinned, and the copy stays the
+	// copier's.
 	labelCRIImage = "io.cri-containerd.image"
 	// labelCRIPinned marks an image that CRI keeps, such as k3s's pause image.
 	labelCRIPinned = "io.cri-containerd.pinned"
@@ -59,6 +64,7 @@ const (
 	actionNone action = iota
 	actionCopy
 	actionDelete
+	actionRepair
 )
 
 func (a action) String() string {
@@ -67,6 +73,8 @@ func (a action) String() string {
 		return "copy"
 	case actionDelete:
 		return "delete"
+	case actionRepair:
+		return "repair"
 	default:
 		return "none"
 	}
@@ -102,8 +110,14 @@ func owned(img images.Image) bool {
 // missing). It replaces a record it doesn't own only when docker or nerdctl
 // wrote the source record after the last write to the k8s.io record, so a CRI
 // pull stays until docker or nerdctl writes the source record again. It never
-// touches a record that CRI pinned.
+// writes or deletes a record that CRI pinned. When the copier owns the k8s.io
+// record and the record already has the source's target, it picks
+// actionRepair.
 func decide(src, dst *images.Image) action {
+	if src != nil && dst != nil && dst.Target.Digest == src.Target.Digest && owned(*dst) {
+		// repairBlobs doesn't write the record, so it repairs a pinned copy too.
+		return actionRepair
+	}
 	if dst != nil && dst.Labels[labelCRIPinned] == "pinned" {
 		return actionNone
 	}
@@ -197,6 +211,8 @@ func (c *copier) reconcileNameOnce(ctx context.Context, name string) error {
 		return c.copyImage(ctx, srcNS, *src, dst)
 	case actionDelete:
 		return c.deleteName(ctx, *dst)
+	case actionRepair:
+		return c.repairBlobs(ctx, srcNS, *dst)
 	default:
 		return nil
 	}
@@ -257,6 +273,60 @@ func (c *copier) copyRecord(ctx context.Context, srcNS string, src images.Image,
 		return fmt.Errorf("commit blobs of %s: %w", src.Name, err)
 	}
 	return c.writeRecord(leaseCtx, srcNS, src, dst)
+}
+
+// repairBlobs looks for blobs of the copier's record dst that are missing
+// from k8s.io, and registers in k8s.io those that are in the source
+// namespace by now. It doesn't write the record.
+//
+// A pull can leave out a layer blob when containerd's unpacker reuses an
+// existing snapshot. commitBlobs skips each blob missing from the source, so
+// the copy then lacks that layer too. But CRI needs the layer to unpack the
+// image, because k8s.io keeps snapshots of its own. When a later pull fetches
+// the blob into the source namespace, the target stays the same, so decide
+// doesn't copy the image again. A blob still missing from the source stays
+// missing in k8s.io.
+func (c *copier) repairBlobs(ctx context.Context, srcNS string, dst images.Image) (retErr error) {
+	missing, err := c.missingBlobs(ctx, dst)
+	if err != nil || missing == 0 {
+		return err
+	}
+	leaseCtx, done, err := c.client.WithLease(destContext(ctx))
+	if err != nil {
+		return fmt.Errorf("create lease: %w", err)
+	}
+	defer func() {
+		if err := done(context.WithoutCancel(leaseCtx)); err != nil {
+			retErr = errors.Join(retErr, fmt.Errorf("release lease: %w", err))
+		}
+	}()
+	if err := c.commitBlobs(leaseCtx, srcNS, dst.Target); err != nil {
+		return fmt.Errorf("commit blobs of %s: %w", dst.Name, err)
+	}
+	still, err := c.missingBlobs(leaseCtx, dst)
+	if err != nil {
+		return err
+	}
+	if still < missing {
+		slog.InfoContext(ctx, "registered missing image blobs", "name", dst.Name, "digest", dst.Target.Digest,
+			"registered", missing-still, "missing", still, "from", srcNS)
+	}
+	if still > 0 {
+		slog.InfoContext(ctx, "copied image lacks blobs that its source lacks too", "name", dst.Name,
+			"digest", dst.Target.Digest, "missing", still, "from", srcNS)
+	}
+	return nil
+}
+
+// missingBlobs counts the config and layer blobs of dst for the guest's
+// platform that are missing from k8s.io. When k8s.io can't find the
+// manifest, it counts the target as the one missing blob.
+func (c *copier) missingBlobs(ctx context.Context, dst images.Image) (int, error) {
+	_, _, _, missing, err := images.Check(destContext(ctx), c.client.ContentStore(), dst.Target, platforms.Default())
+	if err != nil {
+		return 0, fmt.Errorf("check blobs of %s: %w", dst.Name, err)
+	}
+	return len(missing), nil
 }
 
 // commitBlobs records in k8s.io every blob reachable from target. Under

@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -78,12 +79,11 @@ func TestDecide(t *testing.T) {
 			Name:      name,
 			Target:    ocispec.Descriptor{Digest: digest.FromString(target)},
 			UpdatedAt: updated,
+			Labels:    map[string]string{},
 		}
 		if copiedTarget != "" {
-			img.Labels = map[string]string{
-				labelCopiedTarget: digest.FromString(copiedTarget).String(),
-				labelCopiedName:   name,
-			}
+			img.Labels[labelCopiedTarget] = digest.FromString(copiedTarget).String()
+			img.Labels[labelCopiedName] = name
 		}
 		return img
 	}
@@ -106,7 +106,10 @@ func TestDecide(t *testing.T) {
 		{"missing everywhere", nil, nil, actionNone},
 		{"new image", src, nil, actionCopy},
 		{"same target, CRI's record", src, record("new", "", after), actionNone},
-		{"same target, copier's record", src, record("new", "new", after), actionNone},
+		{"same target, copier's record", src, record("new", "new", after), actionRepair},
+		{"same target, pinned copy", src, pinned(record("new", "new", after)), actionRepair},
+		{"same target, CRI's pinned record", src, pinned(record("new", "", after)), actionNone},
+		{"same target, alias of another copy", src, alias(record("new", "new", after)), actionNone},
 		{"other target, copier's record", src, record("old", "old", before), actionCopy},
 		// A CRI pull replaces the copier's labels.
 		{"source written after CRI's pull", src, record("pulled", "", before), actionCopy},
@@ -149,6 +152,7 @@ func newTestClient(t *testing.T, wrap ...func(images.Store) images.Store) (*cont
 		containerd.WithImageStore(clientStore),
 		containerd.WithContentStore(m.ContentStore()),
 		containerd.WithContainerStore(metadata.NewContainerStore(m)),
+		containerd.WithLeasesService(metadata.NewLeaseManager(m)),
 	))
 	assert.NilError(t, err)
 	return client, store
@@ -494,4 +498,61 @@ func TestConcurrentWriter(t *testing.T) {
 			assert.Check(t, is.Equal(got.Target.Digest, pulled.Digest))
 		})
 	}
+}
+
+// TestRepairBlobs copies an image whose layer is missing from the source
+// namespace, then adds the layer to the source. It checks that the copier
+// registers the layer in k8s.io without writing the k8s.io record again.
+func TestRepairBlobs(t *testing.T) {
+	const name = "docker.io/library/app:v1"
+	ctx := t.Context()
+	client, store := newTestClient(t)
+	cs := client.ContentStore()
+	src, k8s := namespaces.WithNamespace(ctx, "default"), destContext(ctx)
+	arch := platforms.DefaultSpec().Architecture
+	manifest := writeImage(t, client, "default", arch)
+	manifest.Platform = &ocispec.Platform{OS: platforms.DefaultSpec().OS, Architecture: arch}
+	idx, err := json.Marshal(ocispec.Index{
+		MediaType: ocispec.MediaTypeImageIndex,
+		Manifests: []ocispec.Descriptor{manifest},
+	})
+	assert.NilError(t, err)
+	target := writeBlob(src, t, cs, ocispec.MediaTypeImageIndex, idx)
+	layer := digest.FromBytes([]byte("layer of " + arch))
+	assert.NilError(t, cs.Delete(src, layer))
+	srcImg, err := store.Create(src, images.Image{Name: name, Target: target})
+	assert.NilError(t, err)
+	missing := func() int {
+		t.Helper()
+		_, _, _, missing, err := images.Check(k8s, cs, target, platforms.Default())
+		assert.NilError(t, err)
+		return len(missing)
+	}
+	c := newCopier(client)
+	var logs bytes.Buffer
+	defer slog.SetDefault(slog.Default())
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+
+	assert.NilError(t, c.reconcileName(ctx, name))
+	assert.Check(t, is.Equal(missing(), 1), "after copying from a source without the layer")
+	copied, err := store.Get(k8s, name)
+	assert.NilError(t, err)
+	assert.NilError(t, c.reconcileName(ctx, name))
+	assert.Check(t, !strings.Contains(logs.String(), "registered missing image blobs"),
+		"logged a repair while the source still lacked the layer")
+	assert.Check(t, is.Contains(logs.String(), "copied image lacks blobs that its source lacks too"))
+
+	writeImage(t, client, "default", arch)
+	_, err = store.Update(src, srcImg)
+	assert.NilError(t, err)
+	assert.NilError(t, c.reconcileName(ctx, name))
+	assert.Check(t, is.Equal(missing(), 0), "after the source got its layer")
+	got, err := store.Get(k8s, name)
+	assert.NilError(t, err)
+	assert.Check(t, is.DeepEqual(got, copied), "the repair wrote the k8s.io record")
+	assert.Check(t, is.Contains(logs.String(), `msg="registered missing image blobs" name=docker.io/library/app:v1`))
+
+	assert.NilError(t, cs.Delete(k8s, layer))
+	assert.NilError(t, c.reconcileAll(ctx))
+	assert.Check(t, is.Equal(missing(), 0), "after deleting the layer from k8s.io and running reconcileAll")
 }
