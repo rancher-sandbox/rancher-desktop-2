@@ -15,7 +15,7 @@ require (
 	github.com/containerd/typeurl/v2 v2.3.0
 	github.com/containers/gvisor-tap-vsock v0.9.1
 	github.com/coreos/go-semver v0.3.1
-	github.com/diskfs/go-diskfs v1.9.5
+	github.com/diskfs/go-diskfs v1.9.6
 	github.com/distribution/reference v0.6.0
 	github.com/docker/cli v29.10.1+incompatible
 	github.com/go-logr/logr v1.4.4
