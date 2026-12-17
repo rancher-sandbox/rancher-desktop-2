@@ -3,7 +3,7 @@ module github.com/rancher-sandbox/rancher-desktop-daemon/pkg/nerdctlstub/generat
 go 1.26.8
 
 require (
-	github.com/containerd/nerdctl/v2 v2.4.3
+	github.com/containerd/nerdctl/v2 v2.4.4
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 )
@@ -126,13 +126,13 @@ require (
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	go.yaml.in/yaml/v4 v4.0.0-rc.4 // indirect
 	go4.org/netipx v0.0.0-20231129151722-fdeea329fbba // indirect
-	golang.org/x/crypto v0.58.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/exp v0.0.0-20250711185948-6ae5c78190dc // indirect
-	golang.org/x/net v0.61.0 // indirect
-	golang.org/x/sync v0.24.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/term v0.47.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/term v0.48.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260928230214-8a89bd6388cc // indirect
 	google.golang.org/grpc v1.85.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
@@ -142,4 +142,7 @@ require (
 	tags.cncf.io/container-device-interface/specs-go v1.1.1 // indirect
 )
 
-replace github.com/containerd/nerdctl/mod/tigron v0.0.0 => github.com/containerd/nerdctl/mod/tigron v0.0.0-20261204050212-8ba1a2016ddf
+// nerdctl requires tigron v0.0.0 and replaces it with its own ./mod/tigron,
+// but a dependency's replace does not apply here. Pin tigron to the commit of
+// the nerdctl release above, and move it with every nerdctl bump.
+replace github.com/containerd/nerdctl/mod/tigron v0.0.0 => github.com/containerd/nerdctl/mod/tigron v0.0.0-20261215065232-fe971fa312af
