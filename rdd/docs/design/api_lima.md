@@ -75,7 +75,7 @@ status:
 
     The ConfigMap validator rejects a template that lists `additionalDisks`, so the `LimaVM` objects show which VMs use a disk.
 
-    The controller starts the instance only when every listed disk has a `LimaDisk` whose `Ready` condition is `True`. Until then it sets `Running` to `False` with reason `DiskNotReady`. It watches `LimaDisk` objects, so it starts the instance once its disks are ready. Lima locks a disk to the instance that uses it, so a second instance that lists the same disk fails to start while the first one runs.
+    A `LimaVM` can list a disk before its `LimaDisk` exists. The controller starts the instance only when every listed disk has a `LimaDisk` whose `Ready` condition is `True`. Until then it sets `Running` to `False` with reason `DiskNotReady`. It watches `LimaDisk` objects, so it starts the instance once its disks are ready. Lima locks a disk to the instance that uses it, so a second instance that lists the same disk fails to start while the first one runs.
 
     Changing `spec.disks` rewrites `lima.yaml` and, like a template change, restarts the instance if it is running. Removing a disk from the list leaves the `LimaDisk` and its data alone.
 
@@ -101,7 +101,7 @@ status:
     | `Running` | `False`   | `Stopped`      | Lima instance is stopped                                     |
     | `Running` | `False`   | `StartFailed`  | Lima instance failed to start                                |
     | `Running` | `False`   | `StopFailed`   | Lima instance failed to stop cleanly                         |
-    | `Running` | `False`   | `DiskNotReady` | A disk in `spec.disks` has no ready `LimaDisk` yet           |
+    | `Running` | `False`   | `DiskNotReady` | A `LimaDisk` in `spec.disks` is missing or not ready         |
     | `Running` | `Unknown` | `Reconciling`  | Controller restarted; instance state not yet verified        |
 
     ```mermaid
@@ -342,7 +342,8 @@ sequenceDiagram
 
 ## LimaDisk
 
-Not implemented yet.
+> [!WARNING]
+> Not implemented yet.
 
 A `LimaDisk` resource is a disk that `LimaVM`s attach through `spec.disks`. The disk keeps its data when a VM that uses it is deleted, so it can hold data that must outlive the VM, such as the App VM's images, containers and volumes.
 
@@ -376,7 +377,7 @@ status:
 
 - **spec.fsType**: The filesystem on the disk: `ext4` (the default), `xfs` or `btrfs`. When an instance boots with an unformatted disk, Lima formats it with `mkfs.<fsType>`, so the guest needs that tool. The field is immutable, because Lima formats a disk only once. A changed `fsType` wouldn't reformat the disk, and Lima would fail to mount it with the new type.
 
-- **status.size** and **status.format**: The size and image format of the disk file, as Lima reads them. The controller creates a raw image, which the vz, krunkit and qemu drivers all attach without converting it.
+- **status.size** and **status.format**: The size and image format of the disk file, as reported by Lima. The controller creates a raw image.
 
 - **status.inUseBy**: The Lima instance that holds the disk's lock, or empty when no instance does. The controller watches the `LimaVM`s that list the disk and refreshes this field when one of them starts or stops.
 
@@ -389,11 +390,13 @@ status:
     | `Ready` | `False`   | `CreateFailed` | Disk creation failed (see `message`)                           |
     | `Ready` | `False`   | `Deleting`     | Deletion waits for `LimaVM`s to drop the disk and its lock     |
 
-The reconciler creates the directory `_disks/<name>` and its `limadisk-uid` file, which holds the `LimaDisk`'s UID, in one atomic step, for example by renaming a prepared directory into place. Then it creates `_disks/<name>/datadisk` as a raw image of `spec.size`. The directory can already exist when the controller stopped before it set `Ready`. In that case `limadisk-uid` holds the `LimaDisk`'s own UID, and the reconciler adopts the directory. For any other directory it sets `CreateFailed`. So two `LimaDisk`s never share a disk file, even when `LimaDisk`s with the same name are created in two namespaces at the same moment and both pass the webhook's name check.
+The reconciler creates the disk in a temporary directory, `$LIMA_HOME/_limadisk-<uid>`. It writes the `LimaDisk`'s UID to a `limadisk-uid` file in that directory and creates `datadisk` as a raw image of `spec.size`. Then it renames the directory to `_disks/<name>`. Because the rename is atomic, `_disks/<name>` either holds a complete disk or doesn't exist, and the reconciler never has to finish a half-created one. The temporary directory isn't inside `_disks`, because Lima lists every entry of `_disks` as a disk. Lima doesn't list the temporary directory as an instance either, because Lima's instance listing skips every `$LIMA_HOME` entry whose name starts with `_`. Before it creates a disk, the reconciler removes a leftover temporary directory from an earlier attempt.
 
-Lima's lock is a symlink, `_disks/<name>/in_use_by`, to the directory of the instance that uses the disk. Lima takes it when the instance starts and removes it when the instance stops. But a crashed hostagent or host leaves it behind, and so does rdd when it removes an instance directory left behind by an earlier run. rdd treats a lock as stale when the locking instance has neither a running hostagent nor a running VM driver. That includes an instance whose directory is gone. The `LimaVM` controller removes a stale lock before it starts an instance, and the `LimaDisk` controller removes one before it decides whether a disk is still in use.
+If the controller stops after the rename but before it sets `Ready`, the reconciler later finds this `LimaDisk`'s UID in `_disks/<name>/limadisk-uid` and adopts the directory. When `_disks/<name>` lacks a `limadisk-uid` file, or the file holds another UID, the reconciler sets `CreateFailed`. So two `LimaDisk`s never share a disk file, even when `LimaDisk`s with the same name are created in two namespaces at the same moment and both pass the webhook's name check.
 
-Deleting a `LimaDisk` deletes its data. A finalizer keeps the object while a `LimaVM` in its namespace still lists the disk in `spec.disks`, or while an instance holds its lock and the lock isn't stale. After the last `LimaVM` drops the disk and the last instance releases its lock, the controller removes `_disks/<name>` and then the finalizer. Meanwhile, `Ready` stays `False` with reason `Deleting`, so a VM won't start with the disk. Kubernetes protects a PersistentVolumeClaim in use by a Pod in the same way.
+Lima's lock is a symlink, `_disks/<name>/in_use_by`, to the directory of the instance that uses the disk. Lima takes it when the instance starts and removes it when the instance stops. But a crashed hostagent or host leaves it behind, and so does rdd when it removes an instance directory left behind by an earlier run. rdd treats a lock as stale when the locking instance has neither a running hostagent nor a running VM driver. That includes an instance whose directory is gone. The `LimaVM` controller removes a stale lock before it starts an instance, and the `LimaDisk` controller does the same before it decides whether a disk is still in use.
+
+Deleting a `LimaDisk` deletes its data. A finalizer keeps the object while any `LimaVM` in its namespace lists the disk in `spec.disks`, whether that `LimaVM` is running or stopped. It also keeps the object while an instance holds a lock that isn't stale. When a `LimaVM` drops the disk from `spec.disks` while its instance runs, the instance keeps the lock until the controller restarts it. After the last `LimaVM` drops the disk and the last instance releases its lock, the controller removes `_disks/<name>` and then the finalizer. Meanwhile, `Ready` stays `False` with reason `Deleting`, so a VM won't start with the disk. Kubernetes protects a PersistentVolumeClaim in use by a Pod in the same way.
 
 Because a `LimaVM` doesn't own its disks, the creator of a disk decides how long it lives. The App, for example, owns its `LimaDisk` through an owner reference, and the App's finalizer deletes the disk after the App's `LimaVM` is gone.
 
