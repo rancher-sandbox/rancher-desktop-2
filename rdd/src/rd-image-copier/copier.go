@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"time"
 
 	containerd "github.com/containerd/containerd/v2/client"
 	"github.com/containerd/containerd/v2/core/content"
@@ -47,6 +48,15 @@ const (
 	labelCRIImage = "io.cri-containerd.image"
 	// labelCRIPinned marks an image that CRI keeps, such as k3s's pause image.
 	labelCRIPinned = "io.cri-containerd.pinned"
+)
+
+const (
+	// retryDelay is how long the copier waits before its first retry of a
+	// name it failed to reconcile.
+	retryDelay = time.Second
+	// maxRetryDelay is the longest delay between two retries of a name, the
+	// same as the longest delay between CRI's own retries of a failed event.
+	maxRetryDelay = 5 * time.Minute
 )
 
 // sourceNamespaces lists the namespaces to copy from, in lookup order. When
@@ -153,11 +163,22 @@ func decide(src, dst *images.Image) action {
 }
 
 // copier copies image records from the source namespaces into k8s.io and keeps
-// track of deletions put off while a container uses the image.
+// track of deletions put off while a container uses the image, and of names
+// to reconcile again after a failure.
 type copier struct {
 	client         *containerd.Client
 	pendingNames   map[string]struct{}
 	pendingDigests map[digest.Digest]struct{}
+	retries        map[string]retry
+	// now returns the current time; tests replace it to move the clock.
+	now func() time.Time
+}
+
+// retry records how often reconciling a name failed in a row, and when the
+// copier tries it again.
+type retry struct {
+	attempts int
+	due      time.Time
 }
 
 func newCopier(client *containerd.Client) *copier {
@@ -165,7 +186,70 @@ func newCopier(client *containerd.Client) *copier {
 		client:         client,
 		pendingNames:   map[string]struct{}{},
 		pendingDigests: map[digest.Digest]struct{}{},
+		retries:        map[string]retry{},
+		now:            time.Now,
 	}
+}
+
+// backoff returns the delay before the next retry of a name that failed to
+// reconcile attempts times in a row. The delay is retryDelay after the first
+// failure and doubles with each further failure, up to maxRetryDelay.
+func backoff(attempts int) time.Duration {
+	delay := retryDelay
+	for i := 1; i < attempts && delay < maxRetryDelay; i++ {
+		delay *= 2
+	}
+	return min(delay, maxRetryDelay)
+}
+
+// reconcileOrRetry reconciles name. When the reconcile fails while the copier
+// runs, it logs the error and schedules a retry with a growing delay. When the
+// reconcile succeeds, it drops any retry scheduled for name. Without the
+// retry, a transient failure would leave the k8s.io record stale until the
+// next event for the name, and a pod that started meanwhile could run the
+// previous image. containerd can return an error after it has committed a
+// write, such as when releasing the lease fails after a copy. The retry then
+// finds the write done, so it doesn't delete the ID records of the old target.
+// Those wait for the next startup sweep.
+func (c *copier) reconcileOrRetry(ctx context.Context, name string) {
+	err := c.reconcileName(ctx, name)
+	if err == nil {
+		delete(c.retries, name)
+		return
+	}
+	if ctx.Err() != nil {
+		// The copier is stopping, and a later start with Kubernetes on
+		// reconciles every name.
+		return
+	}
+	attempts := c.retries[name].attempts + 1
+	delay := backoff(attempts)
+	c.retries[name] = retry{attempts: attempts, due: c.now().Add(delay)}
+	slog.ErrorContext(ctx, "failed to reconcile image", "name", name, "error", err, "retry_in", delay)
+}
+
+// retryDue reconciles every name whose retry is due. The retry reads the
+// source and k8s.io records again, so it takes into account a CRI pull or a
+// local retag made since the failure.
+func (c *copier) retryDue(ctx context.Context) {
+	now := c.now()
+	for name, r := range c.retries {
+		if !r.due.After(now) {
+			c.reconcileOrRetry(ctx, name)
+		}
+	}
+}
+
+// nextRetry returns the earliest due time of the scheduled retries, and false
+// when none is scheduled.
+func (c *copier) nextRetry() (time.Time, bool) {
+	var next time.Time
+	for _, r := range c.retries {
+		if next.IsZero() || r.due.Before(next) {
+			next = r.due
+		}
+	}
+	return next, !next.IsZero()
 }
 
 func destContext(ctx context.Context) context.Context {
@@ -253,7 +337,8 @@ func (c *copier) copyImage(ctx context.Context, srcNS string, src images.Image, 
 	}
 	slog.InfoContext(ctx, "retargeted image", "name", src.Name, "digest", src.Target.Digest,
 		"previous", dst.Target.Digest, "from", srcNS)
-	return c.deleteIDRecordsOrRetry(ctx, dst.Target.Digest)
+	c.deleteIDRecordsOrRetry(ctx, dst.Target.Digest)
+	return nil
 }
 
 // copyRecord commits the blobs and writes the k8s.io record under a lease, so
@@ -470,7 +555,8 @@ func (c *copier) deleteName(ctx context.Context, dst images.Image) error {
 	default:
 		slog.InfoContext(ctx, "deleted image", "name", dst.Name, "digest", dst.Target.Digest)
 	}
-	return c.deleteIDRecordsOrRetry(ctx, dst.Target.Digest)
+	c.deleteIDRecordsOrRetry(ctx, dst.Target.Digest)
+	return nil
 }
 
 // unchanged returns errRecordChanged unless the k8s.io record dst still has the
@@ -537,14 +623,19 @@ func (c *copier) deleteIDRecords(ctx context.Context, d digest.Digest) error {
 	return nil
 }
 
-// deleteIDRecordsOrRetry calls deleteIDRecords and keeps d pending when that
-// fails, so retryPending tries again on the next container deletion.
-func (c *copier) deleteIDRecordsOrRetry(ctx context.Context, d digest.Digest) error {
+// deleteIDRecordsOrRetry calls deleteIDRecords. When that fails while the
+// copier runs, it logs the error and keeps d pending, so retryPending tries
+// again on the next container deletion. It doesn't return the error, because
+// reconciling a name again doesn't retry the deletion of d's ID records.
+func (c *copier) deleteIDRecordsOrRetry(ctx context.Context, d digest.Digest) {
 	err := c.deleteIDRecords(ctx, d)
-	if err != nil {
-		c.pendingDigests[d] = struct{}{}
+	if err == nil || ctx.Err() != nil {
+		// When the copier is stopping, its next start deletes the ID records
+		// in sweepOrphans.
+		return
 	}
-	return err
+	slog.ErrorContext(ctx, "failed to delete image ID records", "digest", d, "error", err)
+	c.pendingDigests[d] = struct{}{}
 }
 
 // inUse reports whether a k8s.io container, running or stopped, uses an image
@@ -593,22 +684,18 @@ func (c *copier) inUse(ctx context.Context, target ocispec.Descriptor) (bool, er
 }
 
 // retryPending retries the deletions put off while a container used the image,
-// and the failed ID record deletions kept by deleteIDRecordsOrRetry. A retry
-// that fails stays pending for the next container deletion.
+// and the failed ID record deletions kept by deleteIDRecordsOrRetry. A name
+// whose deletion is still put off becomes pending again through deleteName.
+// reconcileOrRetry and deleteIDRecordsOrRetry handle a failure.
 func (c *copier) retryPending(ctx context.Context) {
 	names, digests := c.pendingNames, c.pendingDigests
 	c.pendingNames = map[string]struct{}{}
 	c.pendingDigests = map[digest.Digest]struct{}{}
 	for name := range names {
-		if err := c.reconcileName(ctx, name); err != nil {
-			slog.ErrorContext(ctx, "failed to reconcile image", "name", name, "error", err)
-			c.pendingNames[name] = struct{}{}
-		}
+		c.reconcileOrRetry(ctx, name)
 	}
 	for d := range digests {
-		if err := c.deleteIDRecordsOrRetry(ctx, d); err != nil {
-			slog.ErrorContext(ctx, "failed to delete image ID records", "digest", d, "error", err)
-		}
+		c.deleteIDRecordsOrRetry(ctx, d)
 	}
 }
 
@@ -652,7 +739,7 @@ func (c *copier) removeCopies(ctx context.Context) error {
 
 // reconcileAll reconciles every copyable name in the source namespaces and
 // every k8s.io record that belongs to the copier, then deletes orphaned ID
-// records.
+// records. reconcileOrRetry handles a name that fails.
 func (c *copier) reconcileAll(ctx context.Context) error {
 	names := map[string]struct{}{}
 	for _, ns := range sourceNamespaces {
@@ -676,9 +763,7 @@ func (c *copier) reconcileAll(ctx context.Context) error {
 		}
 	}
 	for name := range names {
-		if err := c.reconcileName(ctx, name); err != nil {
-			slog.ErrorContext(ctx, "failed to reconcile image", "name", name, "error", err)
-		}
+		c.reconcileOrRetry(ctx, name)
 	}
 	return c.sweepOrphans(ctx)
 }
@@ -706,7 +791,12 @@ func (c *copier) sweepOrphans(ctx context.Context) error {
 		}
 	}
 	for d := range orphans {
-		if err := c.deleteIDRecords(ctx, d); err != nil {
+		err := c.deleteIDRecords(ctx, d)
+		if ctx.Err() != nil {
+			// The copier is stopping, and its next start sweeps again.
+			return nil
+		}
+		if err != nil {
 			slog.ErrorContext(ctx, "failed to delete image ID records", "digest", d, "error", err)
 		}
 	}

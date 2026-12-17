@@ -17,6 +17,7 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
+	"time"
 
 	eventsapi "github.com/containerd/containerd/api/events"
 	containerd "github.com/containerd/containerd/v2/client"
@@ -101,10 +102,19 @@ func run(ctx context.Context, address string, kubernetes bool) error {
 	if err := notifyReady(); err != nil {
 		return err
 	}
+	retryTimer := time.NewTimer(0)
+	defer retryTimer.Stop()
 	for {
+		if next, ok := c.nextRetry(); ok {
+			retryTimer.Reset(time.Until(next))
+		} else {
+			retryTimer.Stop()
+		}
 		select {
 		case <-ctx.Done():
 			return nil
+		case <-retryTimer.C:
+			c.retryDue(ctx)
 		case err := <-errs:
 			if ctx.Err() != nil {
 				return nil
@@ -126,9 +136,7 @@ func run(ctx context.Context, address string, kubernetes bool) error {
 			// Reconcile a deletion in k8s.io too, such as one by kubelet's
 			// image garbage collection, so a copy that docker or nerdctl
 			// still has comes back.
-			if err := c.reconcileName(ctx, name); err != nil {
-				slog.ErrorContext(ctx, "failed to reconcile image", "name", name, "error", err)
-			}
+			c.reconcileOrRetry(ctx, name)
 		}
 	}
 }
