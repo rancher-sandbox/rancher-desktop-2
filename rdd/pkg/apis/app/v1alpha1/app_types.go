@@ -86,8 +86,10 @@ const (
 )
 
 // Reasons for the Settled condition. Consumers branch on these
-// values; the App reconciler also forwards the Running condition's
-// reason when LimaVM has not yet reached the desired state (see
+// values. The App reconciler also forwards the reason of the Running,
+// ContainerEngineReady, KubernetesReady or PathManagementReady
+// condition that holds Settled back, and sets
+// AppCreatedReasonCreateFailed when it can't create the LimaVM (see
 // api_app.md).
 const (
 	// AppSettledReasonSettled means the App has reached the desired state.

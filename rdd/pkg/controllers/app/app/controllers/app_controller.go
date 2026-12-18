@@ -57,6 +57,10 @@ const (
 	// requeueAfterDeletion is how long to wait between checks while the LimaVM
 	// controller is running its teardown (stopping the VM, removing disk files).
 	requeueAfterDeletion = 2 * time.Second
+
+	// limaVMDeniedRetryInterval is how long to wait before creating the LimaVM
+	// again after admission denied it.
+	limaVMDeniedRetryInterval = 10 * time.Second
 )
 
 // Messages for the Settled condition. Kept as constants so tests can
@@ -443,26 +447,50 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 		}
 		if err := r.Create(ctx, limaVM); err != nil {
 			createErr := fmt.Errorf("failed to create LimaVM: %w", err)
-			// Without a LimaVM there is no Created condition to mirror, so
-			// record the failure on the App itself. Once a LimaVM exists,
-			// its own Created condition replaces this one.
+			message := base.TruncateConditionMessage(createErr.Error())
+			// Without a LimaVM there are no conditions to mirror, so record
+			// the failure on the App itself, in Created and in Settled. Once
+			// a LimaVM exists, the App mirrors its conditions and computes
+			// Settled from them.
+			changed := false
 			if statusErr := retry.RetryOnConflict(retry.DefaultRetry, func() error {
 				latest := &v1alpha1.App{}
 				if err := r.Get(ctx, client.ObjectKey{Name: appName}, latest); err != nil {
 					return err
 				}
-				if !apimeta.SetStatusCondition(&latest.Status.Conditions, metav1.Condition{
+				changed = apimeta.SetStatusCondition(&latest.Status.Conditions, metav1.Condition{
 					Type:               v1alpha1.AppConditionCreated,
 					Status:             metav1.ConditionFalse,
 					Reason:             v1alpha1.AppCreatedReasonCreateFailed,
-					Message:            base.TruncateConditionMessage(createErr.Error()),
+					Message:            message,
 					ObservedGeneration: app.Generation,
-				}) {
+				})
+				changed = apimeta.SetStatusCondition(&latest.Status.Conditions, metav1.Condition{
+					Type:               v1alpha1.AppConditionSettled,
+					Status:             metav1.ConditionFalse,
+					Reason:             v1alpha1.AppCreatedReasonCreateFailed,
+					Message:            message,
+					ObservedGeneration: app.Generation,
+				}) || changed
+				if !changed {
 					return nil
 				}
 				return r.Status().Update(ctx, latest)
 			}); statusErr != nil {
 				return ctrl.Result{}, errors.Join(createErr, fmt.Errorf("failed to update App status: %w", statusErr))
+			}
+			// Admission denies the LimaVM while the host can't run its
+			// template, for example until the user installs QEMU. The
+			// controller can't watch for that change, and controller-runtime's
+			// backoff for a returned error grows to many minutes, so retry a
+			// denial on a fixed interval. Other errors keep the backoff. It
+			// starts short, so a webhook that isn't serving yet is retried soon.
+			if apierrors.IsForbidden(err) {
+				// Each retry repeats the same denial, so log only a new one.
+				if changed {
+					log.Error(createErr, "Admission denied the LimaVM; retrying", "interval", limaVMDeniedRetryInterval)
+				}
+				return ctrl.Result{RequeueAfter: limaVMDeniedRetryInterval}, nil
 			}
 			return ctrl.Result{}, createErr
 		}
