@@ -73,7 +73,7 @@ Older scripts and tests don't all follow these rules; hold new code to them.
 ### BATS tests
 
 - Don't use `local` inside a `@test` block; each test already runs in its own subshell.
-- Name a variable in uppercase when one function sets it and another reads it, even when only one file uses it. Bats's own `output`, `status`, `lines`, `stderr` and `stderr_lines` are the exception.
+- Name a variable in uppercase when one function sets it and another reads it, even when only one file uses it. BATS built-in variables such as `output`, `status`, `lines`, `stderr` and `stderr_lines` are the exception.
 - Use `run -0` only when a later check reads its result: `${output}`, `${status}`, or a bats-assert call such as `assert_line`. When a command's success is the whole assertion, call it directly; bats's `set -e` fails the test on a non-zero exit.
 - Prefer `run -0 cmd; value=${output}` to `value=$(cmd)`. When the command fails, `run -0` reports the command, its status and its output, while a failed substitution doesn't show the command's stdout. `local value=$(cmd)` hides the failure altogether.
 - Use `run_e` (`rdd/bats/helpers/utils.bash`) instead of `run --separate-stderr`.
