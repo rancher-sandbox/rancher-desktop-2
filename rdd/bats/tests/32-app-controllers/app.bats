@@ -227,6 +227,7 @@ local_setup_file() {
     # answer yet, so the per-try timeout keeps one stuck request from
     # stalling the retry loop.
     try --max 10 --delay 3 --per-try-timeout 30s -- docker info
+    assert_docker_engine_in_app_vm
 }
 
 @test "containerd is running with moby container engine" {

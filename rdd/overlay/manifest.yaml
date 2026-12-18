@@ -111,6 +111,9 @@ entries:
   source: build/guest/rd-init
   mode: "0755"
   profiles: [raw]
+- path: /usr/local/bin/rd-image-copier
+  source: build/guest/rd-image-copier
+  mode: "0755"
 
 # The provision script and its unit, which rdd's Lima template starts.
 - path: /usr/local/libexec/rancher-desktop/provision.sh
@@ -172,6 +175,8 @@ entries:
   source: root/usr/local/lib/systemd/system/rancher-desktop-guest-agent.service
 - path: /usr/local/lib/systemd/system/rancher-desktop.target
   source: root/usr/local/lib/systemd/system/rancher-desktop.target
+- path: /usr/local/lib/systemd/system/rd-image-copier.service
+  source: root/usr/local/lib/systemd/system/rd-image-copier.service
 # rd-init.service applies the cloud-init data on Lima's cidata disk. Lima's
 # WSL2 driver doesn't attach that disk, so only the raw profile needs this
 # unit.
@@ -281,6 +286,9 @@ entries:
 - path: /etc/systemd/system/multi-user.target.wants/containerd.service
   type: symlink
   target: /usr/local/lib/systemd/system/containerd.service
+- path: /etc/systemd/system/rancher-desktop.target.wants/rd-image-copier.service
+  type: symlink
+  target: /usr/local/lib/systemd/system/rd-image-copier.service
 - path: /etc/systemd/system/rancher-desktop.target.wants/docker.service
   type: symlink
   target: /usr/local/lib/systemd/system/docker.service

@@ -151,12 +151,13 @@ updates:
     golang-x:
       patterns: [ golang.org/x/* ]
 
-# A limit of 0 turns off version updates for the nerdctl parse-table generator
-# and the WSL guest agent, so they get security updates only. Dependabot
-# applies the ignore rules below to security updates too.
+# A limit of 0 turns off version updates for the nerdctl parse-table generator,
+# the WSL guest agent and the image copier, so they get security updates only.
+# Dependabot applies the ignore rules below to security updates too.
 - package-ecosystem: gomod
   directories:
   - /rdd/pkg/nerdctlstub/generate
+  - /rdd/src/rd-image-copier
   - /rdd/src/wsl-guestagent
   schedule:
     interval: daily
