@@ -131,13 +131,13 @@ status:
 
 - **status.virtualMachine**: The VM type (`vmType`) and mount type (`mountType`) set in the LimaVM's template, with rdd's defaults filled in where the spec leaves them unset. The App controller writes it once the LimaVM reports the current template in `status.observedTemplateResourceVersion`, so it can change while the VM is stopped for a restart, before the VM boots with the new types. The field is absent until the first such report.
 
-- **status.conditions**: Multiple controllers write here. The App controller mirrors `Created` and `Running` from the owned `LimaVM` and computes `Settled`, the engine controller writes `ContainerEngineReady`, the Kubernetes controller writes `KubernetesReady`, and the PATH management controller writes `PathManagementReady`. All writers use `retry.RetryOnConflict` with a re-Get so concurrent status updates do not 409.
+- **status.conditions**: Multiple controllers write here. The App controller mirrors `Created` and `Running` from the owned `LimaVM`, sets `Created` itself while it cannot create the LimaVM, and computes `Settled`. The engine controller writes `ContainerEngineReady`, the Kubernetes controller writes `KubernetesReady`, and the PATH management controller writes `PathManagementReady`. All writers use `retry.RetryOnConflict` with a re-Get so concurrent status updates do not 409.
 
   | Type                   | Status    | Reason           | Description                                                       |
   |------------------------|-----------|------------------|-------------------------------------------------------------------|
   | `Created`              | `Unknown` | `Pending`        | LimaVM controller has started reconciliation                      |
   | `Created`              | `True`    | `Created`        | Lima instance created on disk and ready                           |
-  | `Created`              | `False`   | `CreateFailed`   | Lima instance creation failed (see `message` for details)         |
+  | `Created`              | `False`   | `CreateFailed`   | Lima instance creation failed, or the App controller could not create the LimaVM (see `message`) |
   | `Running`              | `Unknown` | `Reconciling`    | Verifying instance state (e.g. after controller restart)          |
   | `Running`              | `True`    | `Started`        | Lima instance is running                                          |
   | `Running`              | `False`   | `Stopped`        | Lima instance is stopped                                          |
@@ -165,6 +165,7 @@ status:
   | `Settled`              | `False`   | `WaitingForPathManagement` | PATH management controller has not yet written `PathManagementReady` |
   | `Settled`              | `False`   | `PathManagementStale` | PATH management controller has not yet observed the current generation |
   | `Settled`              | `False`   | `ApplyingTemplate` | A spec change rewrote the template; the LimaVM's `lima.yaml` doesn't hold it yet, or an instance started from an older template is still running |
+  | `Settled`              | `False`   | `CreateFailed`   | The App controller could not create the LimaVM; `Created` has the same reason and message. The controller retries an admission denial every 10 seconds |
   | `Settled`              | `False`   | *(forwarded)*    | Forwarded from the blocking `Running`, `ContainerEngineReady`, `KubernetesReady`, or `PathManagementReady` reason (the latter under `front`/`back`, or under `manual` for a repairable `Failed`) |
 
   `Running=True` means the Lima guest has finished booting and SSH is reachable. It says nothing about the container engine socket; consumers that depend on the engine (container/image/volume mirrors, `docker` against the forwarded socket) must also check `ContainerEngineReady`, which flips to `True` only after the engine controller has connected to the socket and completed its initial full sync.
@@ -172,7 +173,7 @@ status:
   Anything waiting for the control plane to be ready should wait for `Settled=True`. Reaching it requires the following, in the order they become true:
 
   - The LimaVM must be up to date with the current template ConfigMap; otherwise `Settled` is `False`/`ApplyingTemplate`. LimaVM sets `status.observedTemplateResourceVersion` once its `lima.yaml` holds the current template and any instance started from an older template has stopped. The App reconciler gates `Settled` on that field matching the template ConfigMap's `resourceVersion`. LimaVM doesn't wait for the new boot before it sets the field, so the `Running` requirement below covers the boot.
-  - The LimaVM must be running, reported by the mirrored `Running` condition. `Created` and `Running` are both mirrored from LimaVM, including their `lastTransitionTime`, so the timestamps track the LimaVM transition.
+  - The LimaVM must be running, reported by the mirrored `Running` condition. `Created` and `Running` are both mirrored from LimaVM, including their `lastTransitionTime`, so the timestamps track the LimaVM transition. While the App controller cannot create the LimaVM, it sets `Created` itself.
   - `ContainerEngineReady` must be `True`. The engine reconciler stamps its `observedGeneration` with the App's `metadata.generation` as it writes the condition, keeping the condition current with the App.
   - `KubernetesReady` must be `True` when `spec.kubernetes.enabled` is set. The Kubernetes reconciler stamps its `observedGeneration` the same way.
   - `PathManagementReady` must be `True` when the PATH management controller is enabled, but the gate

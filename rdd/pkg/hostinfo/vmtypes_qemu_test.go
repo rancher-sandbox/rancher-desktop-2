@@ -56,4 +56,11 @@ func TestCheckQEMU(t *testing.T) {
 	err = checkQEMU()
 	assert.Assert(t, err != nil, "the emulator is found, but qemu-img is missing")
 	assert.Assert(t, strings.Contains(err.Error(), `exec: "qemu-img": executable file not found in $PATH`), err)
+	assert.NilError(t, checkQEMUEmulator(hostArch()), "the emulator check doesn't need qemu-img")
+
+	// Lima's armv7l and ppc64le guests use QEMU's arm and ppc64 emulators.
+	for arch, archEnv := range map[string]string{"armv7l": "QEMU_SYSTEM_ARM", "ppc64le": "QEMU_SYSTEM_PPC64"} {
+		t.Setenv(archEnv, exe)
+		assert.NilError(t, checkQEMUEmulator(arch), "$%s names the emulator for %s", archEnv, arch)
+	}
 }

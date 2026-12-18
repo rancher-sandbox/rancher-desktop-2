@@ -120,7 +120,10 @@ EOF
 }
 
 @test "cleanup" {
-    rdd ctl delete limavm "${VM_NAME}" --namespace "${NAMESPACE}"
+    # --wait=false returns without waiting for the finalizer. Otherwise a
+    # stalled reconciler would hang the delete itself, and the recovery below
+    # would never run.
+    rdd ctl delete limavm "${VM_NAME}" --namespace "${NAMESPACE}" --wait=false
     # A failed wsl.exe --unregister can deadlock wslservice.exe and block the
     # reconciler's store.Inspect, so wrap the wait in an outer timeout. Kill
     # wslservice.exe to recover.

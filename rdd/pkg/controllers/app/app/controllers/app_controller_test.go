@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"net/http"
 	"os"
 	"strings"
 	"testing"
@@ -17,6 +18,8 @@ import (
 	"gotest.tools/v3/assert"
 
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	k8sruntime "k8s.io/apimachinery/pkg/runtime"
@@ -894,6 +897,81 @@ func Test_Reconcile_propagatesRunningOverStaleLimaVM(t *testing.T) {
 			result := &limav1alpha1.LimaVM{}
 			assert.NilError(t, c.Get(ctx, client.ObjectKeyFromObject(limaVM), result))
 			assert.Equal(t, result.Spec.Running, appRunning)
+		})
+	}
+}
+
+// Test_Reconcile_reportsLimaVMCreateFailure checks that a failed LimaVM create
+// shows up as Created=False and Settled=False conditions on the App, so
+// `rdd set` can report it. It also checks that the controller retries an
+// admission denial on a fixed interval and returns any other error.
+func Test_Reconcile_reportsLimaVMCreateFailure(t *testing.T) {
+	t.Parallel()
+
+	const message = `admission webhook "configmap-validator" denied the request: failed to validate template: vmType "qemu" is not available on this host`
+	for name, tc := range map[string]struct {
+		createErr error
+		denied    bool
+	}{
+		// The apiserver reports a webhook denial as 403 Forbidden.
+		"admission denial": {
+			createErr: &apierrors.StatusError{ErrStatus: metav1.Status{
+				Status:  metav1.StatusFailure,
+				Code:    http.StatusForbidden,
+				Reason:  metav1.StatusReasonForbidden,
+				Message: message,
+			}},
+			denied: true,
+		},
+		"other error": {createErr: errors.New(message)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			ctx := context.Background()
+			scheme := newTestScheme(t)
+
+			app := &v1alpha1.App{Name: appName}
+			c := fake.NewClientBuilder().
+				WithScheme(scheme).
+				WithObjects(app).
+				WithStatusSubresource(app).
+				Build()
+
+			r := &AppReconciler{
+				Client: interceptor.NewClient(c, interceptor.Funcs{
+					Create: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.CreateOption) error {
+						if _, ok := obj.(*limav1alpha1.LimaVM); ok {
+							return tc.createErr
+						}
+						return c.Create(ctx, obj, opts...)
+					},
+				}),
+				Scheme:           scheme,
+				LimaTemplateData: "base",
+			}
+
+			req := ctrl.Request{Name: appName}
+			// First reconcile adds the cleanup finalizer and returns early.
+			_, err := r.Reconcile(ctx, req)
+			assert.NilError(t, err)
+			res, err := r.Reconcile(ctx, req)
+			if tc.denied {
+				assert.NilError(t, err)
+				assert.Equal(t, res.RequeueAfter, limaVMDeniedRetryInterval)
+			} else {
+				assert.ErrorContains(t, err, message)
+			}
+
+			result := &v1alpha1.App{}
+			assert.NilError(t, c.Get(ctx, client.ObjectKey{Name: appName}, result))
+			for _, condType := range []string{v1alpha1.AppConditionCreated, v1alpha1.AppConditionSettled} {
+				cond := apimeta.FindStatusCondition(result.Status.Conditions, condType)
+				assert.Assert(t, cond != nil, "expected a %s condition on the App", condType)
+				assert.Equal(t, cond.Status, metav1.ConditionFalse, condType)
+				assert.Equal(t, cond.Reason, v1alpha1.AppCreatedReasonCreateFailed, condType)
+				assert.Assert(t, strings.Contains(cond.Message, message), cond.Message)
+				assert.Equal(t, cond.ObservedGeneration, result.Generation, condType)
+			}
 		})
 	}
 }

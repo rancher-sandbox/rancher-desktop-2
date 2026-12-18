@@ -4,8 +4,9 @@ load '../../helpers/load'
 # uniqueness enforcement. LimaVM names must be unique across all namespaces
 # because they correspond to actual VM instances on the host system.
 
-# non-functional template, but passes Lima validation
-TEMPLATE='images: [{"location":"https://foo.test."}]'
+# non-functional template, but passes Lima validation and the host check
+TEMPLATE="vmType: $(builtin_vm_type)
+images: [{\"location\":\"https://foo.test.\"}]"
 
 local_setup_file() {
     setup_rdd_control_plane "lima"
@@ -112,6 +113,31 @@ EOF
 
     # Verify that no ConfigMap copy was created during dry-run
     run -1 rdd ctl get configmap "test-invalid-vm-template" --namespace "test-ns3"
+    assert_output --partial "not found"
+}
+
+@test "dry-run rejects a template whose vmType the host doesn't offer" {
+    unsupported=wsl2
+    is_windows && unsupported=vz
+    rdd ctl create configmap "unsupported-template" --namespace "test-ns3" \
+        --from-literal="template=vmType: ${unsupported}
+images: [{\"location\":\"https://foo.test.\"}]"
+
+    run -1 rdd ctl create --dry-run=server -f - <<EOF
+apiVersion: lima.rancherdesktop.io/v1alpha1
+kind: LimaVM
+metadata:
+  name: unsupported-vm
+  namespace: test-ns3
+spec:
+  templateRef:
+    name: unsupported-template
+  running: false
+EOF
+    assert_output --partial "denied the request"
+    assert_output --partial "vmType \"${unsupported}\" is not supported on this host"
+
+    run -1 rdd ctl get limavm "unsupported-vm" --namespace "test-ns3"
     assert_output --partial "not found"
 }
 

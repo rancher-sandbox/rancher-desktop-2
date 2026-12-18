@@ -9,12 +9,15 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/lima-vm/lima/v2/pkg/driverutil"
+	"github.com/lima-vm/lima/v2/pkg/limatype"
 	"github.com/lima-vm/lima/v2/pkg/limayaml"
 
+	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	ctrlwebhookadmission "sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/apis/lima/v1alpha1"
+	"github.com/rancher-sandbox/rancher-desktop-daemon/pkg/hostinfo"
 )
 
 // validateLimaVMUniqueName validates that the LimaVM name is unique across all namespaces.
@@ -67,8 +70,8 @@ func validateLimaVM(ctx context.Context, c client.Client, limavm *v1alpha1.LimaV
 	return warnings, nil
 }
 
-// validateTemplateData validates the template data map from a ConfigMap.
-func validateTemplateData(ctx context.Context, data map[string]string) (ctrlwebhookadmission.Warnings, error) {
+// loadTemplateData loads and validates the template data map from a ConfigMap.
+func loadTemplateData(ctx context.Context, data map[string]string) (*limatype.LimaYAML, error) {
 	templateData, exists := data[v1alpha1.TemplateConfigMapKey]
 	if !exists {
 		return nil, fmt.Errorf("template ConfigMap must have a %q data entry", v1alpha1.TemplateConfigMapKey)
@@ -82,10 +85,67 @@ func validateTemplateData(ctx context.Context, data map[string]string) (ctrlwebh
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse template: %w", err)
 	}
+	// Lima's callers set an unset vmType to Lima's default before they
+	// validate a template, and Validate dereferences vmType for a Windows
+	// guest, so this code does the same. It leaves a set vmType alone. For a
+	// name that isn't built in, ResolveVMType scans for Lima drivers and can
+	// write Lima's driver map without a lock while other admission requests
+	// run. This code resolves a copy, because checkTemplateHostTypes must
+	// still see whether the template itself sets vmType.
+	validated := y
+	if y.VMType == nil {
+		resolved := *y
+		if err := driverutil.ResolveVMType(&resolved); err != nil {
+			return nil, fmt.Errorf("failed to validate template: %w", err)
+		}
+		validated = &resolved
+	}
 	// Second parameter controls whether to log warnings via logrus.Warn
-	if err := limayaml.Validate(y, false); err != nil {
+	if err := limayaml.Validate(validated, false); err != nil {
 		return nil, fmt.Errorf("failed to validate template: %w", err)
 	}
 
-	return nil, nil
+	return y, nil
+}
+
+// checkTemplateHostTypes rejects a template when the host can't run its VM
+// type, its arch or its mount type. Lima would report these only once the
+// LimaVM exists. On an update, it skips a check when the update leaves that
+// check's fields alone.
+func checkTemplateHostTypes(types func() []hostinfo.VMType, y, old *limatype.LimaYAML) error {
+	// Skipping these checks keeps a template editable, and its finalizer
+	// removable, after the host loses its VM type, say when the user
+	// uninstalls QEMU. The App webhook's ValidateUpdate skips the same
+	// checks. If this function rechecked an unchanged field, it would deny
+	// the App controller's patch of an accepted App change. limayaml.Load
+	// always sets Arch.
+	checkType := old == nil || !ptr.Equal(y.VMType, old.VMType) || !ptr.Equal(y.Arch, old.Arch)
+	checkMount := checkType || !ptr.Equal(y.MountType, old.MountType)
+	if !checkMount {
+		return nil
+	}
+	setsVMType := y.VMType != nil
+	if !setsVMType {
+		// Lima's default for the template's arch is always a built-in driver.
+		if err := driverutil.ResolveVMType(y); err != nil {
+			return fmt.Errorf("failed to validate template: %w", err)
+		}
+	}
+	if checkType {
+		// hostinfo's list has only the drivers built into rdd, so this also
+		// rejects a template that names an external driver.
+		if err := hostinfo.CheckVMType(types(), *y.VMType); err != nil {
+			if setsVMType {
+				return fmt.Errorf("failed to validate template: vmType %w", err)
+			}
+			return fmt.Errorf("failed to validate template: the template doesn't set vmType, and Lima's default %w", err)
+		}
+		if err := hostinfo.CheckGuestArch(*y.VMType, *y.Arch); err != nil {
+			return fmt.Errorf("failed to validate template: vmType %w", err)
+		}
+	}
+	if err := hostinfo.CheckMountType(*y.VMType, ptr.Deref(y.MountType, "")); err != nil {
+		return fmt.Errorf("failed to validate template: mountType %w", err)
+	}
+	return nil
 }

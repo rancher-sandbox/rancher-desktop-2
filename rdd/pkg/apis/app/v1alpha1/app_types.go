@@ -35,6 +35,12 @@ const PathManagementControllerName = "path-management"
 // by generation, both to wait on a fresh Settled and to report reconcile
 // progress, so an unstamped condition reads as stale and never appears.
 const (
+	// AppConditionCreated mirrors the LimaVM Created condition. While the
+	// App controller cannot create the LimaVM, for example because admission
+	// denies its template, there is no condition to mirror, so the App
+	// controller sets this one False with reason AppCreatedReasonCreateFailed.
+	AppConditionCreated = "Created"
+
 	// AppConditionRunning mirrors the LimaVM Running condition: True
 	// means the Lima guest has finished booting and SSH is reachable.
 	// It says nothing about the container engine socket; consumers
@@ -80,8 +86,10 @@ const (
 )
 
 // Reasons for the Settled condition. Consumers branch on these
-// values; the App reconciler also forwards the Running condition's
-// reason when LimaVM has not yet reached the desired state (see
+// values. The App reconciler also forwards the reason of the Running,
+// ContainerEngineReady, KubernetesReady or PathManagementReady
+// condition that holds Settled back, and sets
+// AppCreatedReasonCreateFailed when it can't create the LimaVM (see
 // api_app.md).
 const (
 	// AppSettledReasonSettled means the App has reached the desired state.
@@ -179,6 +187,14 @@ const (
 	// EngineReasonConnectFailed is set on ContainerEngineReady when the engine
 	// reconciler could not connect to the Docker daemon.
 	EngineReasonConnectFailed = "ConnectFailed"
+)
+
+// Reasons for the Created condition that the App controller sets itself.
+// The App copies every other Created reason from the LimaVM.
+const (
+	// AppCreatedReasonCreateFailed means the App controller could not create
+	// the LimaVM; see the message for the error.
+	AppCreatedReasonCreateFailed = "CreateFailed"
 )
 
 // VirtualMachineSpec defines the resource allocation for the Lima VM.
