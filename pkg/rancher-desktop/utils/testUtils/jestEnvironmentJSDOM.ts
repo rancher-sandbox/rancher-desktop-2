@@ -42,14 +42,15 @@ export default class JSDOMEnvironment extends BaseEnv {
 
     // jsdom's LocalStorage implementation actually implements the origin check
     // to only allow it on HTTP-ish origins.  This interacts badly with our
-    // preload script, which looks for `app://` URLs to inject.  Work around
-    // this by examining the origin first, and overriding it if necessary.  Note
-    // that jest resets mocks by enumerating everything before the tests start,
-    // so we need this even though we don't actually use LocalStorage ourselves.
+    // preload script, which looks for `app://` and `x-rd-extension://` URLs to
+    // inject.  Work around this by examining the origin first, and overriding
+    // it if necessary.  Note that jest resets mocks by enumerating everything
+    // before the tests start, so we need this even though we don't actually
+    // use LocalStorage ourselves.
     if (this.dom) {
       const { window } = this.dom;
       const document = window._document as { _origin: string };
-      if (document._origin === 'null' && window.location.protocol === 'app:') {
+      if (document._origin === 'null' && ['app:', 'x-rd-extension:'].includes(window.location.protocol)) {
         document._origin = 'https://rancher-desktop.test';
       }
     }

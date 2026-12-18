@@ -335,7 +335,7 @@ function extensionNavigate() {
   }
   const { id, relPath } = currentExtension;
 
-  const url = `x-rd-extension://${ id }/ui/dashboard-tab/${ relPath }`;
+  const url = `x-rd-extension://${ id }/ui/${ relPath }`;
 
   view?.webContents
     .loadURL(url)
