@@ -1,7 +1,7 @@
 import { ElectronApplication, Page, expect, test } from '@playwright/test';
 
 import { NavPage } from './pages/nav-page';
-import { VolumesPage } from './pages/volumes-page';
+import { VolumeFilesPage, VolumesPage } from './pages/volumes-page';
 import { getRDDConfig, startSlowerDesktop, teardown, tool } from './utils/TestUtils';
 
 import { APP_NAMESPACE } from '@/pkg/rancher-desktop/utils/rdd';
@@ -102,15 +102,41 @@ test.describe('Volumes Tests', () => {
     await expect(volumeInfo.mountpoint).not.toBeEmpty();
   });
 
-  test.fixme('should browse volume files', async() => {
+  test('should browse volume files', async() => {
     const volumesPage = new VolumesPage(page);
+    const filesPage = new VolumeFilesPage(page);
+    const files = mockVolumes[0].Files;
 
+    expect(files?.length).toBeGreaterThan(0);
+    const [rootFile] = files ?? [];
+    const subdirectory = files?.find(file => file.isDirectory);
+
+    expect(subdirectory?.children?.length).toBeGreaterThan(0);
+    const subdirectoryName = subdirectory?.name ?? '';
+    const [childFile] = subdirectory?.children ?? [];
+
+    await volumesPage.waitForVolumeToAppear(testVolumeName);
     await volumesPage.browseVolumeFiles(testVolumeName);
 
     await page.waitForURL(`**/volumes/files/${ testVolumeName }`, {
       timeout: 10_000,
     });
+    await expect(filesPage.getFileRow(rootFile.name)).toBeVisible({ timeout: 10_000 });
+    await expect(filesPage.getFileRow(subdirectoryName)).toBeVisible({ timeout: 10_000 });
 
+    await filesPage.openDirectory(subdirectoryName);
+    await page.waitForURL(`**/volumes/files/${ testVolumeName }?path=${ subdirectoryName }`, {
+      timeout: 10_000,
+    });
+    await expect(filesPage.getFileRow(childFile.name)).toBeVisible({ timeout: 10_000 });
+    await expect(filesPage.getFileRow(rootFile.name)).not.toBeVisible();
+
+    await filesPage.navigateToRoot();
+    await expect(filesPage.getFileRow(rootFile.name)).toBeVisible({ timeout: 10_000 });
+    await expect(filesPage.getFileRow(childFile.name)).not.toBeVisible();
+
+    await page.goBack();
+    await page.goBack();
     await page.goBack();
     await volumesPage.waitForTableToLoad();
   });

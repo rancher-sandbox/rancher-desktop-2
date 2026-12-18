@@ -1593,8 +1593,11 @@ volumes:
   files:
     # @source Available
     available: 利用可能
-    # @source Error checking volume status
-    checkError: ボリューム状態の確認中にエラーが発生しました
+    error:
+      # @source Volume "{name}" is not mounted; contents are only visible when a container uses it.
+      NOT_MOUNTED: ボリューム「{name}」はマウントされていません。内容は、コンテナーが使用している間のみ表示されます。
+      # @source Volume "{name}" uses an unsupported driver "{driver}".
+      UNSUPPORTED_DRIVER: ボリューム「{name}」はサポートされていないドライバー「{driver}」を使用しています。
     # @source Invalid volume name "{name}"
     invalidVolumeName: 無効なボリューム名「{name}」
     # @source Error listing files: {error}

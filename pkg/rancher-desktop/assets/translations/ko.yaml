@@ -1573,8 +1573,11 @@ volumes:
   files:
     # @source Available
     available: 사용 가능
-    # @source Error checking volume status
-    checkError: 볼륨 상태 확인 오류
+    error:
+      # @source Volume "{name}" is not mounted; contents are only visible when a container uses it.
+      NOT_MOUNTED: 볼륨 "{name}"이(가) 마운트되어 있지 않습니다. 컨테이너가 사용 중일 때만 내용을 볼 수 있습니다.
+      # @source Volume "{name}" uses an unsupported driver "{driver}".
+      UNSUPPORTED_DRIVER: 볼륨 "{name}"에서 지원되지 않는 드라이버 "{driver}"을(를) 사용합니다.
     # @source Invalid volume name "{name}"
     invalidVolumeName: 유효하지 않은 볼륨 이름 "{name}"
     # @source Error listing files: {error}

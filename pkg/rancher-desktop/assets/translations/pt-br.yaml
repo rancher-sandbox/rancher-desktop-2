@@ -1615,8 +1615,11 @@ volumes:
   files:
     # @source Available
     available: Disponível
-    # @source Error checking volume status
-    checkError: Erro ao verificar o status do volume
+    error:
+      # @source Volume "{name}" is not mounted; contents are only visible when a container uses it.
+      NOT_MOUNTED: O volume "{name}" não está montado; o conteúdo só fica visível quando um contêiner o usa.
+      # @source Volume "{name}" uses an unsupported driver "{driver}".
+      UNSUPPORTED_DRIVER: 'O volume "{name}" usa um driver não compatível: "{driver}".'
     # @source Invalid volume name "{name}"
     invalidVolumeName: Nome de volume inválido "{name}"
     # @source Error listing files: {error}

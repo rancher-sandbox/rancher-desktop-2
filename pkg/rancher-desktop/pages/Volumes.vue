@@ -156,7 +156,7 @@ export default defineComponent({
             {
               label:    this.t('volumes.manager.table.action.browse'),
               action:   'browseFiles',
-              enabled:  false,
+              enabled:  volume.status.driver === 'local',
               bulkable: false,
             },
             {
@@ -178,7 +178,7 @@ export default defineComponent({
             }
           },
           browseFiles: () => {
-            this.$router.push({ name: 'volumes-files-name', params: { name: volume.status.name } });
+            this.$router.push({ name: 'volumes-files-name', params: { name: volume.metadata.name! } });
           },
         }));
     },

@@ -54,7 +54,8 @@ type controller struct {
 func newController() *controller {
 	c := &controller{}
 	c.passthroughs = map[string]http.Handler{
-		"logs": http.HandlerFunc(c.handleLogs),
+		"logs":    http.HandlerFunc(c.handleLogs),
+		"volumes": http.HandlerFunc(c.handleVolumeFiles),
 	}
 	return c
 }

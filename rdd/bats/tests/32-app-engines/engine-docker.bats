@@ -472,6 +472,186 @@ assert_single_mirror() { # <image-id> <expected-tag>
         --field-selector "status.name=My_Vol_Ume" --timeout=30s
 }
 
+@test "volume files endpoint lists a local-driver volume's contents" {
+    skip_unless_docker
+    vol_name="test-vol-files-${RANDOM}"
+
+    docker volume create "${vol_name}"
+    docker run --rm --volume "${vol_name}:/data" busybox \
+        sh -c 'mkdir /data/subdir && echo hello >/data/file.txt'
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" volume \
+        --field-selector "status.name=${vol_name}" --timeout=30s
+
+    run_e -0 rdd ctl get volume --namespace="${RDD_NAMESPACE}" \
+        --field-selector "status.name=${vol_name}" \
+        --output=jsonpath='{.items[0].metadata.name}'
+    mirror_name=${output}
+
+    run -0 rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/"
+    files_json=${output}
+
+    run -0 jq_raw '.items | sort_by(.name) | .[].name' "${files_json}"
+    assert_line "file.txt"
+    assert_line "subdir"
+
+    run -0 jq_raw '.items[] | select(.name == "subdir") | .isDirectory' "${files_json}"
+    assert_output "true"
+    run -0 jq_raw '.items[] | select(.name == "file.txt") | .isDirectory' "${files_json}"
+    assert_output "false"
+
+    docker volume rm --force "${vol_name}"
+}
+
+@test "volume files endpoint reports a symlink's name and target path" {
+    skip_unless_docker
+    vol_name="test-vol-symlink-${RANDOM}"
+
+    docker volume create "${vol_name}"
+    docker run --rm --volume "${vol_name}:/data" busybox \
+        sh -c 'echo hello >/data/target.txt && ln -s target.txt /data/link'
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" volume \
+        --field-selector "status.name=${vol_name}" --timeout=30s
+
+    run_e -0 rdd ctl get volume --namespace="${RDD_NAMESPACE}" \
+        --field-selector "status.name=${vol_name}" \
+        --output=jsonpath='{.items[0].metadata.name}'
+    mirror_name=${output}
+
+    run -0 rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/"
+    files_json=${output}
+
+    # Name keeps the full `ls -lA` rendering (matching `ls` output), but .path
+    # must use only the symlink name, not the target.
+    run -0 jq_raw '.items[] | select(.path == "link") | .name' "${files_json}"
+    assert_output "link -> target.txt"
+    run -0 jq_raw '.items[] | select(.path == "link") | .path' "${files_json}"
+    assert_output "link"
+
+    docker volume rm --force "${vol_name}"
+}
+
+@test "volume files endpoint does not mistake a literal ' -> ' in a file name for a symlink" {
+    skip_unless_docker
+    vol_name="test-vol-arrow-${RANDOM}"
+
+    docker volume create "${vol_name}"
+    docker run --rm --volume "${vol_name}:/data" busybox \
+        sh -c "echo hello >'/data/a -> b'"
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" volume \
+        --field-selector "status.name=${vol_name}" --timeout=30s
+
+    run_e -0 rdd ctl get volume --namespace="${RDD_NAMESPACE}" \
+        --field-selector "status.name=${vol_name}" \
+        --output=jsonpath='{.items[0].metadata.name}'
+    mirror_name=${output}
+
+    run -0 rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/"
+    files_json=${output}
+
+    # Only `l`-prefixed permissions trigger the linkName split, so a regular
+    # file whose name happens to contain " -> " keeps its full name as both
+    # Name and Path.
+    run -0 jq_raw '.items[] | select(.name == "a -> b") | .path' "${files_json}"
+    assert_output "a -> b"
+    run -0 jq_raw '.items[] | select(.name == "a -> b") | .isDirectory' "${files_json}"
+    assert_output "false"
+
+    docker volume rm --force "${vol_name}"
+}
+
+@test "volume files endpoint reports a missing directory as not found" {
+    skip_unless_docker
+    vol_name="test-vol-missing-dir-${RANDOM}"
+    docker volume create "${vol_name}"
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" volume \
+        --field-selector "status.name=${vol_name}" --timeout=30s
+
+    run_e -0 rdd ctl get volume --namespace="${RDD_NAMESPACE}" \
+        --field-selector "status.name=${vol_name}" \
+        --output=jsonpath='{.items[0].metadata.name}'
+    mirror_name=${output}
+
+    run rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/no-such-dir"
+    assert_failure
+    assert_output --partial "NotFound"
+
+    # `readlink -f` prints nothing when a parent directory is missing.
+    run rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/no-such-dir/child"
+    assert_failure
+    assert_output --partial "NotFound"
+
+    docker volume rm --force "${vol_name}"
+}
+
+@test "volume files endpoint rejects a symlink that leaves the volume" {
+    skip_unless_docker
+    vol_name="test-vol-escape-${RANDOM}"
+
+    docker volume create "${vol_name}"
+    docker run --rm --volume "${vol_name}:/data" busybox ln -s /etc /data/link
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" volume \
+        --field-selector "status.name=${vol_name}" --timeout=30s
+
+    run_e -0 rdd ctl get volume --namespace="${RDD_NAMESPACE}" \
+        --field-selector "status.name=${vol_name}" \
+        --output=jsonpath='{.items[0].metadata.name}'
+    mirror_name=${output}
+
+    run rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/link"
+    assert_failure
+    assert_output --partial "BadRequest"
+    run rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/link/ssl"
+    assert_failure
+    assert_output --partial "BadRequest"
+
+    # The link itself is still listed.
+    run -0 rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/"
+    run -0 jq_raw '.items[].name' "${output}"
+    assert_line "link -> /etc"
+
+    docker volume rm --force "${vol_name}"
+}
+
+@test "volume files endpoint reports a volume with mount options as mounted only while in use" {
+    skip_unless_docker
+    vol_name="test-vol-tmpfs-${RANDOM}"
+    container_name="test-vol-tmpfs-user-${RANDOM}"
+
+    docker volume create --opt type=tmpfs --opt device=tmpfs "${vol_name}"
+    rdd ctl wait --for=create --namespace="${RDD_NAMESPACE}" volume \
+        --field-selector "status.name=${vol_name}" --timeout=30s
+
+    run_e -0 rdd ctl get volume --namespace="${RDD_NAMESPACE}" \
+        --field-selector "status.name=${vol_name}" \
+        --output=jsonpath='{.items[0].metadata.name}'
+    mirror_name=${output}
+
+    # A second process named `dockerd` must not confuse the helper, which
+    # reads dockerd's PID from the pidfile.
+    docker run --detach --name "${container_name}" --volume "${vol_name}:/data" busybox \
+        sh -c 'printf "#!/bin/sh\nsleep inf\n" >/tmp/dockerd && chmod +x /tmp/dockerd && touch /data/.hidden && /tmp/dockerd'
+    try --max 30 --delay 1 -- docker exec "${container_name}" test -f /data/.hidden
+
+    run -0 rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/"
+    run -0 jq_raw '.items[].name' "${output}"
+    assert_output ".hidden"
+
+    docker rm --force "${container_name}"
+
+    run -0 rdd ctl get --raw "/passthrough/engine/volumes/${mirror_name}/files/"
+    run -0 jq_raw '.error' "${output}"
+    assert_output "NOT_MOUNTED"
+
+    docker volume rm --force "${vol_name}"
+}
+
+@test "volume files endpoint rejects an unknown volume name" {
+    skip_unless_docker
+    run rdd ctl get --raw "/passthrough/engine/volumes/no-such-volume/files/"
+    assert_failure
+    assert_output --partial "NotFound"
+}
+
 # --- Deletion via the API removes the Docker object ---
 
 @test "deleting Container resource removes Docker container" {
