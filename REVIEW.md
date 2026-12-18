@@ -29,11 +29,13 @@ This file tells reviewers, people and AI assistants alike, what to flag in a cha
   - A missing license header on a `.ts`, `.js` or `.vue` file. The app tree doesn't follow a header convention, and CI's header check doesn't cover those files.
   - A nested assertion in an `assert_*` helper that pairs `run -0` with `assert_output` and is polled by `try`. That nesting is the suite's convention.
   - `assert [ ... ]` on a variable other than `${output}`. It prints the expanded expression on failure.
+  - A finding that a client could create a custom resource with `_`, uppercase letters or other invalid characters in its name. The API server rejects such a name on create.
 
 ## What to check
 
 - Controllers share state through one kine/SQLite store, and one controller's cleanup can break another's assumptions. Trace into related controllers, not just the changed files, and check status updates, finalizer changes and multi-step create/delete sequences against other controllers' writes.
 - Read the controller's design doc in `rdd/docs/design/` (`api_app.md`, `api_lima.md` and the rest). Flag code that goes beyond the documented responsibilities, and doc comments that contradict the design doc.
+- The App webhook validates the App's VM, container engine and Kubernetes settings, and the LimaVM webhook validates them again when the App controller copies them into the LimaVM template. When a change adds a check to either webhook, compare it with the other webhook's rules for that field, on create and on update. If only the LimaVM webhook rejects a value, the App keeps the value but never applies it.
 - Type errors, wrong-arity calls and unused imports in the app pass CI (see `AGENTS.md`), so check type claims with `tsc` on the branch and the merge-base, and on a signature change grep every caller.
 - Skip a commit that holds only regenerated files. It can run to thousands of lines, and CI's `Verify generated files` job already checks it against the generators.
 - Rate an ESLint warning on a changed line as Important. `Lint TypeScript` fails on warnings, but `main` doesn't require that check, so a PR can merge with it red, and every later PR then fails it.
