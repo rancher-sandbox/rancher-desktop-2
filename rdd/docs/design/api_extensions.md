@@ -62,8 +62,8 @@ status:
   tag; in that case, the registry is queried for the image with the highest
   semver tag, or `latest` if none are available.
 
-- **status.metadata**: The contents of `metadata.json` in the extension image,
-  as a string.  Only available once the extension has been downloaded.
+- **status.metadata**: The contents of `metadata.json` in the extension image.
+  Only available once the extension has been downloaded.
 
 - **status.ui**: Optional; information for showing user interface for this
   extension.  Only valid after the extension has been started.
@@ -100,13 +100,15 @@ to be _False_ if not given.
   <tr><td>Deleting<td><td>Extension files being deleted<td>
   <tr><td>Uninstalled<td><td>Extension was removed; object will go away<td>:heavy_check_mark:
   <tr><td>Failed<td><td>Extension installation failed<td>:heavy_check_mark:
-<tr><td rowspan=8>Extracted
+<tr><td rowspan=10>Extracted
   <td>EngineNotReady<td><td>The container engine is not available; extraction cannot continue<td>
   <tr><td>Preparing<td><td>Extraction is setting up<td>
   <tr><td>ExtractingMetadata<td><td>Extension metadata is being extracted<td>
   <tr><td>ExtractingIcon<td><td>Extension icon is being extracted<td>
   <tr><td>ExtractingUI<td><td>Extension user interface files are being extracted<td>
   <tr><td>ExtractingExecutable<td><td>Extension host executables are being extracted<td>
+  <tr><td>ExtractingContainer<td><td>The extension container definition (compose files, etc.) is being extracted<td>
+  <tr><td>Finishing<td><td>Finalizing the extraction<td>
   <tr><td>Completed<td>True<td>Extension has been extracted<td>:heavy_check_mark:
   <tr><td>Failed<td><td>Extension extraction has failed<td>:heavy_check_mark:
 <tr><td rowspan=6>Started
@@ -144,7 +146,7 @@ For interacting with the user interface, the passthrough endpoint is used, where
   the main window side bar; may not actually be PNG.
 - `/passthrough/.../extensions/${extension}/socket`: HTTP server for the
   forwarded socket; for use with the `ddClient.extension.vm.service` API.  Only
-  valid when `status.ui.socket` is `True`.
+  valid when `status.ui.dashboardTab.socket` is true.
 
 ### Extension Actions
 
