@@ -126,7 +126,7 @@ join_map() {
 }
 
 # Extract raw value from a JSON object in a string (last argument).
-# Note that when capturing $output, you may need to use `run --separate-stderr`
+# Note that when capturing $output, you may need to use `run_e`
 # to avoid also capturing stderr and ending up with invalid JSON.
 jq_raw() {
     local args=("$@")
