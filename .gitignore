@@ -15,6 +15,7 @@
 /resources/linux/
 /resources/preload.js*
 /resources/windows/
+/scripts/corepack/node_modules/
 /screenshots/output/
 /src/go/i18n-report/i18n-report
 /src/go/rdctl/pkg/options/generated/*.go
