@@ -7890,12 +7890,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cronstrue@npm:3.67.0":
-  version: 3.67.0
-  resolution: "cronstrue@npm:3.67.0"
+"cronstrue@npm:3.69.0":
+  version: 3.69.0
+  resolution: "cronstrue@npm:3.69.0"
   bin:
     cronstrue: bin/cli.js
-  checksum: 10c0/ee590ce603e27e9382a6e2005bd3a20692fba51f622d8d84bd5aa5377b41779f90f0aa5fe30b79860de3f27960b6c91a3fdc07264bcf2b7886b936ce02fda5bb
+  checksum: 10c0/c3106f88c85a4f412d1c8fe8b50085a750234913688c4207a47e9e0476fc64125767701576bbe2b9da78c68e24bde358034d6867de81c4e8683edb399a12dfed
   languageName: node
   linkType: hard
 
@@ -14634,7 +14634,7 @@ __metadata:
     chart.js: "npm:4.6.3"
     cookie-universal: "npm:2.2.2"
     cron-validator: "npm:1.4.0"
-    cronstrue: "npm:3.67.0"
+    cronstrue: "npm:3.69.0"
     cross-env: "npm:10.1.0"
     cross-spawn: "npm:8.0.0"
     css-loader: "npm:7.1.5"
