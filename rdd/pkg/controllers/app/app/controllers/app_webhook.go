@@ -25,6 +25,13 @@ const (
 )
 
 // AppValidator validates App resources via admission webhook.
+//
+// The App controller copies the App's VM, container engine and Kubernetes
+// settings into the LimaVM template, and ConfigMapValidator in
+// pkg/controllers/lima/limavm checks that template again. If only
+// ConfigMapValidator rejects a value, the App keeps the value, but its LimaVM
+// doesn't get it. So when either webhook gets a new check for one of these
+// settings, compare it with the other webhook's rules.
 type AppValidator struct {
 	supportedK8sVersions map[string]string
 	hostInfo             HostInfo

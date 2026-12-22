@@ -281,6 +281,10 @@ func (d *defaulter) fetchTemplateRefData(ctx context.Context, limavm *v1alpha1.L
 // ConfigMapValidator validates ConfigMap resources that are template ConfigMaps for LimaVM resources.
 // It is only invoked for ConfigMaps that have the TemplateConfigMapLabel set to "true".
 // ValidateDelete is inherited from the embedded OwnedDeletionGuard.
+//
+// For an App's LimaVM, the App controller writes the template from App settings that AppValidator
+// in pkg/controllers/app/app/controllers has already accepted. Read the AppValidator comment
+// before adding a check here.
 type ConfigMapValidator struct {
 	Client        client.Client
 	detectVMTypes func() []hostinfo.VMType
