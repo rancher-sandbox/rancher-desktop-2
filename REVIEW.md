@@ -29,6 +29,7 @@ This file tells reviewers, people and AI assistants alike, what to flag in a cha
   - A missing license header on a `.ts`, `.js` or `.vue` file. The app tree doesn't follow a header convention, and CI's header check doesn't cover those files.
   - A nested assertion in an `assert_*` helper that pairs `run -0` with `assert_output` and is polled by `try`. That nesting is the suite's convention.
   - `assert [ ... ]` on a variable other than `${output}`. It prints the expanded expression on failure.
+  - A finding that a client could create a custom resource with `_`, uppercase letters or other invalid characters in its name. The API server rejects such a name on create.
 
 ## What to check
 
