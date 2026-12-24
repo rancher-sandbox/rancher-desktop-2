@@ -1,67 +1,56 @@
-<script lang="ts">
-import { defineComponent } from 'vue';
-import { mapGetters } from 'vuex';
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useStore } from 'vuex';
 
 import MarketplaceCard from '@pkg/components/MarketplaceCard.vue';
-import { ContainerEngine } from '@pkg/config/settings';
 import type { ExtensionState, MarketplaceData } from '@pkg/store/extensions';
+import { IoRancherdesktopAppV1alpha1AppSpecContainerEngineNameEnum as ContainerEngine } from '@rdd-client';
 
 type ExtensionData = MarketplaceData;
 
-export default defineComponent({
-  name:       'marketplace-catalog',
-  components: { MarketplaceCard },
-  data() {
-    return { searchValue: '' };
-  },
-  computed: {
-    ...mapGetters('preferences', ['getPreferences']),
+defineOptions({ name: 'marketplace-catalog' });
 
-    ...mapGetters('extensions', ['installedExtensions', 'marketData']),
-    containerEngine(): string {
-      return this.getPreferences.containerEngine.name;
-    },
-    isMobyActive(): boolean {
-      return this.containerEngine === ContainerEngine.MOBY;
-    },
-    allowedListEnabled(): boolean {
-      return this.getPreferences.application.extensions.allowed.enabled;
-    },
-    allowedExtensions(): string[] {
-      return this.getPreferences.application.extensions.allowed.list;
-    },
-    filteredExtensions(): ExtensionData[] {
-      let tempExtensions = this.marketData
-        .filter((item) => {
-          return this.isAllowed(item.slug);
-        });
+const store = useStore();
+const t = (key: string, args?: Record<string, unknown>) => store.getters['i18n/t'](key, args);
 
-      if (this.searchValue) {
-        tempExtensions = tempExtensions.filter((item) => {
-          return item.title
-            .toLowerCase()
-            .includes(this.searchValue.toLowerCase());
-        });
-      }
-      const filteredExtensions = tempExtensions.filter(item => this.isMobyActive || item.containerd_compatible);
-      const collator = new Intl.Collator('en', { sensitivity: 'base' });
+const searchValue = ref('');
 
-      return filteredExtensions.sort((s1, s2) => {
-        return collator.compare(s1.title, s2.title);
-      });
-    },
-  },
-  methods: {
-    installedVersion(slug: string) {
-      return this.installedExtensions.find(item => item.id === slug)?.version;
-    },
-    isAllowed(slug: string) {
-      return !this.allowedListEnabled || this.allowedExtensions.includes(slug);
-    },
-    installedExtension(slug: string) {
-      return this.installedExtensions.find(item => item.id === slug);
-    },
-  },
+const preferences = computed(() => store.getters['preferences/preferences']);
+const containerEngine = computed(() => preferences.value.containerEngine.name);
+const isMobyActive = computed(() => containerEngine.value === ContainerEngine.Moby);
+const allowedListEnabled = computed(() => !!preferences.value.application.extensions.allowed.enabled);
+const allowedExtensions = computed(() => preferences.value.application.extensions.allowed.list ?? []);
+
+const installedExtensions = computed<ExtensionState[]>(() => store.getters['extensions/installedExtensions'] ?? []);
+const marketData = computed<MarketplaceData[]>(() => store.getters['extensions/marketData'] ?? []);
+
+function isAllowed(slug: string): boolean {
+  return !allowedListEnabled.value || allowedExtensions.value.includes(slug);
+}
+
+function installedExtension(slug: string): ExtensionState | undefined {
+  return installedExtensions.value.find(item => item.id === slug);
+}
+
+const filteredExtensions = computed<ExtensionData[]>(() => {
+  let tempExtensions = marketData.value.filter((item) => {
+    return isAllowed(item.slug);
+  });
+
+  if (searchValue.value) {
+    tempExtensions = tempExtensions.filter((item) => {
+      return item.title
+        .toLowerCase()
+        .includes(searchValue.value.toLowerCase());
+    });
+  }
+
+  const filtered = tempExtensions.filter(item => isMobyActive.value || item.containerd_compatible);
+  const collator = new Intl.Collator('en', { sensitivity: 'base' });
+
+  return filtered.sort((s1, s2) => {
+    return collator.compare(s1.title, s2.title);
+  });
 });
 </script>
 
