@@ -3,7 +3,7 @@ module github.com/rancher-sandbox/rancher-desktop-daemon/pkg/nerdctlstub/generat
 go 1.26.8
 
 require (
-	github.com/containerd/nerdctl/v2 v2.4.4
+	github.com/containerd/nerdctl/v2 v2.4.5
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 )
@@ -20,10 +20,11 @@ require (
 	github.com/cloudflare/circl v1.6.3 // indirect
 	github.com/compose-spec/compose-go/v2 v2.16.2 // indirect
 	github.com/containerd/accelerated-container-image v1.4.5 // indirect
+	github.com/containerd/callscreen v0.1.0 // indirect
 	github.com/containerd/cgroups/v3 v3.1.3 // indirect
 	github.com/containerd/console v1.0.5 // indirect
 	github.com/containerd/containerd/api v1.12.0 // indirect
-	github.com/containerd/containerd/v2 v2.4.3 // indirect
+	github.com/containerd/containerd/v2 v2.4.4 // indirect
 	github.com/containerd/continuity v0.5.0 // indirect
 	github.com/containerd/errdefs v1.0.0 // indirect
 	github.com/containerd/errdefs/pkg v0.3.0 // indirect
@@ -145,4 +146,4 @@ require (
 // nerdctl requires tigron v0.0.0 and replaces it with its own ./mod/tigron,
 // but a dependency's replace does not apply here. Pin tigron to the commit of
 // the nerdctl release above, and move it with every nerdctl bump.
-replace github.com/containerd/nerdctl/mod/tigron v0.0.0 => github.com/containerd/nerdctl/mod/tigron v0.0.0-20261215065232-fe971fa312af
+replace github.com/containerd/nerdctl/mod/tigron v0.0.0 => github.com/containerd/nerdctl/mod/tigron v0.0.0-20261223135848-f30edb75caca
