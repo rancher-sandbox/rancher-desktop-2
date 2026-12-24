@@ -141,3 +141,5 @@ A nerdctl bump therefore takes four steps. Let rddepman move the
 nerdctl entry in `dependencies.yaml`; nothing caps the version.
 Move `generate/go.mod` to the same version, along with the `tigron` pin that
 its comment describes. Rerun the generator, and classify whatever it names.
+If it stops because the root flags do not match, copy the change from nerdctl's
+`initRootCmdFlags` to `generate/replica.go`, then rerun the generator.
