@@ -79,91 +79,78 @@
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useStore } from 'vuex';
+
 import Banner from '@pkg/components/Banner.vue';
 import LoadingIndicator from '@pkg/components/LoadingIndicator.vue';
 import type { ExtensionState, MarketplaceData } from '@pkg/store/extensions';
 
-import type { PropType } from 'vue';
+type Action = 'install' | 'uninstall' | 'upgrade';
 
-type action = 'install' | 'uninstall' | 'upgrade';
+defineOptions({ name: 'marketplace-card' });
 
-export default {
-  components: { LoadingIndicator, Banner },
-  props:      {
-    extension: {
-      type:     Object as PropType<MarketplaceData>,
-      required: true,
-    },
-    installed: {
-      type:     Object as undefined | PropType<ExtensionState>,
-      required: false,
-      default:  undefined,
-    },
-  },
-  data() {
-    return {
-      currentAction: null as null | action,
-      error:         null as string | null,
-      response:      null,
-      bannerActive:  false,
-    };
-  },
-  computed: {
-    versionedExtension() {
-      return `${ this.extensionWithoutVersion }:${ this.extension.version }`;
-    },
-    extensionWithoutVersion() {
-      return this.extension.slug;
-    },
-    extensionLink() {
-      // Try to use labels, if available.
-      const preferredLabel = 'io.rancherdesktop.extension.more-info';
+const { extension, installed = undefined } = defineProps<{
+  extension:  MarketplaceData;
+  installed?: ExtensionState;
+}>();
 
-      const preferredURL = this.extension.labels[preferredLabel]?.trim();
+const store = useStore();
+const t = (key: string, args?: Record<string, unknown>) => store.getters['i18n/t'](key, args);
 
-      if (preferredURL) {
-        return preferredURL;
-      }
+const currentAction = ref<Action | null>(null);
+const error = ref<string | null>(null);
 
-      if (!/^[^./]+\//.test(this.extension.slug)) {
-        return `https://${ this.extension.slug }`;
-      }
+const extensionWithoutVersion = computed(() => extension.slug);
+const versionedExtension = computed(() => `${ extensionWithoutVersion.value }:${ extension.version }`);
 
-      return `https://hub.docker.com/extensions/${ this.extension.slug }`;
-    },
-    loadingLabel() {
-      return this.t(`marketplace.loading.${ this.currentAction }`);
-    },
-  },
+const extensionLink = computed(() => {
+  // Try to use labels, if available.
+  const preferredLabel = 'io.rancherdesktop.extension.more-info';
 
-  methods: {
-    resetBanners() {
-      this.error = null;
-    },
-    async appInstallation(action: action) {
-      this.currentAction = action;
-      this.resetBanners();
-      const id = action === 'uninstall' ? this.extensionWithoutVersion : this.versionedExtension;
-      const verb = action === 'uninstall' ? 'uninstall' : 'install'; // upgrades are installs
+  const preferredURL = extension.labels[preferredLabel]?.trim();
 
-      try {
-        const result = await this.$store.dispatch(`extensions/${ verb }`, { id });
+  if (preferredURL) {
+    return preferredURL;
+  }
 
-        if (typeof result === 'string') {
-          this.error = result;
-          this.currentAction = null;
-        } else if (result) {
-          this.currentAction = null;
-        }
-      } finally {
-        setTimeout(() => {
-          this.resetBanners();
-        }, 3_000);
-      }
-    },
-  },
-};
+  if (!/^[^./]+\//.test(extension.slug)) {
+    return `https://${ extension.slug }`;
+  }
+
+  return `https://hub.docker.com/extensions/${ extension.slug }`;
+});
+
+const loadingLabel = computed(() => {
+  return t(`marketplace.loading.${ currentAction.value }`);
+});
+
+function resetBanners(): void {
+  error.value = null;
+}
+
+async function appInstallation(action: Action): Promise<void> {
+  currentAction.value = action;
+  resetBanners();
+  const id = action === 'uninstall' ? extensionWithoutVersion.value : versionedExtension.value;
+  const verb = action === 'uninstall' ? 'uninstall' : 'install'; // upgrades are installs
+
+  try {
+    const result = await store.dispatch(`extensions/${ verb }`, { id });
+
+    if (typeof result === 'string') {
+      error.value = result;
+      currentAction.value = null;
+    } else if (result) {
+      currentAction.value = null;
+    }
+  } finally {
+    setTimeout(() => {
+      resetBanners();
+    }, 3_000);
+  }
+}
 </script>
 
 <style lang="scss" scoped>
