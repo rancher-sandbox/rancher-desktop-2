@@ -106,11 +106,15 @@ updates:
   - # Steve moves only with the dashboard's RANCHER_TAG, as dashboard/Makefile
     # explains.
     dependency-name: github.com/rancher/steve
-  - # The Go module proxy still lists kine v1.14.2, a tag that kine's
-    # repository no longer has. It sorts above the maintained v0.x line, so
-    # Dependabot would offer it as an upgrade, and it does not build against
-    # etcd 3.7.
+  - # A new kine minor can require a newer Kubernetes minor, as kine 0.18
+    # requires Kubernetes 1.38, so rdd/scripts/go-module-k8s-bump moves kine
+    # to a new minor together with Kubernetes. The script keeps the current
+    # kine if it was built for our Kubernetes minor, even when a newer kine
+    # minor is built for that same Kubernetes minor. In that case, bump kine
+    # by hand. The version range skips v1.14.2, an old tag that the Go module
+    # proxy still lists although kine's repository no longer has it.
     dependency-name: github.com/k3s-io/kine
+    update-types: [version-update:semver-minor]
     versions: [">= 1.0.0"]
   - { dependency-name: k8s.io/api }
   - { dependency-name: k8s.io/apiextensions-apiserver }
