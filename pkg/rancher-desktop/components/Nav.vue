@@ -10,7 +10,7 @@
           :class="{ 'rd-link-active': isRouteActive(item.route) }"
           :to="item.route"
         >
-          {{ routeLabel(item.route) }}
+          {{ t(item.label) }}
           <badge-state
             v-if="item.error"
             color="bg-error"
@@ -61,9 +61,10 @@
   </nav>
 </template>
 
-<script lang="ts">
-import { PropType, defineComponent } from 'vue';
-import { RouteRecordNormalized } from 'vue-router';
+<script setup lang="ts">
+import { computed, PropType } from 'vue';
+import { RouteRecordNormalized, useRoute } from 'vue-router';
+import { useStore } from 'vuex';
 
 import NavIconExtension from './NavIconExtension.vue';
 import NavItem from './NavItem.vue';
@@ -71,121 +72,98 @@ import NavItem from './NavItem.vue';
 import BadgeState from '@pkg/components/BadgeState.vue';
 import DashboardButton from '@pkg/components/DashboardOpen.vue';
 import PreferencesButton from '@pkg/components/Preferences/ButtonOpen.vue';
-import router from '@pkg/entry/router';
-import { mapTypedGetters } from '@pkg/entry/store';
+import defaultRouter from '@pkg/entry/router';
 import type { ExtensionState } from '@pkg/store/extensions';
 import { hexEncode } from '@pkg/utils/string-encode';
+import type { MainRoute } from '@pkg/window/constants';
+import { mainRoutes } from '@pkg/window/constants';
 
 type ExtensionWithUI = ExtensionState & {
   metadata: { ui: { 'dashboard-tab': { title: string } } };
 };
 
-const routeLabelKeys = {
-  '/General':         'general.navLabel',
-  '/Containers':      'containers.title',
-  '/Volumes':         'volumes.title',
-  '/PortForwarding':  'portForwarding.title',
-  '/Images':          'images.title',
-  '/Snapshots':       'snapshots.title',
-  '/Troubleshooting': 'troubleshooting.title',
-  '/Diagnostics':     'diagnostics.title',
-  '/Extensions':      'marketplace.title',
-} as const;
+type RouteType = MainRoute & { route: (typeof mainRoutes)[number]['route']; error?: number };
 
-export default defineComponent({
-  name:       'Nav',
-  components: {
-    BadgeState,
-    NavItem,
-    NavIconExtension,
-    DashboardButton,
-    PreferencesButton,
-  },
-  props: {
-    items: {
-      type:      Array as PropType<{ route: keyof typeof routeLabelKeys; error?: number; experimental?: boolean }[]>,
-      required:  true,
-      validator: (value: { route: string, error?: number }[]) => {
-        const routes = router.getRoutes().reduce((paths: Record<string, RouteRecordNormalized>, route) => {
-          paths[route.path] = route;
+defineOptions({ name: 'Nav' });
 
-          return paths;
-        }, {});
+const emit = defineEmits<{
+  'open-preferences': [],
+  'open-dashboard':   [],
+}>();
 
-        return value && (value.length > 0) && value.every(({ route }) => {
-          const result = route in routes;
-
-          if (!result) {
-            console.error(`<Nav> error: path ${ JSON.stringify(route) } not found in routes ${ JSON.stringify(Object.keys(routes)) }`);
-          }
-
-          return result;
-        });
-      },
-    },
-    extensions: {
-      type:     Array as PropType<ExtensionState[]>,
-      required: true,
-    },
-  },
-  data() {
-    return {
-      // Generate a route (path) to route entry mapping, so that we can pick out
-      // their names based on the paths given.
-      routes: this.$router.getRoutes().reduce((paths: Record<string, RouteRecordNormalized>, route) => {
+const { extensions } = defineProps({
+  items: {
+    type:      Array as PropType<RouteType[]>,
+    required:  true,
+    validator: (value: RouteType[]) => {
+      const routes = defaultRouter.getRoutes().reduce((paths: Record<string, RouteRecordNormalized>, route) => {
         paths[route.path] = route;
 
         return paths;
-      }, {}),
+      }, {});
 
-    };
+      return value && (value.length > 0) && value.every(({ route }) => {
+        const result = route in routes;
+
+        if (!result) {
+          console.error(`<Nav> error: path ${ JSON.stringify(route) } not found in routes ${ JSON.stringify(Object.keys(routes)) }`);
+        }
+
+        return result;
+      });
+    },
   },
-  computed: {
-    ...mapTypedGetters('preferences', ['preferences']),
-    extensionsWithUI(): ExtensionWithUI[] {
-      function hasUI(ext: ExtensionState): ext is ExtensionWithUI {
-        return !!ext.metadata.ui?.['dashboard-tab']?.title;
-      }
-
-      return this.extensions.filter<ExtensionWithUI>(hasUI);
-    },
-  },
-  methods: {
-    routeLabel(route: keyof typeof routeLabelKeys): string {
-      const key = routeLabelKeys[route];
-
-      return key ? this.t(key) : this.routes[route]?.name as string ?? route;
-    },
-    extensionRoute({ id, metadata }: { id: string, metadata: any }) {
-      const { ui: { 'dashboard-tab': { root, src } } } = metadata;
-
-      return {
-        name:   'rdx-root-src-id',
-        params: {
-          root,
-          src,
-          id: hexEncode(id),
-        },
-      };
-    },
-    isRouteActive(route: string): boolean {
-      // It is needed e.g. for sub-route /images/add not matching /Images
-      // Prevents the parent item "Extensions" to be shown as active if an extension child (e.g. Epinio, Logs Explorer,
-      // ...) is selected.
-      if (this.$route.name === 'rdx-root-src-id') {
-        return false;
-      }
-
-      return this.$route.path.toLowerCase().startsWith(route.toLowerCase());
-    },
-    openPreferences(): void {
-      this.$emit('open-preferences');
-    },
-    openDashboard(): void {
-      this.$emit('open-dashboard');
-    },
+  extensions: {
+    type:     Array as PropType<ExtensionState[]>,
+    required: true,
   },
 });
+
+const store = useStore();
+const t = (key: string, args?: Record<string, unknown>) => store.getters['i18n/t'](key, args);
+const preferences = computed(() => store.getters['preferences/preferences']);
+
+const currentRoute = useRoute();
+
+function hasUI(ext: ExtensionState): ext is ExtensionWithUI {
+  return !!ext.metadata.ui?.['dashboard-tab']?.title;
+}
+
+const extensionsWithUI = computed<ExtensionWithUI[]>(() => {
+  return extensions.filter<ExtensionWithUI>(hasUI);
+});
+
+function extensionRoute({ id, metadata }: { id: string, metadata: any }) {
+  const { ui: { 'dashboard-tab': { root, src } } } = metadata;
+
+  return {
+    name:   'rdx-root-src-id',
+    params: {
+      root,
+      src,
+      id: hexEncode(id),
+    },
+  };
+}
+
+function isRouteActive(targetRoute: string): boolean {
+  // It is needed e.g. for sub-route /images/add not matching /Images
+  // Prevents the parent item "Extensions" to be shown as active if an extension child (e.g. Epinio, Logs Explorer,
+  // ...) is selected.
+  if (currentRoute.name === 'rdx-root-src-id') {
+    return false;
+  }
+
+  return currentRoute.path.toLowerCase().startsWith(targetRoute.toLowerCase());
+}
+
+function openPreferences(): void {
+  emit('open-preferences');
+}
+
+function openDashboard(): void {
+  emit('open-dashboard');
+}
 </script>
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
