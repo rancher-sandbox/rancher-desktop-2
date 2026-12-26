@@ -1,8 +1,10 @@
-name: Trim the Go build cache
+name: Trim the Go cache
 description: >-
-  Removes the Go build cache entries this job did not use, so the cache that
-  setup-rdd-go saves holds this job's working set instead of every generation
-  it was restored from. Run it after the job's last go command.
+  Removes the Go build cache entries this job did not use, the modules that
+  are no longer in rdd's go.sum files, and the zip files of all modules.
+  Otherwise the cache that setup-rdd-go saves would also hold the leftovers
+  of every generation it was restored from. Run it after the job's last go
+  command.
 
 runs:
   using: composite
@@ -25,3 +27,36 @@ runs:
         -path '*/[0-9a-f][0-9a-f]/*-[ad]' -mmin "+${minutes}" \
         -print -exec rm -rf {} + | wc -l
       du -sk "${gocache}"
+  - shell: bash
+    run: |
+      set -o errexit -o nounset -o pipefail
+      # Go does not record when it last used a module, so this step cannot
+      # look for unused ones. It removes the versions that are missing from
+      # rdd's go.sum files instead, because Go does not build rdd with those.
+      # In the names of cache directories, Go writes an uppercase letter as
+      # "!" and the lowercase letter, such as !masterminds for Masterminds.
+      cat rdd/go.sum rdd/src/*/go.sum | awk '
+        $2 !~ /\/go\.mod$/ {
+          module = $1 "@" $2
+          for (i = 65; i <= 90; i++) {
+            gsub(sprintf("%c", i), "!" sprintf("%c", i + 32), module)
+          }
+          print module
+        }' | LC_ALL=C sort -u > "${RUNNER_TEMP}/go-modules-listed"
+      gomodcache=$(go env GOMODCACHE)
+      cd "${gomodcache}"
+      du -sk .
+      # Go does not need a module's zip file once it has extracted the module.
+      find cache/download -type f -name '*.zip' -delete
+      find . -path ./cache -prune -o -type d -name '*@v*' -prune -print |
+        sed 's|^\./||' | LC_ALL=C sort > "${RUNNER_TEMP}/go-modules-cached"
+      LC_ALL=C comm -13 "${RUNNER_TEMP}/go-modules-listed" \
+        "${RUNNER_TEMP}/go-modules-cached" > "${RUNNER_TEMP}/go-modules-stale"
+      echo "Removing the modules missing from rdd's go.sum files:"
+      cat "${RUNNER_TEMP}/go-modules-stale"
+      if [[ -s "${RUNNER_TEMP}/go-modules-stale" ]]; then
+        # Go makes the extracted modules read-only.
+        xargs chmod -R u+w < "${RUNNER_TEMP}/go-modules-stale"
+        xargs rm -rf < "${RUNNER_TEMP}/go-modules-stale"
+      fi
+      du -sk .
