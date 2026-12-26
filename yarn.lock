@@ -10884,13 +10884,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"intl-messageformat@npm:12.2.1":
-  version: 12.2.1
-  resolution: "intl-messageformat@npm:12.2.1"
+"intl-messageformat@npm:12.2.2":
+  version: 12.2.2
+  resolution: "intl-messageformat@npm:12.2.2"
   dependencies:
     "@formatjs/fast-memoize": "npm:3.1.8"
     "@formatjs/icu-messageformat-parser": "npm:3.5.23"
-  checksum: 10c0/c326552ddcf219d6a0da763bfc049dcb1c64d40532dc9f6bbaf331c5ec011cf18f04c6e6210cf6cdfb7d9afa8fe5fa90b42321e61b3465c5ed54112ffbdfcb6c
+  checksum: 10c0/d9b6bab943c2ea14d7687a13c0a40011844d1c36d41488beaa179eb3d76738220c94d0ccb36f47a78ef52538f23ccfabd9815427f155d6f51a14d80931ba048b
   languageName: node
   linkType: hard
 
@@ -14659,7 +14659,7 @@ __metadata:
     floating-vue: "npm:5.4.0"
     fs-extra: "npm:11.4.1"
     globals: "npm:17.15.0"
-    intl-messageformat: "npm:12.2.1"
+    intl-messageformat: "npm:12.2.2"
     jest: "npm:30.5.2"
     jquery: "npm:4.1.0"
     js-yaml-loader: "npm:1.2.2"
