@@ -7,11 +7,11 @@ inputs:
   save:
     description: >-
       Whether this job may write the cache. The first job to finish claims the
-      key, so only Lint RDD and the BATS jobs enable it. Lint RDD compiles the
+      key, so only Lint RDD and one BATS job enable it. Lint RDD compiles the
       dependency graph of everything it analyses and, on Linux and Windows,
       builds the guest binaries, so its entry holds the packages that the jobs
-      building rdd need. The BATS jobs enable it only on macos-15-intel,
-      because nothing else in CI runs on that runner.
+      building rdd need. Lint RDD doesn't run on macos-15-intel, so the
+      bats-docker job writes the entry for that runner.
     default: "false"
 
 runs:

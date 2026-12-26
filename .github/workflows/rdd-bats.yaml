@@ -265,8 +265,10 @@ jobs:
     - uses: $/.github/actions/setup-rdd-go
       if: needs.check-paths.outputs.should-run
       with:
-        # Lint RDD writes the cache for the other platforms.
-        save: ${{ matrix.runs-on == 'macos-15-intel' }}
+        # Lint RDD writes the cache for the other platforms. Every suite
+        # builds rdd, so one of them can write the cache for all, and
+        # bats-docker usually finishes first.
+        save: ${{ matrix.runs-on == 'macos-15-intel' && matrix.suite == 'bats-docker' }}
 
     - name: "Windows: disable Compatibility Telemetry"
       if: needs.check-paths.outputs.should-run && runner.os == 'Windows'
@@ -377,7 +379,7 @@ jobs:
       continue-on-error: true
 
     - name: "macOS: Keep the distro image out of the Go cache"
-      if: needs.check-paths.outputs.should-run && matrix.runs-on == 'macos-15-intel'
+      if: needs.check-paths.outputs.should-run && matrix.runs-on == 'macos-15-intel' && matrix.suite == 'bats-docker'
       shell: bash
       # The compiled pkg/embedded includes the whole distro image, and the
       # image differs on every build, so no job reuses the cached copy. Each
@@ -386,7 +388,7 @@ jobs:
       run: find "$(go env GOCACHE)" -type f -size +100M -delete
 
     - name: "macOS: Trim the Go cache"
-      if: needs.check-paths.outputs.should-run && matrix.runs-on == 'macos-15-intel'
+      if: needs.check-paths.outputs.should-run && matrix.runs-on == 'macos-15-intel' && matrix.suite == 'bats-docker'
       uses: $/.github/actions/trim-go-cache
 
     - name: "Windows: stop typeperf sampler"
