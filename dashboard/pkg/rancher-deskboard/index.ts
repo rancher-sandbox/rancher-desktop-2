@@ -1,5 +1,6 @@
 import { importTypes } from '@rancher/auto-import';
 import { IInternal, IPlugin } from '@shell/core/types';
+import { setVendor } from '@shell/config/private-label';
 import dayjs from 'dayjs';
 import 'dayjs/locale/de';
 import 'dayjs/locale/es';
@@ -49,6 +50,11 @@ export default function(plugin: IPlugin, internal: IInternal): void {
   for (const locale of [...Object.keys(addedLocales), 'zh-hans']) {
     plugin.addL10n(locale, () => import(/* webpackChunkName: "l10n-[request]" */ `./translations/${ locale }.yaml`));
   }
+
+  // The shell starts the page title with its vendor, "Rancher Community" by
+  // default. The dashboard window uses the page title as its own title, so
+  // without this call the window title would start with "Rancher Community".
+  setVendor('Rancher Desktop');
 
   const { store, app: { router } } = internal;
 
