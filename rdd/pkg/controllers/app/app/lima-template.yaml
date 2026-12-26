@@ -77,6 +77,7 @@ provision:
       network-setup
       rancher-desktop-guest-agent
       rancher-desktop-provision
+      rd-image-copier
       rd-init
       rdd-guest
       wsl-proxy

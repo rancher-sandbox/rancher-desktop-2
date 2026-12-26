@@ -31,13 +31,35 @@ start_docker() {
     fi
     # Creates and starts the instance on the first call; a fast no-op afterward.
     rdd set running=true containerEngine.name=moby
+    export_docker_host
+}
+
+# Point the docker CLI at the moby engine in the App's VM, and check that the
+# engine it reaches is that one. On Windows every docker engine listens on the
+# same named pipe. When another engine already holds it, rdd's docker bridge
+# fails to listen, and rdd logs the error and keeps running. The CLI then
+# reaches the other engine, and a test that deletes images would delete that
+# engine's.
+export_docker_host() {
     if is_windows; then
         DOCKER_HOST="npipe:////./pipe/docker_engine"
     else
-        run -0 rdd svc paths docker_socket
+        run_e -0 rdd svc paths docker_socket
         DOCKER_HOST="unix://${output}"
     fi
     export DOCKER_HOST
+    assert_docker_engine_in_app_vm
+}
+
+# `docker info` reports the engine ID, and dockerd stores that ID in its data
+# root. The App's VM is named rd. Any arguments go before `docker info`, so a
+# test can check the engine behind `rdd run`'s docker context.
+# shellcheck disable=SC2120 # the arguments are optional
+assert_docker_engine_in_app_vm() { # [command...]
+    run_e -0 rdd limavm shell rd sudo cat /var/lib/docker/engine-id
+    local id=${output}
+    run_e -0 "$@" docker info --format '{{.ID}}'
+    assert_output "${id}"
 }
 
 # Bring up the containerd engine.  Boots the VM on a run's first file and reuses
