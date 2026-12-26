@@ -112,6 +112,13 @@ updates:
     # etcd 3.7.
     dependency-name: github.com/k3s-io/kine
     versions: [">= 1.0.0"]
+  - # A new Kubernetes minor needs a controller-runtime release built for it,
+    # and newer k8s.io modules in the `replace` block of rdd/go.mod. Dependabot
+    # doesn't update that block, so its bump usually fails, and then it doesn't
+    # offer patch releases of the current minor either. Bump the minor by hand
+    # when Dependabot offers the matching controller-runtime release.
+    dependency-name: k8s.io/kubernetes
+    update-types: [version-update:semver-minor]
   - { dependency-name: k8s.io/api }
   - { dependency-name: k8s.io/apiextensions-apiserver }
   - { dependency-name: k8s.io/apimachinery }
