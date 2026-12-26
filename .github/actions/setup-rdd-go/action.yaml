@@ -29,7 +29,7 @@ runs:
     env:
       SAVE: >-
         ${{ inputs.save == 'true' && github.event_name == 'push'
-        && github.ref == 'refs/heads/main' }}
+        && github.ref == 'refs/heads/main' && github.run_attempt == 1 }}
     run: |
       {
         echo "build-path=$(go env GOCACHE)"
@@ -43,7 +43,9 @@ runs:
 
   # A run can restore an entry created on its own branch, on its base branch,
   # or on the default branch. Only main's entries are therefore visible to
-  # every job, so only main writes.
+  # every job, so only main writes. A re-run does not write, because it may
+  # build an old commit. Its entry would then be the newest one, and
+  # restore-keys picks the newest, so later jobs would restore old packages.
   - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     if: steps.go-env.outputs.save == 'true'
     with:
