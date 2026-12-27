@@ -38,6 +38,8 @@ Running `rdd` through a symlink or copy named `rdd-<instance>` (`rdd-<instance>.
 
 The `--instance` flag takes precedence over the command name, and the command name over the `RDD_INSTANCE` environment variable. So `rdd-3 --instance 2` uses instance `2`, and `RDD_INSTANCE=4 rdd-3` uses instance `3`.
 
+The `--instance`, `--log-level` and `--log-format` flags can come in any order before the subcommand. After the subcommand, `--instance` does not work, but the log flags do, except with `ctl`, `kubectl`, `nerdctl`, `run` and `yq`. Those subcommands treat everything that follows them as their own arguments.
+
 [^shared]: Instances still share the `rancher-desktop-2` system [deployment profile](profile.md), unless they have their own system profile. Instances whose names are the same number from 1 to 99, such as `5` and `05`, get the same ports. Two instances whose names are not numbers from 1 to 99 can also get the same ports, because rdd computes their ports from a checksum of the name. On Windows, instances also share the Docker pipe `\\.\pipe\docker_engine` and the WSL distribution `lima-rd`.
 
 ### Commands

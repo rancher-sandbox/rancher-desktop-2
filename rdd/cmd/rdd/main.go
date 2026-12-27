@@ -17,6 +17,7 @@ import (
 
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"k8s.io/component-base/cli"
 	_ "k8s.io/component-base/logs/json/register"
@@ -75,6 +76,38 @@ func setLogOptions(cmd *cobra.Command, _ []string) error {
 	return nil
 }
 
+// parseGlobalFlags handles --instance and the flags in the given set where they
+// come before the command name, and returns args without them. When a command
+// sets DisableFlagParsing, Cobra doesn't set rdd's flags, but passes them to the
+// command as arguments. Some of those commands, such as kubectl and yq, also
+// read os.Args, so main must store the result there.
+func parseGlobalFlags(flags *pflag.FlagSet, args []string) ([]string, error) {
+	for len(args) > 1 {
+		if rest := instance.ParseFlag(args); len(rest) < len(args) {
+			args = rest
+			continue
+		}
+		arg, value, hasValue := strings.Cut(args[1], "=")
+		name, isLong := strings.CutPrefix(arg, "--")
+		if !isLong || flags.Lookup(name) == nil {
+			break
+		}
+		rest := args[2:]
+		if !hasValue {
+			if len(rest) == 0 {
+				// Cobra reports the missing value.
+				break
+			}
+			value, rest = rest[0], rest[1:]
+		}
+		if err := flags.Set(name, value); err != nil {
+			return nil, err
+		}
+		args = append(args[:1:1], rest...)
+	}
+	return args, nil
+}
+
 func newVersionCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "version",
@@ -92,12 +125,24 @@ func main() {
 		logrus.Fatal(err)
 	}
 	os.Args = args
-	// An rdd-<instance> name overrides RDD_INSTANCE. ParseFlag runs after it,
-	// so --instance overrides both.
+	// An rdd-<instance> name overrides RDD_INSTANCE. parseGlobalFlags runs after
+	// it, so --instance overrides both.
 	if name := instanceFromName(os.Args[0]); name != "" {
 		_ = os.Setenv("RDD_INSTANCE", name)
 	}
-	os.Args = instance.ParseFlag(os.Args)
+	var levels []string
+	for _, level := range logrus.AllLevels {
+		if level != logrus.PanicLevel {
+			levels = append(levels, level.String())
+		}
+	}
+	globalFlags := pflag.NewFlagSet("global", pflag.ContinueOnError)
+	globalFlags.String("log-level", "", "Log level: "+strings.Join(levels, ", "))
+	globalFlags.String("log-format", "text", "Log format: text or json")
+	os.Args, err = parseGlobalFlags(globalFlags, os.Args)
+	if err != nil {
+		logrus.Fatal(err)
+	}
 	// One check covers RDD_INSTANCE, --instance and the command name. It runs
 	// before anything else reads the instance.
 	if err := instance.ValidateSuffix(instance.Suffix()); err != nil {
@@ -118,15 +163,7 @@ func main() {
 	// Add version flag with verflag-compatible behavior
 	version.AddVersionFlag(cmd.Flags())
 
-	// Add global log-level flag
-	var levels []string
-	for _, level := range logrus.AllLevels {
-		if level != logrus.PanicLevel {
-			levels = append(levels, level.String())
-		}
-	}
-	cmd.PersistentFlags().String("log-level", "", "Log level: "+strings.Join(levels, ", "))
-	cmd.PersistentFlags().String("log-format", "text", "Log format: text or json")
+	cmd.PersistentFlags().AddFlagSet(globalFlags)
 
 	ctlCmd := newCtlCommand()
 	ctlCmd.Hidden = !developer.Mode()

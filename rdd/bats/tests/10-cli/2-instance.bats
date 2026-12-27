@@ -49,12 +49,17 @@ local_setup_file() {
     refute_line --partial "rancher-desktop-vampire"
 }
 
-@test '--instance only works directly after the rdd command name and not after svc' {
+@test '--instance works between other global flags' {
+    run -0 rdd --log-level=info --instance vampire --log-format text svc status
+    assert_line --partial "rancher-desktop-vampire"
+}
+
+@test '--instance does not work after svc' {
     run -1 rdd svc --instance vampire status
     assert_line --partial "unknown flag: --instance"
 }
 
-@test '--instance only works directly after the rdd command name and not after svc status' {
+@test '--instance does not work after svc status' {
     run -1 rdd svc status --instance vampire
     assert_line --partial "unknown flag: --instance"
 }
