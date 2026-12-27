@@ -36,17 +36,18 @@ runs:
         echo "module-path=$(go env GOMODCACHE)"
         echo "prefix=go-$RUNNER_OS-$RUNNER_ARCH-$(go env GOVERSION)-"
         echo "save=$SAVE"
+        # Taken before the restore, so trim-go-cache can tell this job's
+        # entries from the ones that were only restored.
+        date +restore-time=%s
       } | tee -a "$GITHUB_OUTPUT"
-      # Taken before the restore, so trim-go-cache can tell the entries this
-      # job used from the ones it only restored.
-      date +GO_CACHE_RESTORE_TIME=%s >> "${GITHUB_ENV}"
 
   # A run can restore an entry created on its own branch, on its base branch,
   # or on the default branch. Only main's entries are therefore visible to
   # every job, so only main writes. A re-run does not write, because it may
   # build an old commit. Its entry would then be the newest one, and
   # restore-keys picks the newest, so later jobs would restore old packages.
-  - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+  - id: cache
+    uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     if: steps.go-env.outputs.save == 'true'
     with:
       path: |
@@ -54,6 +55,15 @@ runs:
         ${{ steps.go-env.outputs.module-path }}
       key: ${{ steps.go-env.outputs.prefix }}${{ hashFiles('rdd/go.sum') }}
       restore-keys: ${{ steps.go-env.outputs.prefix }}
+
+  # trim-go-cache runs only when this variable is set, so set it only in a job
+  # that will save the cache. actions/cache does not save when the key already
+  # has an entry, which is what a cache-hit of 'true' means.
+  - if: steps.go-env.outputs.save == 'true' && steps.cache.outputs.cache-hit != 'true'
+    shell: bash
+    env:
+      RESTORE_TIME: ${{ steps.go-env.outputs.restore-time }}
+    run: echo "GO_CACHE_RESTORE_TIME=${RESTORE_TIME}" >> "${GITHUB_ENV}"
 
   - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     if: steps.go-env.outputs.save != 'true'

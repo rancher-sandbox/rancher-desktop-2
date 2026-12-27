@@ -4,12 +4,13 @@ description: >-
   are no longer in rdd's go.sum files, and the zip files of all modules.
   Otherwise the cache that setup-rdd-go saves would also hold the leftovers
   of every generation it was restored from. Run it after the job's last go
-  command.
+  command. It skips the trim unless setup-rdd-go will save the cache.
 
 runs:
   using: composite
   steps:
-  - shell: bash
+  - if: env.GO_CACHE_RESTORE_TIME
+    shell: bash
     run: |
       set -o errexit -o nounset -o pipefail
       # Go refreshes an entry's mtime when it uses the entry, but only once
@@ -27,7 +28,8 @@ runs:
         -path '*/[0-9a-f][0-9a-f]/*-[ad]' -mmin "+${minutes}" \
         -print -exec rm -rf {} + | wc -l
       du -sk "${gocache}"
-  - shell: bash
+  - if: env.GO_CACHE_RESTORE_TIME
+    shell: bash
     run: |
       set -o errexit -o nounset -o pipefail
       # Go does not record when it last used a module, so this step cannot
