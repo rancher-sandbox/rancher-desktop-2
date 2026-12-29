@@ -26,7 +26,7 @@ require (
 	github.com/lima-vm/lima/v2 v2.3.1
 	github.com/linuxkit/virtsock v0.0.0-20241009230534-cb6a20cc0422
 	github.com/mattn/go-isatty v0.0.24
-	github.com/mattn/go-shellwords v1.0.17
+	github.com/mattn/go-shellwords v1.0.18
 	github.com/mikefarah/yq/v4 v4.55.1
 	github.com/moby/moby/api v1.57.1
 	github.com/moby/moby/client v0.6.4
