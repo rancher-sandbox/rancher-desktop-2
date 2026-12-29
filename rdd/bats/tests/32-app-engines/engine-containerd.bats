@@ -659,6 +659,16 @@ RUN echo built > /marker'
     assert_output $'hi\nbats'
 }
 
+@test "nerdctl arguments stay out of the guest's journal" {
+    nerdctl run --rm --env DB_PASSWORD=rdd-bats-secret busybox true
+    # sudo does log this command, so finding it below shows that sudo's log
+    # entries reach the journal.
+    rdd limavm shell "${VM_NAME}" sudo journalctl --sync
+    run_e -0 rdd limavm shell "${VM_NAME}" sudo journalctl --boot --output=cat
+    assert_line --partial "COMMAND=/usr/bin/journalctl --sync"
+    refute_line --partial rdd-bats-secret
+}
+
 @test "nerdctl reads a label file relative to the working directory" {
     create_host_fixture
     create_file "${HOST_TMPDIR}/labels" <<<com.example.test=yes
