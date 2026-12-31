@@ -48,10 +48,8 @@ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk
 github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
 github.com/ClickHouse/clickhouse-go-linter v1.2.1 h1:zGEKIyd5YL08ieWG/LOUmlau2DxbxPVOfAeo+4Jz3ck=
 github.com/ClickHouse/clickhouse-go-linter v1.2.1/go.mod h1:pLorS7ffPTfuUV9M0SJgfHA/h/WQPQUk2FWG9x74cQ4=
-github.com/Code-Hex/go-infinity-channel v1.0.0 h1:M8BWlfDOxq9or9yvF9+YkceoTkDI1pFAqvnP87Zh0Nw=
-github.com/Code-Hex/go-infinity-channel v1.0.0/go.mod h1:5yUVg/Fqao9dAjcpzoQ33WwfdMWmISOrQloDRn3bsvY=
-github.com/Code-Hex/vz/v3 v3.8.0 h1:wgOH3VY0le5fP3VPQFBf6wls8jSqzK5Haq/qIoO6pb4=
-github.com/Code-Hex/vz/v3 v3.8.0/go.mod h1:eO4cMfeE9agtnGsC+zrcLFcPDBf1RlPbUcJJF0MIq9w=
+github.com/Code-Hex/vz/v4 v4.0.0 h1:ygr4iLnm0n7JZrhn/ZnuFgOToqMNroVNDQ99b//V3pI=
+github.com/Code-Hex/vz/v4 v4.0.0/go.mod h1:CulhxIDaAeEAg87q87HhSb4IP8e5WVb2bOkWeP7vThU=
 github.com/DataDog/zstd v1.4.5 h1:EndNeuB0l9syBZhut0wns3gV1hL8zX8LIu6ZiVHWLIQ=
 github.com/DataDog/zstd v1.4.5/go.mod h1:1jcaCB/ufaK+sKp1NBhlGmpz41jOoPQ35bpF36t7BBo=
 github.com/Djarvur/go-err113 v0.1.1 h1:eHfopDqXRwAi+YmCUas75ZE0+hoBHJ2GQNLYRSxao4g=
@@ -276,6 +274,8 @@ github.com/docker/go-units v0.5.0 h1:69rxXcBk27SvSaaxTtLh/8llcHD8vYHT7WSdRZ/jvr4
 github.com/docker/go-units v0.5.0/go.mod h1:fgPhTUdO+D/Jk86RDLlptpiXQzgHJF7gydDDbaIK4Dk=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
+github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
+github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/elliotchance/orderedmap v1.9.0 h1:atoCXQY21mqhI7SNncShv5ek/XA5d2JLTYqv0BRqBRw=
 github.com/elliotchance/orderedmap v1.9.0/go.mod h1:wsDwEaX5jEoyhbs7x93zk2H/qv0zwuhg4inXhDkYqys=
 github.com/elliotwutingfeng/asciiset v0.0.0-20260129054604-cfde2086bc57 h1:x5yxNrq8XffV/OoNUeFPM6hxHVi5OTspSTBxr/9pemg=
@@ -604,8 +604,8 @@ github.com/liggitt/tabwriter v0.0.0-20181228230101-89fcab3d43de h1:9TO3cAIGXtEhn
 github.com/liggitt/tabwriter v0.0.0-20181228230101-89fcab3d43de/go.mod h1:zAbeS9B/r2mtpb6U+EI2rYA5OAXxsYw6wTamcNW+zcE=
 github.com/lima-vm/go-qcow2reader v0.8.0 h1:9XiPUbOt+mBjwwDZ1B7E6V8bHNjYs0/k6qQw21/jOtE=
 github.com/lima-vm/go-qcow2reader v0.8.0/go.mod h1:Ai9fcmE2dXF6YFomrSCttveOT1x3+x5eG7AfIUUnSqw=
-github.com/lima-vm/lima/v2 v2.3.1 h1:Llo14I6GH7kr74UhoAhN1/yrxygTNGeDPYcOC/B/9Qs=
-github.com/lima-vm/lima/v2 v2.3.1/go.mod h1:8SfKaxsdBD/Sh3kP+0/nOHHtt9hOMajpm5Os4QKe510=
+github.com/lima-vm/lima/v2 v2.3.2 h1:9hZuZCF6MAbeB9nmcKFzlc1j/2au73JHSuRDezk9cus=
+github.com/lima-vm/lima/v2 v2.3.2/go.mod h1:25Q8g8+GKoLpoK692V0sh0K7g9np3NStm4qszhY8JIQ=
 github.com/lima-vm/sshocker v0.3.11 h1:uM73Uduj1Djhvef8HGfhZShESz3BPGBQkSWNMRAJYiI=
 github.com/lima-vm/sshocker v0.3.11/go.mod h1:yb+YBCJBy+oa3J/Sni5XID0y11o+QC5CbFbrC1dt0G0=
 github.com/linuxkit/virtsock v0.0.0-20241009230534-cb6a20cc0422 h1:XvRuyDDRvi+UDxHN/M4MW4HxjmNVMmUKQj/+AbgsYgk=
