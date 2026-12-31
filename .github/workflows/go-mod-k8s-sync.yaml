@@ -27,8 +27,16 @@ jobs:
       with:
         persist-credentials: false
     - uses: $/.github/actions/setup-rdd-go
-    - run: go run scripts/go-module-k8s-bump/main.go
+    - # The script can move kine to a release that needs a newer Go than the
+      # version in rdd/go.mod. setup-go sets GOTOOLCHAIN to local, which stops
+      # Go from downloading a newer version, so set it back to auto here and in
+      # the next step.
+      run: go run scripts/go-module-k8s-bump/main.go
+      env:
+        GOTOOLCHAIN: auto
     - run: go mod tidy
+      env:
+        GOTOOLCHAIN: auto
     - name: Check for changes
       id: changed
       run: |
