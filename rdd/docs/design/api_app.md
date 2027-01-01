@@ -166,6 +166,7 @@ status:
   | `Settled`              | `False`   | `PathManagementStale` | PATH management controller has not yet observed the current generation |
   | `Settled`              | `False`   | `ApplyingTemplate` | A spec change rewrote the template; the LimaVM's `lima.yaml` doesn't hold it yet, or an instance started from an older template is still running |
   | `Settled`              | `False`   | `CreateFailed`   | The App controller could not create the LimaVM; `Created` has the same reason and message. The controller retries an admission denial every 10 seconds |
+  | `Settled`              | `False`   | `ReconcileFailed` | The App controller hit another error before it could compute `Settled` (see `message`), and retries with backoff |
   | `Settled`              | `False`   | *(forwarded)*    | Forwarded from the blocking `Running`, `ContainerEngineReady`, `KubernetesReady`, or `PathManagementReady` reason (the latter under `front`/`back`, or under `manual` for a repairable `Failed`) |
 
   `Running=True` means the Lima guest has finished booting and SSH is reachable. It says nothing about the container engine socket; consumers that depend on the engine (container/image/volume mirrors, `docker` against the forwarded socket) must also check `ContainerEngineReady`, which flips to `True` only after the engine controller has connected to the socket and completed its initial full sync.

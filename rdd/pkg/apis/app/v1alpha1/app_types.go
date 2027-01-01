@@ -123,6 +123,11 @@ const (
 	// AppSettledReasonPathManagementStale means the PATH management controller
 	// has not yet observed the current generation.
 	AppSettledReasonPathManagementStale = "PathManagementStale"
+
+	// AppSettledReasonReconcileFailed means the App controller hit an error
+	// before it could compute Settled; see the message for the error. The
+	// controller retries with backoff.
+	AppSettledReasonReconcileFailed = "ReconcileFailed"
 )
 
 // Reasons for the PathManagementReady condition.
