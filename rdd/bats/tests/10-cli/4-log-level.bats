@@ -43,6 +43,22 @@ assert_klog_level() {
     assert_line --partial "control plane does not exist"
 }
 
+# Test global flags before commands that parse their own flags
+@test 'global flags before yq do not reach yq' {
+    run -0 rdd --log-level=error --log-format json yq -n .foo=42
+    assert_output 'foo: 42'
+}
+
+@test 'global flags before kubectl do not reach kubectl' {
+    run -0 rdd --log-level error kubectl version --client
+    assert_line --partial 'Client Version:'
+}
+
+@test 'invalid log level before yq shows error' {
+    run -1 rdd --log-level=invalid yq -n .foo=42
+    assert_output --partial 'not a valid logrus Level: \"invalid\"'
+}
+
 # Test log level persistence in service configuration
 @test 'debug log level creates service with -v 2' {
     rdd svc delete

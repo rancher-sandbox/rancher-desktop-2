@@ -13,16 +13,17 @@ import (
 
 // ParseFlag handles the --instance flag before Cobra processes any flags. It
 // sets RDD_INSTANCE from the flag and returns args with the flag removed. Only
-// args[1] is examined, so --instance must come directly after the command name.
+// args[1] is examined, so a caller that accepts other flags before --instance
+// must remove them first.
 //
 // Cobra's own flag parsing would come too late. This package caches instance
 // names, suffixes and directories with sync.OnceValue on first access, and it
 // may already be initialized by the time PersistentPreRun runs. After that, a
 // change to RDD_INSTANCE does not take effect. Commands that set
 // DisableFlagParsing:true, such as kubectl and ctl, also read os.Args
-// directly, so --instance must be gone before they run. kubectl passes
-// os.Args to kubectlcmd.NewDefaultKubectlCommand(), which fails on an unknown
-// --instance flag.
+// directly, so --instance must be gone before they run. Otherwise kubectl
+// would take --instance for the program name and fail with an unknown command
+// error.
 func ParseFlag(args []string) []string {
 	if len(args) < 2 {
 		return args
