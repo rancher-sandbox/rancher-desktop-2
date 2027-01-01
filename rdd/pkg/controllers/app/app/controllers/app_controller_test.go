@@ -976,6 +976,169 @@ func Test_Reconcile_reportsLimaVMCreateFailure(t *testing.T) {
 	}
 }
 
+// Test_Reconcile_reportsError checks that an error which comes back on every
+// retry shows up as Settled=False at the App's current generation, that a retry
+// with the same error doesn't write the status again, and that Settled recovers
+// once the error clears.
+func Test_Reconcile_reportsError(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		withLimaVM bool
+		fails      func(obj client.Object) bool
+		message    string
+	}{
+		"create namespace": {
+			fails:   func(obj client.Object) bool { _, ok := obj.(*corev1.Namespace); return ok },
+			message: "failed to create namespace: test error",
+		},
+		"create input ConfigMap": {
+			fails:   func(obj client.Object) bool { _, ok := obj.(*corev1.ConfigMap); return ok },
+			message: "failed to create input ConfigMap: test error",
+		},
+		"patch template ConfigMap": {
+			withLimaVM: true,
+			fails:      func(obj client.Object) bool { _, ok := obj.(*corev1.ConfigMap); return ok },
+			message:    "failed to update template ConfigMap: test error",
+		},
+		"patch LimaVM": {
+			withLimaVM: true,
+			fails:      func(obj client.Object) bool { _, ok := obj.(*limav1alpha1.LimaVM); return ok },
+			message:    "failed to propagate running state to LimaVM: test error",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			ctx := context.Background()
+			c := newSettledAppClient(t, tc.withLimaVM)
+
+			failing := true
+			r := &AppReconciler{
+				Client: interceptor.NewClient(c, interceptor.Funcs{
+					Create: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.CreateOption) error {
+						if failing && tc.fails(obj) {
+							return errors.New("test error")
+						}
+						return c.Create(ctx, obj, opts...)
+					},
+					Patch: func(ctx context.Context, c client.WithWatch, obj client.Object, patch client.Patch, opts ...client.PatchOption) error {
+						if failing && tc.fails(obj) {
+							return errors.New("test error")
+						}
+						return c.Patch(ctx, obj, patch, opts...)
+					},
+				}),
+				Scheme:           c.Scheme(),
+				LimaTemplateData: "base",
+			}
+
+			reported := reconcileUntilError(t, r)
+			assertReconcileFailed(t, reported, tc.message)
+
+			_, err := r.Reconcile(ctx, ctrl.Request{Name: appName})
+			assert.ErrorContains(t, err, tc.message)
+			retried := &v1alpha1.App{}
+			assert.NilError(t, c.Get(ctx, client.ObjectKey{Name: appName}, retried))
+			assert.Equal(t, retried.ResourceVersion, reported.ResourceVersion)
+
+			// Creating the LimaVM and deleting the input ConfigMap each take
+			// a reconcile of their own before one computes Settled.
+			failing = false
+			for range 3 {
+				_, err := r.Reconcile(ctx, ctrl.Request{Name: appName})
+				assert.NilError(t, err)
+			}
+			recovered := &v1alpha1.App{}
+			assert.NilError(t, c.Get(ctx, client.ObjectKey{Name: appName}, recovered))
+			cond := apimeta.FindStatusCondition(recovered.Status.Conditions, v1alpha1.AppConditionSettled)
+			assert.Assert(t, cond != nil, "expected a Settled condition on the App")
+			assert.Assert(t, cond.Reason != v1alpha1.AppSettledReasonReconcileFailed, cond.Message)
+		})
+	}
+}
+
+// Test_Reconcile_reportsTemplateError checks that an error from
+// applySpecToTemplate reaches Settled, both before the LimaVM exists and when
+// its template needs an update.
+func Test_Reconcile_reportsTemplateError(t *testing.T) {
+	// Without a home directory, applySpecToTemplate fails.
+	t.Setenv("HOME", "")
+	t.Setenv("USERPROFILE", "")
+
+	for name, withLimaVM := range map[string]bool{"new LimaVM": false, "existing LimaVM": true} {
+		t.Run(name, func(t *testing.T) {
+			c := newSettledAppClient(t, withLimaVM)
+			r := &AppReconciler{Client: c, Scheme: c.Scheme(), LimaTemplateData: "base"}
+			assertReconcileFailed(t, reconcileUntilError(t, r), "failed to get host home directory")
+		})
+	}
+}
+
+// newSettledAppClient returns a client for an App whose spec has changed since
+// it last settled: Settled is True at generation 1, and the App is at
+// generation 2. withLimaVM adds a LimaVM with an outdated template.
+func newSettledAppClient(t *testing.T, withLimaVM bool) client.WithWatch {
+	t.Helper()
+	app := &v1alpha1.App{
+		Name:       appName,
+		Generation: 2,
+		Spec:       v1alpha1.AppSpec{Running: true},
+		Status: v1alpha1.AppStatus{Conditions: []metav1.Condition{{
+			Type:               v1alpha1.AppConditionSettled,
+			Status:             metav1.ConditionTrue,
+			Reason:             v1alpha1.AppSettledReasonSettled,
+			ObservedGeneration: 1,
+			LastTransitionTime: metav1.Now(),
+		}}},
+	}
+	limaVM := &limav1alpha1.LimaVM{
+		Name:      limaVMName,
+		Namespace: v1alpha1.AppNamespace,
+		Status:    limav1alpha1.LimaVMStatus{TemplateConfigMap: "template"},
+	}
+	templateCM := &corev1.ConfigMap{
+		Name:      "template",
+		Namespace: v1alpha1.AppNamespace,
+		Data:      map[string]string{limav1alpha1.TemplateConfigMapKey: "outdated"},
+	}
+	builder := fake.NewClientBuilder().
+		WithScheme(newTestScheme(t)).
+		WithObjects(app).
+		WithStatusSubresource(app, limaVM)
+	if withLimaVM {
+		builder = builder.WithObjects(limaVM, templateCM)
+	}
+	return builder.Build()
+}
+
+// reconcileUntilError reconciles until an error comes back, and returns the App
+// as that reconcile left it.
+func reconcileUntilError(t *testing.T, r *AppReconciler) *v1alpha1.App {
+	t.Helper()
+	ctx := context.Background()
+	// Adding the finalizer and updating the template each take a reconcile of
+	// their own.
+	for range 3 {
+		if _, err := r.Reconcile(ctx, ctrl.Request{Name: appName}); err != nil {
+			app := &v1alpha1.App{}
+			assert.NilError(t, r.Get(ctx, client.ObjectKey{Name: appName}, app))
+			return app
+		}
+	}
+	assert.Assert(t, false, "expected Reconcile to return an error")
+	return nil
+}
+
+func assertReconcileFailed(t *testing.T, app *v1alpha1.App, message string) {
+	t.Helper()
+	cond := apimeta.FindStatusCondition(app.Status.Conditions, v1alpha1.AppConditionSettled)
+	assert.Assert(t, cond != nil, "expected a Settled condition on the App")
+	assert.Equal(t, cond.Status, metav1.ConditionFalse)
+	assert.Equal(t, cond.Reason, v1alpha1.AppSettledReasonReconcileFailed)
+	assert.Assert(t, strings.Contains(cond.Message, message), cond.Message)
+	assert.Equal(t, cond.ObservedGeneration, app.Generation)
+}
+
 // Test_Reconcile_reportsVirtualMachineStatus checks that status names the VM
 // type and mount type once the LimaVM has applied the current template, and
 // not before.

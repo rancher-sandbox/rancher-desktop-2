@@ -331,6 +331,53 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 		return ctrl.Result{}, nil
 	}
 
+	result, err := r.reconcileLimaVM(ctx, &app)
+	if err == nil {
+		return result, nil
+	}
+	if _, ok := errors.AsType[reportedError](err); !ok {
+		if statusErr := r.setReconcileFailed(ctx, &app, err); statusErr != nil {
+			err = errors.Join(err, fmt.Errorf("failed to update App status: %w", statusErr))
+		}
+	}
+	return ctrl.Result{}, err
+}
+
+// reportedError wraps an error that reconcileLimaVM has already recorded in
+// Settled with a more specific reason than ReconcileFailed.
+type reportedError struct{ error }
+
+func (e reportedError) Unwrap() error { return e.error }
+
+// setReconcileFailed sets Settled to False at app's generation, with
+// reconcileErr as the message. Otherwise Settled would keep the value from an
+// earlier generation for as long as the error lasts, and `rdd set` would time
+// out without showing the error. An unchanged condition isn't written again,
+// because the write would trigger another reconcile and defeat the backoff.
+func (r *AppReconciler) setReconcileFailed(ctx context.Context, app *v1alpha1.App, reconcileErr error) error {
+	return retry.RetryOnConflict(retry.DefaultRetry, func() error {
+		latest := &v1alpha1.App{}
+		if err := r.Get(ctx, client.ObjectKeyFromObject(app), latest); err != nil {
+			return err
+		}
+		if !apimeta.SetStatusCondition(&latest.Status.Conditions, metav1.Condition{
+			Type:               v1alpha1.AppConditionSettled,
+			Status:             metav1.ConditionFalse,
+			Reason:             v1alpha1.AppSettledReasonReconcileFailed,
+			Message:            base.TruncateConditionMessage(reconcileErr.Error()),
+			ObservedGeneration: app.Generation,
+		}) {
+			return nil
+		}
+		return r.Status().Update(ctx, latest)
+	})
+}
+
+// reconcileLimaVM creates the LimaVM or brings it up to date with app's spec,
+// then mirrors its conditions into the App's status and computes Settled.
+// Reconcile records an error returned from here in Settled.
+func (r *AppReconciler) reconcileLimaVM(ctx context.Context, app *v1alpha1.App) (ctrl.Result, error) {
+	log := logf.FromContext(ctx)
 	namespace := v1alpha1.AppNamespace
 
 	// Create the namespace if it does not exist.
@@ -340,7 +387,7 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 		ns = &corev1.Namespace{
 			Name: namespace,
 		}
-		if err := ctrl.SetControllerReference(&app, ns, r.Scheme); err != nil {
+		if err := ctrl.SetControllerReference(app, ns, r.Scheme); err != nil {
 			return ctrl.Result{}, fmt.Errorf("failed to set owner reference on namespace: %w", err)
 		}
 		if err := r.Create(ctx, ns); err != nil && !apierrors.IsAlreadyExists(err) {
@@ -422,7 +469,7 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 					limav1alpha1.TemplateConfigMapKey: template,
 				},
 			}
-			if err := ctrl.SetControllerReference(&app, inputCM, r.Scheme); err != nil {
+			if err := ctrl.SetControllerReference(app, inputCM, r.Scheme); err != nil {
 				return ctrl.Result{}, fmt.Errorf("failed to set owner reference on input ConfigMap: %w", err)
 			}
 			if err := r.Create(ctx, inputCM); err != nil {
@@ -442,7 +489,7 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 				Running: app.Spec.Running,
 			},
 		}
-		if err := ctrl.SetControllerReference(&app, limaVM, r.Scheme); err != nil {
+		if err := ctrl.SetControllerReference(app, limaVM, r.Scheme); err != nil {
 			return ctrl.Result{}, fmt.Errorf("failed to set owner reference on LimaVM: %w", err)
 		}
 		if err := r.Create(ctx, limaVM); err != nil {
@@ -492,7 +539,7 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 				}
 				return ctrl.Result{RequeueAfter: limaVMDeniedRetryInterval}, nil
 			}
-			return ctrl.Result{}, createErr
+			return ctrl.Result{}, reportedError{createErr}
 		}
 		log.Info("Created LimaVM", "name", limaVMName, "namespace", namespace)
 		return ctrl.Result{}, nil
@@ -591,7 +638,7 @@ func (r *AppReconciler) Reconcile(ctx context.Context, _ ctrl.Request) (ctrl.Res
 	pathManagementEnabled := r.pathManagementEnabled(ctx)
 	if err := retry.RetryOnConflict(retry.DefaultRetry, func() error {
 		latest := &v1alpha1.App{}
-		if err := r.Get(ctx, client.ObjectKeyFromObject(&app), latest); err != nil {
+		if err := r.Get(ctx, client.ObjectKeyFromObject(app), latest); err != nil {
 			return err
 		}
 		changed := false
