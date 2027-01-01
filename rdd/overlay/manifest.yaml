@@ -252,6 +252,8 @@ entries:
   source: root/etc/sudoers.d/10-path-local
 - path: /etc/sudoers.d/20-wsl-everyone
   source: root/etc/sudoers.d/20-wsl-everyone
+- path: /etc/sudoers.d/30-nerdctl-no-log
+  source: root/etc/sudoers.d/30-nerdctl-no-log
 - path: /etc/wsl.conf
   source: root/etc/wsl.conf
 - path: /usr/local/bin/wsl-exec

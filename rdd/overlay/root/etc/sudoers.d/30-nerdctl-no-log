@@ -1,0 +1,6 @@
+# "rdd nerdctl" runs nerdctl through sudo, and sudo logs each command to the
+# journal. nerdctl's arguments can include passwords, as in
+# "run --env DB_PASSWORD=...". On macOS and Linux, journal-to-console.service
+# mirrors the journal to the VM's console, and Lima saves the console output
+# in a log file on the host.
+Defaults!/usr/local/bin/nerdctl !log_allowed
