@@ -44,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, inject, onBeforeMount, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeMount, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { useStore } from 'vuex';
 
 import EngineSelector from '@pkg/components/EngineSelector.vue';
@@ -54,6 +54,7 @@ import PreferencesAlert from '@pkg/components/Preferences/Alert.vue';
 import RdCheckbox from '@pkg/components/form/RdCheckbox.vue';
 import RdFieldset from '@pkg/components/form/RdFieldset.vue';
 import { binDirInjectionKey } from '@pkg/types/injectionKeys';
+import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { escapeHtml } from '@pkg/utils/string';
 
 defineOptions({ name: 'first-run-dialog', layout: 'dialog' });
@@ -77,6 +78,27 @@ const unwatchPreferencesLoaded = watch(preferencesLoaded, (newValue) => {
     acceptBtn.value.focus();
   }
 }, { flush: 'post', immediate: true });
+
+// The window stays hidden, and the launch splash stays on screen, until the
+// controls can take input.  A failed load shows the window anyway.  Connecting
+// to rdd and waiting for the App object both retry until they succeed, so the
+// load may never finish.  For that case, `createWindow()` in the main process
+// shows the app's first window after a timeout, and this dialog is always that
+// first window.
+let shown = false;
+async function showWindow() {
+  if (!shown) {
+    shown = true;
+    await nextTick();
+    ipcRenderer.send('dialog/ready');
+  }
+}
+
+watch(preferencesLoaded, (newValue) => {
+  if (newValue) {
+    showWindow();
+  }
+}, { immediate: true });
 
 async function commitAndClose(event: Event) {
   event.preventDefault();
@@ -105,9 +127,12 @@ onBeforeMount(async() => {
     window.addEventListener('beforeunload', commitAndClose);
     await store.dispatch('rdd-connection/fetchConfig');
     await store.dispatch('rdd/watchResources', ['apps']);
-    await store.dispatch('rdd/ensureAppExists');
+    if (!await store.dispatch('rdd/ensureAppExists')) {
+      showWindow();
+    }
   } catch (ex) {
     console.error(ex);
+    showWindow();
   }
 });
 
