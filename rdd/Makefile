@@ -108,11 +108,12 @@ FLANNEL_BINARY := $(OVERLAY_BUILD)/flannel-cni/flannel
 GUEST_BIN := $(OVERLAY_BUILD)/guest
 GUEST_BINARIES := $(addprefix $(GUEST_BIN)/, \
 	$(if $(filter windows,$(TARGET_OS)), \
-		rancher-desktop-guest-agent network-setup rdd-guest vm-switch wsl-proxy, \
-		rd-init))
+		rancher-desktop-guest-agent network-setup rd-image-copier rdd-guest vm-switch wsl-proxy, \
+		rd-image-copier rd-init))
 PORTS_SRC := $(shell find src/ports -name '*.go') src/ports/go.mod
 WSL_GUESTAGENT_SRC := $(shell find src/wsl-guestagent -name '*.go') src/wsl-guestagent/go.mod src/wsl-guestagent/go.sum $(PORTS_SRC)
 NETWORKING_SRC := $(shell find src/networking -name '*.go') src/networking/go.mod src/networking/go.sum $(PORTS_SRC)
+RD_IMAGE_COPIER_SRC := $(shell find src/rd-image-copier -name '*.go') src/rd-image-copier/go.mod src/rd-image-copier/go.sum
 RD_INIT_SRC := $(shell find src/rd-init -name '*.go') src/rd-init/go.mod src/rd-init/go.sum
 RDD_GUEST_SRC := $(shell find src/rdd-guest -name '*.go') src/rdd-guest/go.mod src/rdd-guest/go.sum
 
@@ -256,6 +257,9 @@ $(GUEST_BIN)/vm-switch: $(NETWORKING_SRC) | $(GUEST_BIN)
 
 $(GUEST_BIN)/wsl-proxy: $(NETWORKING_SRC) | $(GUEST_BIN)
 	$(call build-guest,src/networking,./cmd/proxy)
+
+$(GUEST_BIN)/rd-image-copier: $(RD_IMAGE_COPIER_SRC) | $(GUEST_BIN)
+	$(call build-guest,src/rd-image-copier,.)
 
 $(GUEST_BIN)/rd-init: $(RD_INIT_SRC) | $(GUEST_BIN)
 	$(call build-guest,src/rd-init,.)
@@ -439,6 +443,7 @@ run: bin/rdd$(EXE)
 test: $(GOLANG_SOURCES) $(GUESTAGENT_GZ)
 	CGO_CFLAGS="$(SQLITE_CFLAGS)" \
 	go$(EXE) test -tags="$(TAGS)" ./...
+	go$(EXE) -C src/rd-image-copier test ./...
 .PHONY: test
 
 lint-bats:

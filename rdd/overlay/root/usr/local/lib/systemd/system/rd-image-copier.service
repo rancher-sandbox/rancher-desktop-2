@@ -1,0 +1,26 @@
+[Unit]
+Description=Rancher Desktop Image Copier
+Documentation=https://github.com/rancher-sandbox/rancher-desktop-daemon
+Wants=containerd.service
+After=containerd.service
+# The copier reports ready after its startup pass, and systemd starts k3s after
+# that, so pods find the copies when Kubernetes comes back. Before= adds
+# ordering without a dependency, so k3s starts anyway when the copier fails to
+# start or to copy an image.
+Before=k3s.service
+StopPropagatedFrom=rancher-desktop.target
+
+[Service]
+# provision.sh starts rancher-desktop.target on every boot, after Lima has
+# written the current /etc/sysconfig/rancher-desktop, so the copier reads the
+# current KUBERNETES_ENABLED.
+EnvironmentFile=-/etc/sysconfig/rancher-desktop
+Type=notify
+ExecStart=/usr/local/bin/rd-image-copier
+# Without Kubernetes, the copier removes its copies and exits 0. It exits 1
+# when it fails to delete a copy or loses containerd, and then restarts.
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=rancher-desktop.target
